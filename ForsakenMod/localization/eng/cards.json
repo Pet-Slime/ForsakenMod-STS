@@ -1,0 +1,22 @@
+{
+  "FORSAKENMOD-FORSAKEN_EBON_PLAGUE_CARD.title": "Ebon Plague",
+  "FORSAKENMOD-FORSAKEN_EBON_PLAGUE_CARD.description": "[gold]Virulent[/gold]. Apply {IfUpgraded:show:2|1} Ebon Plague. Draw 1. [gold]Exhaust[/gold].",
+  
+  "FORSAKENMOD-FORSAKEN_STRIKE_CARD.description": "Deal {Damage:diff()} damage.",
+  "FORSAKENMOD-FORSAKEN_STRIKE_CARD.title": "Strike",
+  
+  "FORSAKENMOD-FORSAKEN_NECRO_PLAGUE_CARD.description": "[gold]Virulent[/gold]. Apply {IfUpgraded:show:4|3} Necrotic Plague. Draw 1. [gold]Exhaust[/gold].",
+  "FORSAKENMOD-FORSAKEN_NECRO_PLAGUE_CARD.title": "Necrotic Plague",
+  
+  "FORSAKENMOD-FORSAKEN_PLAGUE_STRIKE_CARD.description": "Deal {Damage:diff()} damage. [gold]Plagued[/gold]",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_STRIKE_CARD.title": "Plague Strike",
+  
+  "FORSAKENMOD-FORSAKEN_EPIDEMIC_CARD.description": "Apply any debuffs on the enemy to ALL other enemies, then trigger ALL [gold]Plagues[/gold] on ALL Enemies.",
+  "FORSAKENMOD-FORSAKEN_EPIDEMIC_CARD.title": "Epidemic",
+  
+  "FORSAKENMOD-FORSAKEN_BLOOD_PLAGUE_CARD.description": "[gold]Virulent[/gold]. Heal {Heal:diff()}. Deal {Damage:diff()} to ALL enemies. Draw 1. [gold]Exhaust[/gold].",
+  "FORSAKENMOD-FORSAKEN_BLOOD_PLAGUE_CARD.title": "Blood Plague",
+
+  "FORSAKENMOD-FORSAKEN_GRAVE_STRENGTH_CARD.description": "[gold]Empower:[/gold] 2. Gain Strength this turn equal to half total cost. Exhaust.",
+  "FORSAKENMOD-FORSAKEN_GRAVE_STRENGTH_CARD.title": "Grave Strength"
+}
