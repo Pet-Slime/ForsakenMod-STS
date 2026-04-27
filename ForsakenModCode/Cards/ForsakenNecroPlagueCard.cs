@@ -27,13 +27,6 @@ public sealed class ForsakenNecroPlagueCard : PlagueCard
     {
     }
     
-    protected override IEnumerable<DynamicVar> CanonicalVars
-    {
-        get
-        {
-            yield return new CardsVar(1);
-        }
-    }
 
     private int CurrentPlague => this.IsUpgraded ? UpgradeAmount : PlagueAmount;
 
@@ -48,10 +41,6 @@ public sealed class ForsakenNecroPlagueCard : PlagueCard
             this
         );
         
-        await CardPileCmd.Draw(
-            ctx,
-            this.DynamicVars.Cards.BaseValue,
-            this.Owner);
     }
     
 

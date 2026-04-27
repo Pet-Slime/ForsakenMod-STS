@@ -1,4 +1,10 @@
 {
   "FORSAKENMOD-PLAGUED.description": "Creates a random Plague Card in Hand",
-  "FORSAKENMOD-PLAGUED.title": "Plagued"
+  "FORSAKENMOD-PLAGUED.title": "Plagued",
+  
+  "FORSAKENMOD-VIRULENT.description": "Plays when Drawn. Draw 1 when played. Exhausts.",
+  "FORSAKENMOD-VIRULENT.title": "Virulent",
+
+  "FORSAKENMOD-EMPOWER.description": "Discard X card, Sum their cost.",
+  "FORSAKENMOD-EMPOWER.title": "Empower"
 }

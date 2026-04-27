@@ -6,11 +6,49 @@ using MegaCrit.Sts2.Core.Models.CardPools;
 using System.Linq;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Cards;
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
 public static class PlaguedHelper
 {
+    public static void Apply(CardModel card)
+    {
+        card.AddKeyword(ForsakenKeywords.Plagued);
+    }
+
+    public static bool IsPlagued(CardModel card)
+    {
+        if (card.Keywords.Contains(ForsakenKeywords.Plagued))
+            return true;
+
+        if (HasUnholyAura(card) &&
+            card.Type == CardType.Attack)
+            return true;
+
+        return false;
+    }
+
+    public static bool HasUnholyAura(CardModel card)
+    {
+        if (card?.Owner?.Creature == null)
+            return false;
+
+        return card.Owner.Creature.Powers
+            .Any(p => p is ForsakenUnholyAuraPower);
+    }
+
+    public static async Task TriggerIfPlagued(
+        PlayerChoiceContext ctx,
+        CardModel source)
+    {
+        if (!IsPlagued(source))
+            return;
+
+        await AddRandomPlagueToHand(ctx, source);
+    }
+
     public static async Task AddRandomPlagueToHand(
         PlayerChoiceContext ctx,
         CardModel source)
@@ -31,6 +69,7 @@ public static class PlaguedHelper
             return;
 
         var combat = source.CombatState;
+
         if (combat == null)
             return;
 
@@ -38,7 +77,18 @@ public static class PlaguedHelper
             ModelDb.GetById<CardModel>(randomCard.Id),
             source.Owner);
 
-        if (source.IsUpgraded && created.IsUpgradable)
+        bool shouldUpgradePlague = source.IsUpgraded;
+
+        var aura = source.Owner.Creature.Powers
+            .OfType<ForsakenUnholyAuraPower>()
+            .FirstOrDefault();
+
+        if (aura != null && aura.CreatesUpgradedPlagues)
+        {
+            shouldUpgradePlague = true;
+        }
+
+        if (shouldUpgradePlague && created.IsUpgradable)
         {
             created.UpgradeInternal();
             created.FinalizeUpgradeInternal();

@@ -30,7 +30,10 @@ public class ForsakenStrikeCard : ForsakenModCard
 
     protected override HashSet<CardTag> CanonicalTags
     {
-        get => new HashSet<CardTag>() { CardTag.Strike };
+        get => new HashSet<CardTag>()
+        {
+            CardTag.Strike
+        };
     }
 
     protected override IEnumerable<DynamicVar> CanonicalVars

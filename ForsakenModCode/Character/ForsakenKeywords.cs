@@ -4,9 +4,18 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 namespace ForsakenMod.ForsakenModCode.Character;
 
 
+
 public static class ForsakenKeywords
 {
     [CustomEnum(null)]
     [KeywordProperties(AutoKeywordPosition.None)]
     public static CardKeyword Plagued;
+
+    [CustomEnum(null)]
+    [KeywordProperties(AutoKeywordPosition.None)]
+    public static CardKeyword Virulent;
+    
+    [CustomEnum(null)]
+    [KeywordProperties(AutoKeywordPosition.None)]
+    public static CardKeyword Empower;
 }

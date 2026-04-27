@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Helpers;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using ForsakenMod.ForsakenModCode.Character;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -23,6 +24,7 @@ public abstract class PlagueCard : ForsakenModCard
     {
         get
         {
+            yield return ForsakenKeywords.Virulent;
             yield return CardKeyword.Exhaust;
         }
     }
@@ -46,5 +48,11 @@ public abstract class PlagueCard : ForsakenModCard
             new ThrowingPlayerChoiceContext(),
             this,
             null);
+        
+        await CardPileCmd.Draw(
+            new ThrowingPlayerChoiceContext(),
+            1,
+            this.Owner);
     }
+
 }

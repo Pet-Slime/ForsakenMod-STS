@@ -4,6 +4,7 @@ using ForsakenMod.ForsakenModCode.Cards;
 using ForsakenMod.ForsakenModCode.Extensions;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Characters;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Relics;
@@ -24,16 +25,16 @@ public class ForsakenMod : PlaceholderCharacterModel
 
     public override IEnumerable<CardModel> StartingDeck =>
     [
-        ModelDb.Card<ForsakenEbonPlagueCard>(),
-        ModelDb.Card<ForsakenEbonPlagueCard>(),
-        ModelDb.Card<ForsakenEbonPlagueCard>(),
-        ModelDb.Card<ForsakenEbonPlagueCard>(),
-        ModelDb.Card<ForsakenEbonPlagueCard>(),
-        ModelDb.Card<ForsakenEbonPlagueCard>(),
-        ModelDb.Card<ForsakenEbonPlagueCard>(),
-        ModelDb.Card<ForsakenEbonPlagueCard>(),
-        ModelDb.Card<ForsakenEbonPlagueCard>(),
-        ModelDb.Card<ForsakenStrikeCard>()
+        ModelDb.Card<ForsakenStrikeCard>(),
+        ModelDb.Card<ForsakenStrikeCard>(),
+        ModelDb.Card<ForsakenStrikeCard>(),
+        ModelDb.Card<ForsakenStrikeCard>(),
+        ModelDb.Card<ForsakenDefendCard>(),
+        ModelDb.Card<ForsakenDefendCard>(),
+        ModelDb.Card<ForsakenDefendCard>(),
+        ModelDb.Card<ForsakenDefendCard>(),
+        ModelDb.Card<ForsakenBloodPactCard>(),
+        ModelDb.Card<ForsakenPlagueStrikeCard>()
     ];
 
     public override IReadOnlyList<RelicModel> StartingRelics =>
@@ -63,4 +64,6 @@ public class ForsakenMod : PlaceholderCharacterModel
     public override string CustomCharacterSelectIconPath => "char_select_char_name.png".CharacterUiPath();
     public override string CustomCharacterSelectLockedIconPath => "char_select_char_name_locked.png".CharacterUiPath();
     public override string CustomMapMarkerPath => "map_marker_char_name.png".CharacterUiPath();
+    public override string CustomVisualPath =>
+        "res://ForsakenMod/scenes/creature_visuals/forsaken.tscn";
 }

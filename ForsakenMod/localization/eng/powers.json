@@ -1,9 +1,17 @@
 {
-  "FORSAKENMOD-NECROTIC_PLAGUE_POWER.description": "",
-  "FORSAKENMOD-NECROTIC_PLAGUE_POWER.smartDescription": "",
-  "FORSAKENMOD-NECROTIC_PLAGUE_POWER.title": "NecroticPlaguePower",
+  "FORSAKENMOD-NECROTIC_PLAGUE_POWER.description": "Deals Damage equal to stack amount when Attacking.",
+  "FORSAKENMOD-NECROTIC_PLAGUE_POWER.smartDescription": "Deals Damage equal to stack amount when Attacking.",
+  "FORSAKENMOD-NECROTIC_PLAGUE_POWER.title": "Necrotic Plague",
 
-  "FORSAKENMOD-EBON_PLAGUE_POWER.description": "",
-  "FORSAKENMOD-EBON_PLAGUE_POWER.smartDescription": "",
-  "FORSAKENMOD-EBON_PLAGUE_POWER.title": "EbonPlaguePower"
+  "FORSAKENMOD-EBON_PLAGUE_POWER.description": "When ATTACKED, the ATTACKER draws a card.",
+  "FORSAKENMOD-EBON_PLAGUE_POWER.smartDescription": "When ATTACKED, the ATTACKER draws a card.",
+  "FORSAKENMOD-EBON_PLAGUE_POWER.title": "Ebon Plague",
+
+  "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.description": "Attacks are [gold]Plagued[/gold].",
+  "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.smartDescription": "On play, Attacks will Generate a Plague Card into your Hand.",
+  "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.title": "Unholy Aura",
+
+  "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.description": "When you play a 'Strike' Card, gain {Amount} Block.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.smartDescription": "When you play a 'Strike' Card, gain {Amount} Block.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.title": "Blood Aura"
 }

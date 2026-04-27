@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1j0mwe6upa81"
-path="res://.godot/imported/ebonplague.png-37e0ba60895a609efdf5bb97d81dcb80.ctex"
+uid="uid://bddvgutuy5x6y"
+path="res://.godot/imported/necrotic_plague_power.png-fc656bf34a41b1671b4ec540fe8c3113.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ForsakenMod/images/powers/ebonplague.png"
-dest_files=["res://.godot/imported/ebonplague.png-37e0ba60895a609efdf5bb97d81dcb80.ctex"]
+source_file="res://ForsakenMod/images/powers/big/necrotic_plague_power.png"
+dest_files=["res://.godot/imported/necrotic_plague_power.png-fc656bf34a41b1671b4ec540fe8c3113.ctex"]
 
 [params]
 

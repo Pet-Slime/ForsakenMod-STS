@@ -34,7 +34,6 @@ public sealed class ForsakenBloodPlagueCard : PlagueCard
         {
             yield return new DamageVar(Damage, ValueProp.Move);
             yield return new HealVar(Heal);
-            yield return new CardsVar(1);
         }
     }
 
@@ -57,11 +56,7 @@ public sealed class ForsakenBloodPlagueCard : PlagueCard
         await CreatureCmd.Heal(
             this.Owner.Creature,
             this.DynamicVars.Heal.BaseValue);
-
-        await CardPileCmd.Draw(
-            ctx,
-            this.DynamicVars.Cards.BaseValue,
-            this.Owner);
+        
     }
 
     protected override void OnUpgrade()

@@ -29,7 +29,6 @@ public sealed class ForsakenEbonPlagueCard : PlagueCard
         get
         {
             yield return new DynamicVar("Plague", 1);
-            yield return new CardsVar(1);
         }
     }
 
@@ -43,10 +42,7 @@ public sealed class ForsakenEbonPlagueCard : PlagueCard
             this.Owner.Creature,
             this);
 
-        await CardPileCmd.Draw(
-            ctx,
-            this.DynamicVars.Cards.BaseValue,
-            this.Owner);
+
     }
 
     protected override void OnUpgrade()

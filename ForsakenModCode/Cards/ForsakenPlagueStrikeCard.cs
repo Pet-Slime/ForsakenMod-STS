@@ -5,10 +5,9 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Helpers;
-using MegaCrit.Sts2.Core.Models.CardPools;
+using ForsakenMod.ForsakenModCode.Character;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -16,9 +15,7 @@ public sealed class ForsakenPlagueStrikeCard : ForsakenModCard
 {
     private const int Damage = 8;
     private const int UpgradeDamage = 3;
-    public override bool HasPlagued => true;
-    
-    
+
     public ForsakenPlagueStrikeCard()
         : base(
             1,
@@ -28,6 +25,14 @@ public sealed class ForsakenPlagueStrikeCard : ForsakenModCard
     {
     }
 
+    public override IEnumerable<CardKeyword> CanonicalKeywords
+    {
+        get
+        {
+            yield return ForsakenKeywords.Plagued;
+        }
+    }
+
     protected override IEnumerable<DynamicVar> CanonicalVars
     {
         get
@@ -35,8 +40,18 @@ public sealed class ForsakenPlagueStrikeCard : ForsakenModCard
             yield return new DamageVar(Damage, ValueProp.Move);
         }
     }
-
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    
+    protected override HashSet<CardTag> CanonicalTags
+    {
+        get => new HashSet<CardTag>()
+        {
+            CardTag.Strike
+        };
+    }
+    
+    protected override async Task OnPlay(
+        PlayerChoiceContext ctx,
+        CardPlay play)
     {
         if (play.Target != null)
         {
@@ -47,8 +62,6 @@ public sealed class ForsakenPlagueStrikeCard : ForsakenModCard
                 this.Owner.Creature,
                 this);
         }
-
-        await PlaguedHelper.AddRandomPlagueToHand(ctx, this);
     }
 
     protected override void OnUpgrade()

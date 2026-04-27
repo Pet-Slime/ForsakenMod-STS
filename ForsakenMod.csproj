@@ -61,7 +61,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Folder Include="ForsakenModCode\Patches\" />
         <Folder Include="ForsakenMod\images\card_portraits\big\"/>
         <Folder Include="ForsakenMod\images\powers\big\"/>
         <Folder Include="ForsakenMod\images\relics\big\"/>
