@@ -6,5 +6,8 @@
   "FORSAKENMOD-VIRULENT.title": "Virulent",
 
   "FORSAKENMOD-EMPOWER.description": "Discard X card, Sum their cost.",
-  "FORSAKENMOD-EMPOWER.title": "Empower"
+  "FORSAKENMOD-EMPOWER.title": "Empower",
+
+  "FORSAKENMOD-RAISE.description": "Dies at the end of your turn. Dealing its stacks as Damage to a random Enemy.",
+  "FORSAKENMOD-RAISE.title": "Ghoul"
 }

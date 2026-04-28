@@ -1,3 +1,9 @@
 {
-  
+  "FORSAKENMOD-FORSAKEN_PLAGUE_RELIC.description": "On Combat start, add a random Plague to your hand.",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_RELIC.flavor": "spooky",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_RELIC.title": "Plague Idol",
+
+  "FORSAKENMOD-FORSAKEN_PLAGUE_RUNE_RELIC.description": "Upon Pickup, [gold]Transform[/gold] 2 [/gold]Strikes[/gold] into [/gold]Plague Strikes[/gold].",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_RUNE_RELIC.flavor": "gnarly",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_RUNE_RELIC.title": "Plague Rune"
 }

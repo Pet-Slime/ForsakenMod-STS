@@ -5,6 +5,7 @@ namespace ForsakenMod.ForsakenModCode.Character;
 
 
 
+
 public static class ForsakenKeywords
 {
     [CustomEnum(null)]
@@ -18,4 +19,8 @@ public static class ForsakenKeywords
     [CustomEnum(null)]
     [KeywordProperties(AutoKeywordPosition.None)]
     public static CardKeyword Empower;
+    
+    [CustomEnum(null)]
+    [KeywordProperties(AutoKeywordPosition.None)]
+    public static CardKeyword Raise;
 }

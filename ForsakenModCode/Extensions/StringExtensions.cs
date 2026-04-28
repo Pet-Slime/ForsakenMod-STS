@@ -1,14 +1,46 @@
-﻿using Godot;
+﻿using BaseLib.Extensions;
+using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Extensions;
 
-//Mostly utilities to get asset paths.
+// Mostly utilities to get asset paths + naming helpers.
 public static class StringExtensions
 {
+    // -------------------------------------------------
+    // NAMING HELPERS
+    // -------------------------------------------------
+
+    public static string CleanCardName(this string id)
+    {
+        if (string.IsNullOrEmpty(id))
+            return id;
+
+        // Remove BaseLib mod prefix (everything before '-')
+        id = id.RemovePrefix();
+
+        // Remove Forsaken internal prefix
+        if (id.StartsWith("FORSAKEN_"))
+            id = id.Substring("FORSAKEN_".Length);
+
+        // Optional: remove _CARD suffix (comment out if you want to keep it)
+        // if (id.EndsWith("_CARD"))
+        //     id = id.Substring(0, id.Length - "_CARD".Length);
+
+        return id.ToLowerInvariant();
+    }
+
+    // -------------------------------------------------
+    // GENERIC IMAGE PATH
+    // -------------------------------------------------
+
     public static string ImagePath(this string path)
     {
         return Path.Join(MainFile.ResPath, "images", path);
     }
+
+    // -------------------------------------------------
+    // CARD IMAGES
+    // -------------------------------------------------
 
     public static string CardImagePath(this string path)
     {
@@ -28,6 +60,10 @@ public static class StringExtensions
         return Path.Join(MainFile.ResPath, "images", "card_portraits", "big", "card.png");
     }
 
+    // -------------------------------------------------
+    // POWER IMAGES
+    // -------------------------------------------------
+
     public static string PowerImagePath(this string path)
     {
         path = Path.Join(MainFile.ResPath, "images", "powers", path);
@@ -46,6 +82,10 @@ public static class StringExtensions
         return Path.Join(MainFile.ResPath, "images", "powers", "big", "power.png");
     }
 
+    // -------------------------------------------------
+    // RELIC IMAGES
+    // -------------------------------------------------
+
     public static string RelicImagePath(this string path)
     {
         path = Path.Join(MainFile.ResPath, "images", "relics", path);
@@ -63,6 +103,10 @@ public static class StringExtensions
         MainFile.Logger.Info("Could not find big relic image path: " + path);
         return Path.Join(MainFile.ResPath, "images", "relics", "big", "relic.png");
     }
+
+    // -------------------------------------------------
+    // CHARACTER UI
+    // -------------------------------------------------
 
     public static string CharacterUiPath(this string path)
     {

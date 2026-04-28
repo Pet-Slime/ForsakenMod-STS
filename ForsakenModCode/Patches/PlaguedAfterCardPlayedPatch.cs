@@ -4,11 +4,13 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Hooks;
 using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Cards;
+using ForsakenMod.ForsakenModCode.Character;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
 [HarmonyPatch(typeof(Hook), "AfterCardPlayed")]
-public static class PlaguedAfterCardPlayedPatch
+public static class ForsakenAfterCardPlayedPatch
 {
     [HarmonyPostfix]
     public static void Postfix(
@@ -16,13 +18,30 @@ public static class PlaguedAfterCardPlayedPatch
         PlayerChoiceContext choiceContext,
         CardPlay cardPlay)
     {
-        // Safety
         if (cardPlay?.Card == null)
             return;
 
-        // Only trigger if the played card has Plagued
+        var card = cardPlay.Card;
+
+        // ----------------------------------
+        // PLAGUED
+        // ----------------------------------
         _ = PlaguedHelper.TriggerIfPlagued(
             choiceContext,
-            cardPlay.Card);
+            card
+        );
+
+        // ----------------------------------
+        // RAISE
+        // ----------------------------------
+        if (card.Keywords.Contains(ForsakenKeywords.Raise)
+            && card is RaiseCard raiseCard)
+        {
+            _ = RaiseHelper.ApplyRaise(
+                choiceContext,
+                card.Owner.Creature,
+                raiseCard.RaiseValue
+            );
+        }
     }
 }

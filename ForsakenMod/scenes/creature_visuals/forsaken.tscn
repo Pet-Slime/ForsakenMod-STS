@@ -2,9 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://bkennbpqqkgyy" path="res://forsaken_idle.png" id="1_wa52g"]
 
-[node name="Node2D" type="Node2D"]
+[node name="NCreatureVisuals" type="Node2D"]
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Visuals" type="Sprite2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="Visuals"]
 position = Vector2(21, -153)
 scale = Vector2(0.3, 0.3)
 texture = ExtResource("1_wa52g")

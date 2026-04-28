@@ -6,7 +6,7 @@ namespace ForsakenMod.ForsakenModCode.Character;
 
 public class ForsakenModPotionPool : CustomPotionPoolModel
 {
-    public override Color LabOutlineColor => ForsakenMod.Color;
+    public override Color LabOutlineColor => ForsakenMod.ForsakenColor;
 
 
     public override string BigEnergyIconPath => "charui/big_energy.png".ImagePath();

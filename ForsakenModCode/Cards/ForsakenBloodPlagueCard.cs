@@ -6,9 +6,11 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.Models.CardPools;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
+[Pool(typeof(TokenCardPool))]
 public sealed class ForsakenBloodPlagueCard : PlagueCard
 {
     private const int Damage = 2;

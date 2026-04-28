@@ -42,7 +42,7 @@ public sealed class ForsakenGraveStrengthCard : ForsakenModCard
             _empowerCount,
             this);
 
-        int strength = (totalCost + 1);
+        int strength = totalCost;
 
         if (strength <= 0)
             return;

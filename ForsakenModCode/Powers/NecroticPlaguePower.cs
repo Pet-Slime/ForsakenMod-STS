@@ -8,7 +8,6 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
-
 public sealed class NecroticPlaguePower : PlaguePower
 {
     public override PowerType Type => PowerType.Debuff;
@@ -22,11 +21,9 @@ public sealed class NecroticPlaguePower : PlaguePower
         Creature target,
         CardModel? cardSource)
     {
-        // Only when afflicted owner attacks
         if (dealer != this.Owner)
             return;
 
-        // Only attack damage
         if (!props.IsPoweredAttack())
             return;
 
@@ -36,7 +33,6 @@ public sealed class NecroticPlaguePower : PlaguePower
 
         this.Flash();
 
-        // Owner damages itself
         await CreatureCmd.Damage(
             choiceContext,
             this.Owner,
@@ -45,18 +41,34 @@ public sealed class NecroticPlaguePower : PlaguePower
             this.Owner,
             null);
 
-        // Lose 1 stack
+        // Reduce stack
         this.SetAmount(this.Amount - 1);
+
+        // ✅ FIX
+        await CheckForRemoval();
     }
 
-    public override Task AfterTurnEnd(
+    public override async Task AfterTurnEnd(
         PlayerChoiceContext choiceContext,
         CombatSide side)
     {
-        // Only decay on owner's side turn end
         if (this.Owner.Side == side && this.Amount > 0)
+        {
             this.SetAmount(this.Amount - 1);
 
-        return Task.CompletedTask;
+            // ✅ FIX
+            await CheckForRemoval();
+        }
+    }
+
+    // -------------------------------------------------
+    // CENTRALIZED CLEANUP
+    // -------------------------------------------------
+    private async Task CheckForRemoval()
+    {
+        if (this.Amount <= 0)
+        {
+            await PowerCmd.Remove(this);
+        }
     }
 }

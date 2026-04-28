@@ -1,20 +1,23 @@
 ﻿using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using BaseLib.Utils;
-using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Extensions;
 using MegaCrit.Sts2.Core.Entities.Cards;
-
-namespace ForsakenMod.ForsakenModCode.Cards;
 using MegaCrit.Sts2.Core.HoverTips;
 using ForsakenMod.ForsakenModCode.Character;
 
+namespace ForsakenMod.ForsakenModCode.Cards;
+
 [Pool(typeof(ForsakenModCardPool))]
-public abstract class ForsakenModCard(int cost, CardType type, CardRarity rarity, TargetType target) :
-    CustomCardModel(cost, type, rarity, target)
+public abstract class ForsakenModCard(
+    int cost,
+    CardType type,
+    CardRarity rarity,
+    TargetType target)
+    : CustomCardModel(cost, type, rarity, target)
 {
     public virtual bool HasPlagued => false;
-    
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips
     {
         get
@@ -23,20 +26,24 @@ public abstract class ForsakenModCard(int cost, CardType type, CardRarity rarity
                 yield return HoverTipFactory.FromKeyword(ForsakenKeywords.Plagued);
         }
     }
-    
-    //Image size:
-    //Normal art: 1000x760 (Using 500x380 should also work, it will simply be scaled.)
-    //Full art: 606x852
-    public override string CustomPortraitPath => $"{Id.Entry.RemovePrefix().ToLowerInvariant()}.png".BigCardImagePath();
 
-    //Smaller variants of card images for efficiency:
-    //Smaller variant of fullart: 250x350
-    //Smaller variant of normalart: 250x190
+    // -------------------------------------------------
+    // ART NAMING
+    // -------------------------------------------------
 
-    //Uses card_portraits/card_name.png as image path. These should be smaller images.
-    public override string PortraitPath => $"{Id.Entry.RemovePrefix().ToLowerInvariant()}.png".CardImagePath();
-    public override string BetaPortraitPath => $"beta/{Id.Entry.RemovePrefix().ToLowerInvariant()}.png".CardImagePath();
+    private string Name => Id.Entry.CleanCardName();
+
+    // Image size:
+    // Normal art: 1000x760
+    // Full art: 606x852
+    public override string CustomPortraitPath =>
+        $"{Name}.png".BigCardImagePath();
+
+    // Smaller variants for performance
+    public override string PortraitPath =>
+        $"{Name}.png".CardImagePath();
+
+    // Beta art (small portrait only unless you also override big manually)
+    public override string BetaPortraitPath =>
+        $"beta/{Name}.png".CardImagePath();
 }
-
-
-

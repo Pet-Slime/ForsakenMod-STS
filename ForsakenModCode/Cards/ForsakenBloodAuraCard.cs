@@ -10,8 +10,8 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenBloodAuraCard : ForsakenModCard
 {
-    private const int BlockAmount = 4;
-    private const int UpgradeBlockAmount = 6;
+    private const int BlockAmount = 3;
+    private const int UpgradeBlockAmount = 5;
 
     public ForsakenBloodAuraCard()
         : base(
