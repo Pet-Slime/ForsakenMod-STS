@@ -23,7 +23,7 @@ public static class DiscardValueHelper
     /// Rules:
     /// - X cost cards = 0
     /// - Negative/unplayable costs = 0
-    /// - Uses current modified cost in combat
+    /// - Uses TRUE resolved cost in combat (includes TryModifyEnergyCostInCombat)
     /// </summary>
     public static int GetDiscardValue(CardModel card)
     {
@@ -31,8 +31,18 @@ public static class DiscardValueHelper
         if (card.EnergyCost.CostsX)
             return 0;
 
-        // Uses current displayed cost with modifiers
-        int cost = card.EnergyCost.GetWithModifiers(CostModifiers.All);
+        int cost;
+
+        // ✅ If in combat → use TRUE final cost (includes all modifiers)
+        if (card.CombatState != null)
+        {
+            cost = card.EnergyCost.GetResolved();
+        }
+        else
+        {
+            // ⚠️ Fallback (preview / non-combat safety)
+            cost = card.EnergyCost.GetWithModifiers(CostModifiers.All);
+        }
 
         // Prevent negatives
         return cost < 0 ? 0 : cost;

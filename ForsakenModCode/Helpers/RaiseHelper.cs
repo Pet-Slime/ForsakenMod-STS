@@ -1,54 +1,89 @@
-﻿using System.Threading.Tasks;
-using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Entities.Creatures;
-using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using ForsakenMod.ForsakenModCode.Powers;
+﻿using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
+using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Commands;
+using ForsakenMod.ForsakenModCode.Powers;
+
 public static class RaiseHelper
 {
+    /// <summary>
+    /// Applies Raise by spawning a Ghoul in a race-safe way.
+    /// Always ensures a clean controller state before channeling.
+    /// </summary>
     public static async Task ApplyRaise(
         PlayerChoiceContext ctx,
-        Creature owner,
+        Creature creature,
         int amount)
     {
-        if (owner == null)
+        GD.Print($"[Forsaken] ApplyRaise START: {amount}");
+
+        if (amount <= 0)
             return;
 
-        // -----------------------------------------
-        // Ensure controller exists
-        // -----------------------------------------
-        if (!owner.HasPower<GhoulControllerPower>())
+        var player = creature.Player;
+        if (player == null)
+            return;
+
+        // ----------------------------------
+        // Create ghoul payload
+        // ----------------------------------
+        var ghoul = new GhoulInstance
         {
-            await PowerCmd.Apply<GhoulControllerPower>(
-                owner,
-                1,
-                owner,
-                null
-            );
+            Stacks = amount
+        };
+
+        // ----------------------------------
+        // Get existing controller
+        // ----------------------------------
+        var power = creature.GetPower<GhoulControllerPower>();
+
+        // ----------------------------------
+        // If a valid ghoul exists → replace it
+        // (Channel handles proper death + corpse pile)
+        // ----------------------------------
+        if (power != null && power.GetGhoulStacks() > 0)
+        {
+            GD.Print("[Forsaken] Replacing existing ghoul");
+
+            await power.ChannelGhoul(ghoul, ctx);
+            return;
         }
 
-        var ghoulPower = owner.GetPower<GhoulControllerPower>()!;
-        
-        // -----------------------------------------
-        // Perform Raise (this handles replacing ghoul, visuals, etc.)
-        // -----------------------------------------
-        await ghoulPower.ChannelGhoul(
-            new GhoulInstance
-            {
-                Stacks = amount
-            },
-            ctx
+        // ----------------------------------
+        // Otherwise ensure no stale controller remains
+        // ----------------------------------
+        if (power != null)
+        {
+            GD.Print("[Forsaken] Removing stale GhoulControllerPower");
+
+            await PowerCmd.Remove<GhoulControllerPower>(creature);
+        }
+
+        // ----------------------------------
+        // Create fresh controller
+        // ----------------------------------
+        GD.Print("[Forsaken] Creating new GhoulControllerPower");
+
+        var newPower = await PowerCmd.Apply<GhoulControllerPower>(
+            creature,
+            amount,
+            creature,
+            null
         );
 
-        // -----------------------------------------
-        // Trigger "on Raise" powers
-        // -----------------------------------------
-        var energyPower = owner.GetPower<RaiseEnergyPower>();
-        if (energyPower != null)
+        if (newPower == null)
         {
-            await energyPower.OnRaise(ctx);
+            GD.PrintErr("[Forsaken] Failed to apply GhoulControllerPower");
+            return;
         }
+
+        // ----------------------------------
+        // Channel ghoul
+        // ----------------------------------
+        await newPower.ChannelGhoul(ghoul, ctx);
     }
 }

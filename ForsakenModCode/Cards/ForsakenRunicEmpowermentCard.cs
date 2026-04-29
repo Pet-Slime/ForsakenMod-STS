@@ -1,11 +1,9 @@
 ﻿using BaseLib.Abstracts;
-using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.HoverTips;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -14,6 +12,8 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenRunicEmpowermentCard : ForsakenModCard
 {
+    private const int COST_INCREASE = 2;
+
     public ForsakenRunicEmpowermentCard()
         : base(
             0,
@@ -31,15 +31,6 @@ public sealed class ForsakenRunicEmpowermentCard : ForsakenModCard
         }
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars
-    {
-        get
-        {
-            // Choose 2 cards base, 3 upgraded
-            yield return new CardsVar(2);
-        }
-    }
-
     protected override IEnumerable<IHoverTip> ExtraHoverTips
     {
         get
@@ -52,36 +43,40 @@ public sealed class ForsakenRunicEmpowermentCard : ForsakenModCard
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        var selected = await CardSelectCmd.FromHand(
-            ctx,
-            this.Owner,
-            new CardSelectorPrefs(
-                this.SelectionScreenPrompt,
-                0,
-                this.DynamicVars.Cards.IntValue),
-            null,
-            this);
+        var hand = PileType.Hand.GetPile(this.Owner);
 
-        foreach (var card in selected)
+        if (hand == null || hand.Cards.Count == 0)
+            return;
+
+        // ✅ Copy list to avoid modification issues while discarding/modifying
+        var cards = hand.Cards.ToList();
+
+        foreach (var card in cards)
         {
-            // +2 permanent combat cost
+            // Skip self just in case (safety)
+            if (card == this)
+                continue;
+
+            // +2 cost THIS COMBAT (safe, does not break cost systems)
             if (!card.EnergyCost.CostsX &&
                 card.EnergyCost.GetWithModifiers(CostModifiers.None) >= 0)
             {
-                card.EnergyCost.AddThisCombat(2);
+                card.EnergyCost.AddThisCombat(COST_INCREASE);
             }
 
-            // Replay 1
+            // Replay +1
             card.BaseReplayCount += 1;
 
             // Permanently Exhaust
-            CardCmd.ApplyKeyword(card, CardKeyword.Exhaust);
+            CardCmd.ApplyKeyword(card, CardKeyword.Ethereal);
         }
     }
 
     protected override void OnUpgrade()
     {
-        // Choose 2 -> 3
-        this.DynamicVars.Cards.UpgradeValueBy(1M);
+        // 🔥 New behavior: upgrade increases cost penalty instead of selection
+        // (since we removed selection entirely)
+        // COST_INCREASE is const, so we’d need to convert to a field if scaling is desired
+        // For now: no upgrade effect OR redesign here if desired
     }
 }

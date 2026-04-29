@@ -11,7 +11,7 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenArmyOfTheDeadCard : ForsakenModCard
 {
-    private const int RaiseAmount = 5;
+    private const int RaiseAmount = 8;
     private int _repeatCount = 4;
 
     public ForsakenArmyOfTheDeadCard()

@@ -16,9 +16,10 @@ public class ForsakenModCardPool : CustomCardPoolModel
     They are applied as a shader onto an already colored image,
     so it may take some experimentation to find a color you like.
     Generally they should be values between 0 and 1. */
-    public override float H => 0.08f;   // orange/bronze
-    public override float S => 0.75f;   // slightly muted
-    public override float V => 0.75f;   // darker tone
+
+    public override float H => 0.08f;
+    public override float S => 0.95f;
+    public override float V => 0.95f;
     
     
     //Alternatively, leave these values at 1 and provide a custom frame image.

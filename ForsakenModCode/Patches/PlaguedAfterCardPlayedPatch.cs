@@ -5,7 +5,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Hooks;
 using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Cards;
-using ForsakenMod.ForsakenModCode.Character;
+using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
@@ -18,11 +18,12 @@ public static class ForsakenAfterCardPlayedPatch
         PlayerChoiceContext choiceContext,
         CardPlay cardPlay)
     {
+        GD.Print("[Forsaken] AfterCardPlayed PATCH FIRED");
         if (cardPlay?.Card == null)
             return;
 
         var card = cardPlay.Card;
-
+        GD.Print($"[Forsaken] Card Played: {cardPlay.Card.GetType().Name}");
         // ----------------------------------
         // PLAGUED
         // ----------------------------------
@@ -34,13 +35,19 @@ public static class ForsakenAfterCardPlayedPatch
         // ----------------------------------
         // RAISE
         // ----------------------------------
-        if (card.Keywords.Contains(ForsakenKeywords.Raise)
-            && card is RaiseCard raiseCard)
+        if (card is RaiseCard raiseCard)
         {
+            GD.Print("[Forsaken] RaiseCard detected");
+            var creature = card.Owner?.Creature;
+
+            if (creature == null)
+                return;
+            GD.Print($"[Forsaken] RaiseAmount: {raiseCard.RaiseAmount}");
             _ = RaiseHelper.ApplyRaise(
                 choiceContext,
-                card.Owner.Creature,
-                raiseCard.RaiseValue
+                creature,
+                raiseCard.RaiseAmount
+                
             );
         }
     }

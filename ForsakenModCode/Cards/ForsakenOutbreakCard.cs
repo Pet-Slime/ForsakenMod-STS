@@ -28,20 +28,23 @@ public sealed class ForsakenOutbreakCard : ForsakenModCard
         var ebon = combat.CreateCard<ForsakenEbonPlagueCard>(this.Owner);
         var necro = combat.CreateCard<ForsakenNecroPlagueCard>(this.Owner);
         var blood = combat.CreateCard<ForsakenBloodPlagueCard>(this.Owner);
+        var undeath = combat.CreateCard<ForsakenUndeathPlagueCard>(this.Owner); // ✅ NEW
 
         if (this.IsUpgraded)
         {
             CardCmd.Upgrade(ebon);
             CardCmd.Upgrade(necro);
             CardCmd.Upgrade(blood);
+            CardCmd.Upgrade(undeath); // ✅ NEW
         }
 
         await CardPileCmd.Add(ebon, PileType.Discard);
         await CardPileCmd.Add(necro, PileType.Discard);
         await CardPileCmd.Add(blood, PileType.Discard);
+        await CardPileCmd.Add(undeath, PileType.Discard); // ✅ NEW
 
         // Native game wait so visuals finish first
-        await Cmd.CustomScaledWait(0.15f, 0.35f);
+        await Cmd.CustomScaledWait(1f, 2f);
 
         var selected =
             (await CardSelectCmd.FromSimpleGrid(
@@ -62,6 +65,5 @@ public sealed class ForsakenOutbreakCard : ForsakenModCard
 
     protected override void OnUpgrade()
     {
-        this.EnergyCost.UpgradeBy(-1);
     }
 }

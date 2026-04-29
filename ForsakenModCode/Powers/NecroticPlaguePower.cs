@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
+
 public sealed class NecroticPlaguePower : PlaguePower
 {
     public override PowerType Type => PowerType.Debuff;
@@ -41,24 +42,9 @@ public sealed class NecroticPlaguePower : PlaguePower
             this.Owner,
             null);
 
-        // Reduce stack
         this.SetAmount(this.Amount - 1);
 
-        // ✅ FIX
         await CheckForRemoval();
-    }
-
-    public override async Task AfterTurnEnd(
-        PlayerChoiceContext choiceContext,
-        CombatSide side)
-    {
-        if (this.Owner.Side == side && this.Amount > 0)
-        {
-            this.SetAmount(this.Amount - 1);
-
-            // ✅ FIX
-            await CheckForRemoval();
-        }
     }
 
     // -------------------------------------------------

@@ -6,35 +6,35 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Models;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 public sealed class ForsakenObliterateCard : ForsakenModCard
 {
+    private const int BaseCost = 15;
+
     public ForsakenObliterateCard()
         : base(
-            15,
+            BaseCost,
             CardType.Attack,
             CardRarity.Uncommon,
             TargetType.AnyEnemy)
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars
-    {
-        get
-        {
-            return new DynamicVar[]
-            {
-                new DamageVar(27M, ValueProp.Move)
-            };
-        }
-    }
+    // -----------------------------
+    // DAMAGE
+    // -----------------------------
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new DamageVar(27M, ValueProp.Move)
+    ];
 
+    // -----------------------------
+    // PLAY
+    // -----------------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
@@ -46,51 +46,40 @@ public sealed class ForsakenObliterateCard : ForsakenModCard
             .Execute(ctx);
     }
 
+    // -----------------------------
+    // UPGRADE
+    // -----------------------------
     protected override void OnUpgrade()
     {
-        this.DynamicVars.Damage.UpgradeValueBy(6M); // 27 -> 35
+        this.DynamicVars.Damage.UpgradeValueBy(6M); // 27 → 33
     }
 
-    private void RefreshCost()
+    // -----------------------------
+    // COST (LIVE, STACK-SAFE)
+    // -----------------------------
+    public override bool TryModifyEnergyCostInCombat(
+        CardModel card,
+        decimal currentCost,
+        out decimal modifiedCost)
     {
-        if (this.Owner == null!)
-            return;
+        modifiedCost = currentCost;
 
-        int discardCount =
-            PileType.Discard
-            .GetPile(this.Owner)
-            .Cards
-            .Count();
+        if (card != this || this.Owner == null)
+            return false;
 
-        int newCost = 15 - discardCount;
+        var discardPile = PileType.Discard.GetPile(this.Owner);
+        if (discardPile == null)
+            return false;
 
-        if (newCost < 0)
-            newCost = 0;
+        int discardCount = discardPile.Cards.Count;
 
-        this.EnergyCost.SetCustomBaseCost(newCost);
-    }
+        int reducedCost = BaseCost - discardCount;
+        if (reducedCost < 0)
+            reducedCost = 0;
 
-    public override Task AfterCardEnteredCombat(CardModel card)
-    {
-        if (card == this)
-            RefreshCost();
+        // ✅ Respect ALL other modifiers (potions, relics, etc.)
+        modifiedCost = System.Math.Min(currentCost, reducedCost);
 
-        return Task.CompletedTask;
-    }
-
-    public override Task AfterCardPlayed(
-        PlayerChoiceContext ctx,
-        CardPlay play)
-    {
-        RefreshCost();
-        return Task.CompletedTask;
-    }
-
-    public override Task AfterCardDiscarded(
-        PlayerChoiceContext ctx,
-        CardModel card)
-    {
-        RefreshCost();
-        return Task.CompletedTask;
+        return true;
     }
 }

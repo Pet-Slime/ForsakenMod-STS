@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Models.CardPools;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.HoverTips;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -43,6 +44,14 @@ public sealed class ForsakenEbonPlagueCard : PlagueCard
             this);
 
 
+    }
+    
+    protected override IEnumerable<IHoverTip> ExtraHoverTips
+    {
+        get
+        {
+            yield return HoverTipFactory.FromPower<EbonPlaguePower>();
+        }
     }
 
     protected override void OnUpgrade()

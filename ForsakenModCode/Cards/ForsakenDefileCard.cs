@@ -46,10 +46,8 @@ public sealed class ForsakenDefileCard : ForsakenModCard
 
         card.ExhaustOnNextPlay = true;
 
-        await CardCmd.AutoPlay(
-            ctx,
-            card,
-            null);
+        await CardCmd.AutoPlay(ctx, card, null);
+        
     }
 
     protected override void OnUpgrade()

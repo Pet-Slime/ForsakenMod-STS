@@ -16,6 +16,7 @@ public abstract class ForsakenModCard(
     TargetType target)
     : CustomCardModel(cost, type, rarity, target)
 {
+    
     public virtual bool HasPlagued => false;
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips
@@ -46,4 +47,6 @@ public abstract class ForsakenModCard(
     // Beta art (small portrait only unless you also override big manually)
     public override string BetaPortraitPath =>
         $"beta/{Name}.png".CardImagePath();
+    
+    
 }

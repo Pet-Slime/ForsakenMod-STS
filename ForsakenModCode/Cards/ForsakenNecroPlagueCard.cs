@@ -6,6 +6,7 @@ using BaseLib.Utils;
 using System;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Powers;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.CardPools;
 
@@ -41,6 +42,14 @@ public sealed class ForsakenNecroPlagueCard : PlagueCard
             this
         );
         
+    }
+    
+    protected override IEnumerable<IHoverTip> ExtraHoverTips
+    {
+        get
+        {
+            yield return HoverTipFactory.FromPower<NecroticPlaguePower>();
+        }
     }
     
 

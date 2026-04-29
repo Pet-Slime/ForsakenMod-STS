@@ -5,5 +5,9 @@
 
   "FORSAKENMOD-FORSAKEN_PLAGUE_RUNE_RELIC.description": "Upon Pickup, [gold]Transform[/gold] 2 [/gold]Strikes[/gold] into [/gold]Plague Strikes[/gold].",
   "FORSAKENMOD-FORSAKEN_PLAGUE_RUNE_RELIC.flavor": "gnarly",
-  "FORSAKENMOD-FORSAKEN_PLAGUE_RUNE_RELIC.title": "Plague Rune"
+  "FORSAKENMOD-FORSAKEN_PLAGUE_RUNE_RELIC.title": "Rune of Plagues",
+
+  "FORSAKENMOD-FORSAKEN_UNDEATH_RUNE_RELIC.description": "At the start of your Turn, [gold]Raise:[/gold] 4.",
+  "FORSAKENMOD-FORSAKEN_UNDEATH_RUNE_RELIC.flavor": "ded",
+  "FORSAKENMOD-FORSAKEN_UNDEATH_RUNE_RELIC.title": "Rune of Undeath"
 }

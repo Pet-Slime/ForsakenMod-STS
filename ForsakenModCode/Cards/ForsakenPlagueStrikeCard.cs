@@ -18,9 +18,9 @@ public sealed class ForsakenPlagueStrikeCard : ForsakenModCard
 
     public ForsakenPlagueStrikeCard()
         : base(
-            1,
+            2,
             CardType.Attack,
-            CardRarity.Common,
+            CardRarity.Basic,
             TargetType.AnyEnemy)
     {
     }

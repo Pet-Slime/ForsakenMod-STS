@@ -16,8 +16,8 @@ public sealed class ForsakenHeartStrikeCard : ForsakenModCard
     private const int Damage = 8;
     private const int UpgradeDamage = 4;
 
-    private const int HealAmount = 1;
-    private const int UpgradeHealAmount = 2;
+    private const int HealAmount = 2;
+    private const int UpgradeHealAmount = 3;
 
     public ForsakenHeartStrikeCard()
         : base(
