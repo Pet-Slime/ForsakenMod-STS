@@ -76,6 +76,9 @@ public static class ForsakenUiAttachPatch
     public static void Reset()
     {
         _spawned = false;
+
+        ForsakenUIHelper.Clear();
     }
+
 }
 
