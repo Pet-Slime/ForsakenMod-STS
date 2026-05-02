@@ -105,15 +105,48 @@ public sealed class GhoulControllerPower : ForsakenModPower
         // ----------------------------
         // IMPACT (damage fires HERE)
         // ----------------------------
-        if (triggerDamage && target != null)
+        if (triggerDamage)
         {
-            await CreatureCmd.Damage(
-                ctx,
-                target,
-                ghoul.Stacks,
-                ValueProp.Unpowered,
-                this.Owner
-            );
+            var combat = this.Owner.CombatState;
+            if (combat == null)
+                return;
+
+            bool isAoE = this.Owner.HasPower<CorpseExplodePower>();
+
+            var enemies = combat
+                .GetOpponentsOf(this.Owner)
+                .Where(e => e.IsHittable)
+                .ToList();
+
+            if (isAoE)
+            {
+                // ------------------
+                // AOE DAMAGE
+                // ------------------
+                foreach (var enemy in enemies)
+                {
+                    await CreatureCmd.Damage(
+                        ctx,
+                        enemy,
+                        ghoul.Stacks,
+                        ValueProp.Unpowered,
+                        this.Owner
+                    );
+                }
+            }
+            else if (target != null)
+            {
+                // ------------------
+                // SINGLE TARGET
+                // ------------------
+                await CreatureCmd.Damage(
+                    ctx,
+                    target,
+                    ghoul.Stacks,
+                    ValueProp.Unpowered,
+                    this.Owner
+                );
+            }
         }
 
         // Enemy flash

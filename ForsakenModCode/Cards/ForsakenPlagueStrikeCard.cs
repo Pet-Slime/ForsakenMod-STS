@@ -13,8 +13,8 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenPlagueStrikeCard : ForsakenModCard
 {
-    private const int Damage = 8;
-    private const int UpgradeDamage = 3;
+    private const int Damage = 12;
+    private const int UpgradeDamage = 4;
 
     public ForsakenPlagueStrikeCard()
         : base(

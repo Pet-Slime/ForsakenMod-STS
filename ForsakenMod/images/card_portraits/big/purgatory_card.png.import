@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://smbgstykata"
-path="res://.godot/imported/epidemic_card.png-f9a393e93871de65521126720246066e.ctex"
+uid="uid://nec35ikm865q"
+path="res://.godot/imported/purgatory_card.png-a2ed7f66934e280bc9ccd357db956214.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ForsakenMod/images/card_portraits/big/epidemic_card.png"
-dest_files=["res://.godot/imported/epidemic_card.png-f9a393e93871de65521126720246066e.ctex"]
+source_file="res://ForsakenMod/images/card_portraits/big/purgatory_card.png"
+dest_files=["res://.godot/imported/purgatory_card.png-a2ed7f66934e280bc9ccd357db956214.ctex"]
 
 [params]
 

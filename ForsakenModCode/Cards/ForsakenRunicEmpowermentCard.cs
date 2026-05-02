@@ -12,7 +12,7 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenRunicEmpowermentCard : ForsakenModCard
 {
-    private const int COST_INCREASE = 2;
+    private const int COST_INCREASE = 1;
 
     public ForsakenRunicEmpowermentCard()
         : base(

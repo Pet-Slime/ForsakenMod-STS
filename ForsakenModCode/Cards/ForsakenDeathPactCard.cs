@@ -2,12 +2,13 @@
 using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
@@ -15,36 +16,74 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 public sealed class ForsakenDeathPactCard : ForsakenModCard
 {
     private const int BaseRaise = 4;
-    private const int UpgradeRaise = 3; // 4 → 7
+    private const int UpgradeRaise = 3;
 
     public ForsakenDeathPactCard()
         : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self)
     {
     }
 
-    // -------------------------------------------------
-    // HOVERTIPS
-    // -------------------------------------------------
+    // ------------------
+    // KEYWORDS
+    // ------------------
+    public override IEnumerable<CardKeyword> CanonicalKeywords
+    {
+        get
+        {
+            yield return CardKeyword.Exhaust;
+            yield return ForsakenKeywords.Raise;
+        }
+    }
+
+    // ------------------
+    // VARS
+    // ------------------
+    protected override IEnumerable<DynamicVar> CanonicalVars
+    {
+        get
+        {
+            yield return new RaiseDynamicVar(BaseRaise);
+        }
+    }
+
+    // ------------------
+    // FLAG: handle Raise manually
+    // ------------------
+    public bool HandlesOwnRaise => true;
+
+    // ------------------
+    // HOVER
+    // ------------------
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
         HoverTipFactory.FromPower<PlatingPower>()
     ];
 
-    // -------------------------------------------------
+    // ------------------
     // PLAY
-    // -------------------------------------------------
+    // ------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay cardPlay)
     {
         var creature = this.Owner?.Creature;
-
         if (creature == null)
             return;
 
-        // ---------------------------------------------
-        // 1. CONSUME GHOUL → PLATING
-        // ---------------------------------------------
+        int raiseAmount = this.DynamicVars["Raise"].IntValue;
+
+        // ------------------
+        // 1. RAISE FIRST
+        // ------------------
+        await RaiseHelper.ApplyRaise(
+            ctx,
+            creature,
+            raiseAmount
+        );
+
+        // ------------------
+        // 2. CONSUME GHOUL → PLATING
+        // ------------------
         int value = await GhoulHelper.ConsumeGhoul(ctx, creature);
 
         if (value > 0)
@@ -56,31 +95,26 @@ public sealed class ForsakenDeathPactCard : ForsakenModCard
                 this
             );
         }
-
-        // ---------------------------------------------
-        // 2. APPLY RAISE
-        // ---------------------------------------------
-        int raiseAmount = BaseRaise + (this.IsUpgraded ? UpgradeRaise : 0);
-
-        await RaiseHelper.ApplyRaise(
-            ctx,
-            creature,
-            raiseAmount
-        );
     }
-    
-    // -------------------------------------------------
-    // GLOW
-    // -------------------------------------------------
-    protected override bool ShouldGlowRedInternal =>
-        this.Owner?.Creature == null ||
-        !GhoulHelper.HasGhoul(this.Owner.Creature);
 
-    // -------------------------------------------------
+    // ------------------
+    // GLOW
+    // ------------------
+    public bool ShouldApplyGoldGlow(CardModel card)
+    {
+        var creature = this.Owner?.Creature;
+        if (creature == null)
+            return false;
+
+        return GhoulHelper.HasGhoul(creature);
+    }
+
+    // ------------------
     // UPGRADE
-    // -------------------------------------------------
+    // ------------------
     protected override void OnUpgrade()
     {
         this.AddKeyword(CardKeyword.Retain);
+        this.DynamicVars["Raise"].UpgradeValueBy(UpgradeRaise);
     }
 }

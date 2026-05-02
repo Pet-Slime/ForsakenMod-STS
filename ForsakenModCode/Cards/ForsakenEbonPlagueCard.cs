@@ -6,10 +6,10 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.CardPools;
+using MegaCrit.Sts2.Core.HoverTips;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using MegaCrit.Sts2.Core.HoverTips;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -29,7 +29,7 @@ public sealed class ForsakenEbonPlagueCard : PlagueCard
     {
         get
         {
-            yield return new DynamicVar("Plague", 1);
+            yield return new DynamicVar("Stacks", 1);
         }
     }
 
@@ -39,13 +39,11 @@ public sealed class ForsakenEbonPlagueCard : PlagueCard
 
         await PowerCmd.Apply<EbonPlaguePower>(
             play.Target,
-            this.DynamicVars["Plague"].BaseValue,
+            this.DynamicVars["Stacks"].IntValue,
             this.Owner.Creature,
             this);
-
-
     }
-    
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips
     {
         get
@@ -56,6 +54,6 @@ public sealed class ForsakenEbonPlagueCard : PlagueCard
 
     protected override void OnUpgrade()
     {
-        this.DynamicVars["Plague"].UpgradeValueBy(1);
+        this.DynamicVars["Stacks"].UpgradeValueBy(1);
     }
 }

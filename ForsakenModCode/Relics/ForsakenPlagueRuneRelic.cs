@@ -83,9 +83,18 @@ public class ForsakenPlagueRuneRelic : ForsakenModRelic
 
         foreach (var strike in selected)
         {
+            var template = ModelDb.Card<ForsakenPlagueStrikeCard>();
+
+            var scope = strike.CardScope;
+            if (scope == null)
+                continue;
+
+            var newCard = scope.CreateCard(template, player);
+
             transformations.Add(new CardTransformation(
                 strike,
-                ModelDb.Card<ForsakenPlagueStrikeCard>()));
+                newCard
+            ));
         }
 
         // -------------------------------------------------

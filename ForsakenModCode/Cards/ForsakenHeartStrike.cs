@@ -1,33 +1,34 @@
-﻿using MegaCrit.Sts2.Core.Commands;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 public sealed class ForsakenHeartStrikeCard : ForsakenModCard
 {
-    private const int Damage = 8;
-    private const int UpgradeDamage = 4;
-
-    private const int HealAmount = 2;
-    private const int UpgradeHealAmount = 3;
-
     public ForsakenHeartStrikeCard()
-        : base(
-            1,
-            CardType.Attack,
-            CardRarity.Common,
-            TargetType.AnyEnemy)
+        : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
     {
     }
 
+    // ------------------
+    // HOVER
+    // ------------------
+    protected override IEnumerable<IHoverTip> ExtraHoverTips
+    {
+        get
+        {
+            yield return HoverTipFactory.FromPower<VulnerablePower>();
+        }
+    }
     protected override HashSet<CardTag> CanonicalTags
     {
         get => new HashSet<CardTag>()
@@ -36,39 +37,57 @@ public sealed class ForsakenHeartStrikeCard : ForsakenModCard
         };
     }
 
-    private int CurrentHeal =>
-        this.IsUpgraded
-            ? UpgradeHealAmount
-            : HealAmount;
-
+    // ------------------
+    // VARS
+    // ------------------
     protected override IEnumerable<DynamicVar> CanonicalVars
     {
         get
         {
-            yield return new DamageVar(Damage, ValueProp.Move);
+            yield return new DamageVar(6, ValueProp.Move);
+            yield return new HealVar(2);
+            yield return new PowerVar<VulnerablePower>(2);
         }
     }
 
+    // ------------------
+    // PLAY
+    // ------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        ArgumentNullException.ThrowIfNull(play.Target);
+        var target = play.Target;
+        if (target == null)
+            return;
 
+        // DAMAGE
+        await DamageCmd.Attack(this.DynamicVars.Damage.BaseValue)
+            .FromCard(this)
+            .Targeting(target)
+            .Execute(ctx);
+
+        // HEAL
         await CreatureCmd.Heal(
             this.Owner.Creature,
-            CurrentHeal);
+            this.DynamicVars.Heal.IntValue
+        );
 
-        await CreatureCmd.Damage(
-            ctx,
-            play.Target,
-            this.DynamicVars.Damage,
+        // VULNERABLE
+        await PowerCmd.Apply<VulnerablePower>(
+            target,
+            this.DynamicVars.Vulnerable.BaseValue,
             this.Owner.Creature,
-            this);
+            this
+        );
     }
 
+    // ------------------
+    // UPGRADE
+    // ------------------
     protected override void OnUpgrade()
     {
-        this.DynamicVars.Damage.UpgradeValueBy(UpgradeDamage);
+        this.DynamicVars.Damage.UpgradeValueBy(3);
+        this.DynamicVars.Vulnerable.UpgradeValueBy(1);
     }
 }

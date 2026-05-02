@@ -19,8 +19,6 @@ public sealed class ForsakenBloodPlagueCard : PlagueCard
     private const int Heal = 1;
     private const int UpgradeHeal = 1;
 
-    private const int Draw = 1;
-
     public ForsakenBloodPlagueCard()
         : base(
             cost: 2,
@@ -34,7 +32,7 @@ public sealed class ForsakenBloodPlagueCard : PlagueCard
     {
         get
         {
-            yield return new DamageVar(Damage, ValueProp.Move);
+            yield return new DamageVar(Damage, ValueProp.Move); // still used for scaling display
             yield return new HealVar(Heal);
         }
     }
@@ -45,20 +43,25 @@ public sealed class ForsakenBloodPlagueCard : PlagueCard
         if (combat == null)
             return;
 
-        foreach (var enemy in combat.HittableEnemies)
-        {
-            await CreatureCmd.Damage(
-                ctx,
-                enemy,
-                this.DynamicVars.Damage,
-                this.Owner.Creature,
-                this);
-        }
+        // ------------------
+        // NON-ATTACK DAMAGE (Black Hole style)
+        // ------------------
+        await CreatureCmd.Damage(
+            new BlockingPlayerChoiceContext(),
+            combat.HittableEnemies,
+            this.DynamicVars.Damage.BaseValue,
+            ValueProp.Unpowered,
+            this.Owner.Creature,
+            null
+        );
 
+        // ------------------
+        // HEAL
+        // ------------------
         await CreatureCmd.Heal(
             this.Owner.Creature,
-            this.DynamicVars.Heal.BaseValue);
-        
+            this.DynamicVars.Heal.IntValue
+        );
     }
 
     protected override void OnUpgrade()

@@ -31,9 +31,11 @@ public static class RaiseHelper
         // ----------------------------------
         // Create ghoul payload
         // ----------------------------------
+        int finalAmount = RaiseModifierHelper.ModifyRaise(creature, amount);
+
         var ghoul = new GhoulInstance
         {
-            Stacks = amount
+            Stacks = finalAmount
         };
 
         // ----------------------------------

@@ -51,11 +51,11 @@ public sealed class ForsakenEbonFeverCard : ForsakenModCard
         if (card != this)
             return false;
 
-        int virulent =
-            this.Owner.PlayerCombatState!.ExhaustPile.Cards
-                .Count(c => c is PlagueCard);
+        var discard = PileType.Discard.GetPile(this.Owner);
 
-        modifiedCost = 1 + virulent;
+        int plagueCount = discard.Cards.Count(c => c is PlagueCard);
+
+        modifiedCost = 1 + plagueCount;
         return true;
     }
 }

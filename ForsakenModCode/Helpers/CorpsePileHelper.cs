@@ -20,7 +20,8 @@ public static class CorpsePileHelper
         int amount = 1)
     {
         GD.Print($"[Forsaken] CorpsePile AddOrStack: {amount}");
-        if (owner == null || combat == null || amount <= 0)
+
+        if (combat == null || amount <= 0)
             return;
 
         var discard = PileType.Discard.GetPile(owner);
@@ -29,28 +30,34 @@ public static class CorpsePileHelper
             .OfType<ForsakenCorpsePileCard>()
             .FirstOrDefault();
 
-        // -------------------------------------------------
+        // ------------------
         // STACK EXISTING
-        // -------------------------------------------------
+        // ------------------
         if (existing != null)
         {
-            int newCost = existing.EnergyCost.GetResolved() + amount;
+            existing.SetRaiseAmount(
+                existing.RaiseAmount + amount
+            );
 
-            existing.EnergyCost.SetThisCombat(newCost);
-
-            existing.InvokeEnergyCostChanged();
-
+            // refresh here too
+            ForsakenUIHelper.Refresh(owner);
             return;
         }
 
-        // -------------------------------------------------
+        // ------------------
         // CREATE NEW
-        // -------------------------------------------------
+        // ------------------
         var card = combat.CreateCard<ForsakenCorpsePileCard>(owner);
 
-        // IMPORTANT: set initial value
-        card.EnergyCost.SetThisCombat(amount);
+        card.SetRaiseAmount(amount);
 
-        await CardPileCmd.Add(card, PileType.Discard);
+        await CardPileCmd.AddGeneratedCardToCombat(
+            card,
+            PileType.Discard,
+            true
+        );
+
+        // refresh here
+        ForsakenUIHelper.Refresh(owner);
     }
 }

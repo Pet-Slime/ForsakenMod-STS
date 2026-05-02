@@ -11,14 +11,13 @@ using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 public sealed class ForsakenFesteringStrikeCard : ForsakenModCard
 {
-    private const int Damage = 12;
+    private const int BaseDamage = 12;
     private const int UpgradeDamage = 4;
 
-    private const int PlagueAmount = 3;
-    private const int UpgradePlagueAmount = 5;
+    private const int BasePlague = 6;
+    private const int UpgradePlague = 3; // diff, not total
 
     public ForsakenFesteringStrikeCard()
         : base(
@@ -28,46 +27,89 @@ public sealed class ForsakenFesteringStrikeCard : ForsakenModCard
             TargetType.AnyEnemy)
     {
     }
-    protected override HashSet<CardTag> CanonicalTags
-    {
-        get => new HashSet<CardTag>()
+
+    // ------------------
+    // TAGS
+    // ------------------
+    protected override HashSet<CardTag> CanonicalTags =>
+        new()
         {
             CardTag.Strike
         };
-    }
-    private int CurrentPlague =>
-        this.IsUpgraded ? UpgradePlagueAmount : PlagueAmount;
 
+    // ------------------
+    // VARIABLES
+    // ------------------
     protected override IEnumerable<DynamicVar> CanonicalVars
     {
         get
         {
-            yield return new DamageVar(Damage, ValueProp.Move);
+            yield return new DamageVar(BaseDamage, ValueProp.Move);
+            yield return new DynamicVar("Plague", BasePlague);
         }
     }
 
+    // ------------------
+    // PLAY
+    // ------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target);
 
+        var target = play.Target;
+
+        // ------------------
+        // DAMAGE
+        // ------------------
         await CreatureCmd.Damage(
             ctx,
-            play.Target,
+            target,
             this.DynamicVars.Damage,
             this.Owner.Creature,
             this);
 
+        // ------------------
+        // APPLY PLAGUE
+        // ------------------
         await PowerCmd.Apply<NecroticPlaguePower>(
-            play.Target,
-            CurrentPlague,
+            target,
+            this.DynamicVars["Plague"].IntValue,
             this.Owner.Creature,
             this);
+
+        // ------------------
+        // DOUBLE ALL PLAGUES
+        // ------------------
+        var powers = target.Powers.ToList();
+
+        foreach (var power in powers)
+        {
+            if (power is PlaguePower plague)
+            {
+                int amount = plague.Amount;
+
+                if (amount <= 0)
+                    continue;
+
+                await PowerCmd.Apply(
+                    plague,
+                    target,
+                    amount,
+                    this.Owner.Creature,
+                    this
+                );
+            }
+        }
     }
 
+    // ------------------
+    // UPGRADE
+    // ------------------
     protected override void OnUpgrade()
     {
         this.DynamicVars.Damage.UpgradeValueBy(UpgradeDamage);
+        this.DynamicVars["Plague"].UpgradeValueBy(UpgradePlague);
     }
 }

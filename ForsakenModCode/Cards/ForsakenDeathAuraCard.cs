@@ -6,65 +6,54 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Powers;
 using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 public sealed class ForsakenDeathAuraCard : ForsakenModCard
 {
-    private const int EnergyPerRaise = 1;
+    private const int BaseBoost = 5;
 
     public ForsakenDeathAuraCard()
         : base(
-            cost: 3,
+            cost: 2,
             type: CardType.Power,
             rarity: CardRarity.Rare,
             target: TargetType.Self)
     {
     }
 
-    // -----------------------------------------
-    // DISPLAY VALUE
-    // -----------------------------------------
+    // ----------------------------------
+    // DISPLAY
+    // ----------------------------------
     protected override IEnumerable<DynamicVar> CanonicalVars
     {
         get
         {
-            yield return new EnergyVar(EnergyPerRaise);
+            yield return new DynamicVar("Raise", BaseBoost);
         }
     }
 
-    // -----------------------------------------
-    // TOOLTIP
-    // -----------------------------------------
-    protected override IEnumerable<IHoverTip> ExtraHoverTips
+    // ----------------------------------
+    // PLAY
+    // ----------------------------------
+    protected override async Task OnPlay(
+        PlayerChoiceContext ctx,
+        CardPlay play)
     {
-        get
-        {
-            yield return HoverTipFactory.ForEnergy(this);
-        }
-    }
-
-    // -----------------------------------------
-    // EFFECT
-    // -----------------------------------------
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
-    {
-        await PowerCmd.Apply<RaiseEnergyPower>(
+        await PowerCmd.Apply<RaiseBoostPower>(
             this.Owner.Creature,
-            EnergyPerRaise,
+            BaseBoost,
             this.Owner.Creature,
             this
         );
     }
 
-    // -----------------------------------------
+    // ----------------------------------
     // UPGRADE
-    // -----------------------------------------
+    // ----------------------------------
     protected override void OnUpgrade()
     {
-        this.DynamicVars["Energy"].UpgradeValueBy(1);
+        this.DynamicVars["Raise"].UpgradeValueBy(2); // 5 → 7 feels good
     }
 }

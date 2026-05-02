@@ -25,7 +25,21 @@
 
   "FORSAKENMOD-RAISE_ENERGY_POWER.description": "Whenever you [gold]Raise[/gold] gain an Energy.",
   "FORSAKENMOD-RAISE_ENERGY_POWER.smartDescription": "Whenever you [gold]Raise[/gold] gain an Energy.",
-  "FORSAKENMOD-RAISE_ENERGY_POWER.title": "Unholy Ground"
+  "FORSAKENMOD-RAISE_ENERGY_POWER.title": "Unholy Ground",
+
+  "FORSAKENMOD-RAISE_BOOST_POWER.description": "[gold]Raise:[/gold] +5",
+  "FORSAKENMOD-RAISE_BOOST_POWER.smartDescription": "",
+  "FORSAKENMOD-RAISE_BOOST_POWER.title": "Aura of Death",
+
+  "FORSAKENMOD-FORSAKEN_MEAT_WAGON_POWER.description": "Whenever you [gold]Raise[/gold], gain that much [gold]Block[/gold]",
+  "FORSAKENMOD-FORSAKEN_MEAT_WAGON_POWER.smartDescription": "Whenever you [gold]Raise[/gold], gain that much [gold]Block[/gold]",
+  "FORSAKENMOD-FORSAKEN_MEAT_WAGON_POWER.title": "Meat Wagon",
+
+
+  "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.description": "Whenever you draw a [gold]Virulent[/gold] card, gain 1 Energy (up to !M! times per turn)",
+  "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.smartDescription": "Whenever you draw a [gold]Virulent[/gold] card, gain 1 Energy (up to !M! times per turn)",
+  "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.title": "Vile Contagion"
+
   
   
 }

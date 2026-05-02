@@ -1,4 +1,6 @@
+using System.Reflection;
 using Godot;
+using Godot.Bridge;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
 
@@ -15,9 +17,18 @@ public partial class MainFile : Node
 
     public static void Initialize()
     {
-        Harmony harmony = new(ModId);
+        // ------------------
+        // REGISTER GODOT SCRIPTS (FIXES UI SCRIPT ISSUE)
+        // ------------------
+        var assembly = Assembly.GetExecutingAssembly();
+        ScriptManagerBridge.LookupScriptsInAssembly(assembly);
 
+        // ------------------
+        // HARMONY
+        // ------------------
+        Harmony harmony = new(ModId);
         harmony.PatchAll();
-        
+
+        Logger.Info("ForsakenMod initialized with script registration.", 1);
     }
 }

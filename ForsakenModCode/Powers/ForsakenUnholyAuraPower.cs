@@ -1,9 +1,6 @@
 ﻿using MegaCrit.Sts2.Core.Entities.Powers;
-using MegaCrit.Sts2.Core.Models;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
-
-
 
 public sealed class ForsakenUnholyAuraPower : ForsakenModPower
 {
@@ -11,5 +8,15 @@ public sealed class ForsakenUnholyAuraPower : ForsakenModPower
 
     public override PowerStackType StackType => PowerStackType.Single;
 
-    public bool CreatesUpgradedPlagues;
+    private bool _createsUpgradedPlagues;
+
+    public void SetCreatesUpgradedPlagues(bool value)
+    {
+        _createsUpgradedPlagues = value;
+    }
+
+    public bool ShouldUpgradeGeneratedPlagues()
+    {
+        return _createsUpgradedPlagues;
+    }
 }

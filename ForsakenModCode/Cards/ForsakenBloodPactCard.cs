@@ -10,7 +10,6 @@ using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 public sealed class ForsakenBloodPactCard : ForsakenModCard
 {
     private int _empowerCount = 1;
@@ -24,6 +23,7 @@ public sealed class ForsakenBloodPactCard : ForsakenModCard
             TargetType.Self)
     {
     }
+
     public override IEnumerable<CardKeyword> CanonicalKeywords
     {
         get
@@ -31,36 +31,38 @@ public sealed class ForsakenBloodPactCard : ForsakenModCard
             yield return ForsakenKeywords.Empower;
         }
     }
+
     public override bool GainsBlock => true;
 
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        // Gain 5 Block
-        await CreatureCmd.GainBlock(
-            this.Owner.Creature,
-            5M,
-            ValueProp.Move,
-            play);
+        // ------------------
+        // BASE BLOCK
+        // ------------------
+        decimal totalBlock = 7M;
 
-        // Empower 1:
-        // Discard up to 1 card, sum its cost
+        // ------------------
+        // EMPOWER
+        // ------------------
         int empowerValue = await DiscardValueHelper.DiscardAndSum(
             ctx,
             this.Owner,
             _empowerCount,
             this);
 
-        if (empowerValue <= 0)
-            return;
+        if (empowerValue > 0)
+        {
+            totalBlock += empowerValue * _multiplier;
+        }
 
-        decimal bonusBlock = empowerValue * _multiplier;
-
-        // Gain additional Block
+        // ------------------
+        // SINGLE BLOCK INSTANCE
+        // ------------------
         await CreatureCmd.GainBlock(
             this.Owner.Creature,
-            bonusBlock,
+            totalBlock,
             ValueProp.Move,
             play);
     }

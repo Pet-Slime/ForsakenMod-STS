@@ -2,11 +2,11 @@
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
-
 
 public sealed class ForsakenUnholyAuraCard : ForsakenModCard
 {
@@ -39,14 +39,12 @@ public sealed class ForsakenUnholyAuraCard : ForsakenModCard
 
         if (power != null)
         {
-            power.CreatesUpgradedPlagues = this.IsUpgraded;
+            power.SetCreatesUpgradedPlagues(this.IsUpgraded);
         }
     }
 
     protected override void OnUpgrade()
     {
-        // Upgrade effect:
-        // Unholy Aura+ causes generated plagues to be upgraded.
-        // No stat changes needed.
+        // Upgrade enables upgraded plague generation
     }
 }

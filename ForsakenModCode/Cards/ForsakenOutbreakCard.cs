@@ -37,14 +37,13 @@ public sealed class ForsakenOutbreakCard : ForsakenModCard
             CardCmd.Upgrade(blood);
             CardCmd.Upgrade(undeath); // ✅ NEW
         }
-
-        await CardPileCmd.Add(ebon, PileType.Discard);
-        await CardPileCmd.Add(necro, PileType.Discard);
-        await CardPileCmd.Add(blood, PileType.Discard);
-        await CardPileCmd.Add(undeath, PileType.Discard); // ✅ NEW
-
-        // Native game wait so visuals finish first
-        await Cmd.CustomScaledWait(1f, 2f);
+        var r1 = await CardPileCmd.AddGeneratedCardToCombat(ebon, PileType.Discard, true);
+        var r2 = await CardPileCmd.AddGeneratedCardToCombat(necro, PileType.Discard, true);
+        var r3 = await CardPileCmd.AddGeneratedCardToCombat(blood, PileType.Discard, true);
+        var r4 = await CardPileCmd.AddGeneratedCardToCombat(undeath, PileType.Discard, true);
+        CardCmd.PreviewCardPileAdd([r1, r2, r3, r4]);
+        
+        await Cmd.CustomScaledWait(1.5f, 2f);
 
         var selected =
             (await CardSelectCmd.FromSimpleGrid(

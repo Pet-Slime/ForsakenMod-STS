@@ -1,23 +1,22 @@
-﻿
-using MegaCrit.Sts2.Core.Commands;
+﻿using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using BaseLib.Utils;
 using System;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Powers;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.CardPools;
-
+using System.Collections.Generic;
+using BaseLib.Utils;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 [Pool(typeof(TokenCardPool))]
 public sealed class ForsakenNecroPlagueCard : PlagueCard
 {
-    private const int PlagueAmount = 3;
-    private const int UpgradeAmount = 4;
+    private const int BaseStacks = 5;
+    private const int UpgradeStacks = 3;
 
     public ForsakenNecroPlagueCard()
         : base(
@@ -27,9 +26,14 @@ public sealed class ForsakenNecroPlagueCard : PlagueCard
             target: TargetType.AnyEnemy)
     {
     }
-    
 
-    private int CurrentPlague => this.IsUpgraded ? UpgradeAmount : PlagueAmount;
+    protected override IEnumerable<DynamicVar> CanonicalVars
+    {
+        get
+        {
+            yield return new DynamicVar("Stacks", BaseStacks);
+        }
+    }
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -37,13 +41,12 @@ public sealed class ForsakenNecroPlagueCard : PlagueCard
 
         await PowerCmd.Apply<NecroticPlaguePower>(
             play.Target,
-            CurrentPlague,
+            this.DynamicVars["Stacks"].IntValue,
             this.Owner.Creature,
             this
         );
-        
     }
-    
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips
     {
         get
@@ -51,6 +54,9 @@ public sealed class ForsakenNecroPlagueCard : PlagueCard
             yield return HoverTipFactory.FromPower<NecroticPlaguePower>();
         }
     }
-    
 
+    protected override void OnUpgrade()
+    {
+        this.DynamicVars["Stacks"].UpgradeValueBy(UpgradeStacks);
+    }
 }

@@ -8,14 +8,19 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.DynamicVars;
+using ForsakenMod.ForsakenModCode.Helpers;
+using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
-
 
 public sealed class ForsakenFoulBulwarkCard : ForsakenModCard
 {
     private const int BaseBlock = 8;
     private const int UpgradeBlock = 2;
+
+    private const int BaseRaise = 8;
+    private const int UpgradeRaise = 2;
 
     public ForsakenFoulBulwarkCard()
         : base(
@@ -33,15 +38,19 @@ public sealed class ForsakenFoulBulwarkCard : ForsakenModCard
     {
         get
         {
-            yield return ForsakenKeywords.Plagued;
+            yield return ForsakenKeywords.Raise;
         }
     }
-    
+
+    // -----------------------------
+    // VARIABLES
+    // -----------------------------
     protected override IEnumerable<DynamicVar> CanonicalVars
     {
         get
         {
             yield return new BlockVar(BaseBlock, ValueProp.Move);
+            yield return new RaiseDynamicVar(BaseRaise);
         }
     }
 
@@ -52,11 +61,18 @@ public sealed class ForsakenFoulBulwarkCard : ForsakenModCard
         PlayerChoiceContext ctx,
         CardPlay play)
     {
+        var creature = this.Owner.Creature;
+
         await CreatureCmd.GainBlock(
-            this.Owner.Creature,
+            creature,
             this.DynamicVars.Block,
             play
         );
+        
+
+        // Raise handled by global hook
+        if (play?.Card != this)
+            return;
     }
 
     // -----------------------------
@@ -65,5 +81,6 @@ public sealed class ForsakenFoulBulwarkCard : ForsakenModCard
     protected override void OnUpgrade()
     {
         this.DynamicVars.Block.UpgradeValueBy(UpgradeBlock);
+        this.DynamicVars["Raise"].UpgradeValueBy(UpgradeRaise);
     }
 }
