@@ -16,9 +16,9 @@ public sealed class ForsakenScarletRotCard : ForsakenModCard
 
     public ForsakenScarletRotCard()
         : base(
-            0,
+            2,
             CardType.Attack,
-            CardRarity.Common,
+            CardRarity.Uncommon,
             TargetType.None)
     {
     }

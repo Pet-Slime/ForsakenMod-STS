@@ -17,7 +17,7 @@ public sealed class ForsakenBloodPactCard : ForsakenModCard
 
     public ForsakenBloodPactCard()
         : base(
-            1,
+            0,
             CardType.Skill,
             CardRarity.Basic,
             TargetType.Self)

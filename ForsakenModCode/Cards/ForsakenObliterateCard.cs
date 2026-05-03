@@ -13,13 +13,13 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenObliterateCard : ForsakenModCard
 {
-    private const int BaseCost = 15;
+    private const int BaseCost = 10;
 
     public ForsakenObliterateCard()
         : base(
             BaseCost,
             CardType.Attack,
-            CardRarity.Uncommon,
+            CardRarity.Rare,
             TargetType.AnyEnemy)
     {
     }

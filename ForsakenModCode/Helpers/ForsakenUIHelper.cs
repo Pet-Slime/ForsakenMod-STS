@@ -54,8 +54,18 @@ public static class ForsakenUIHelper
     // ------------------
     public static void Refresh(Player player)
     {
-        if (!IsValid(_virulentLabel) || !IsValid(_corpseLabel))
+        if (_uiRoot == null || !GodotObject.IsInstanceValid(_uiRoot))
             return;
+
+        // 🔥 Rebind if labels got destroyed
+        if (!IsValid(_virulentLabel) || !IsValid(_corpseLabel))
+        {
+            _virulentLabel = FindNode<Label>(_uiRoot, "VirulentLabel");
+            _corpseLabel   = FindNode<Label>(_uiRoot, "CorpseLabel");
+
+            if (!IsValid(_virulentLabel) || !IsValid(_corpseLabel))
+                return;
+        }
 
         int virulent = ForsakenResourceHelper.GetVirulentCount(player);
         int corpse   = ForsakenResourceHelper.GetCorpseTotal(player);

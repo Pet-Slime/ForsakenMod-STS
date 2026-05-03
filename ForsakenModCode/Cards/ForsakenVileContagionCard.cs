@@ -16,7 +16,7 @@ public sealed class ForsakenVileContagionCard : ForsakenModCard
 
     public ForsakenVileContagionCard()
         : base(
-            1,
+            2,
             CardType.Power,
             CardRarity.Uncommon,
             TargetType.Self)

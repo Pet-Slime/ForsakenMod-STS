@@ -7,6 +7,10 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
 
 using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Hooks;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Runs;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
@@ -16,19 +20,21 @@ namespace ForsakenMod.ForsakenModCode.Patches;
 [HarmonyPatch(typeof(NCombatUi), "Activate")]
 public static class ForsakenUiAttachPatch
 {
-    private static bool _spawned = false;
-
     private static readonly FieldInfo? StateField =
         typeof(NCombatUi).GetField("_state", BindingFlags.Instance | BindingFlags.NonPublic);
 
     public static void Postfix(NCombatUi __instance)
     {
-        if (_spawned)
-            return;
-
-        _spawned = true;
-
         GD.Print("[ForsakenUI] Attaching to NCombatUi");
+
+        // ------------------
+        // PREVENT DUPLICATES (REAL CHECK)
+        // ------------------
+        foreach (var child in __instance.GetChildren())
+        {
+            if (child is Control c && c.Name == "ForsakenResourceUI")
+                return;
+        }
 
         // ------------------
         // CREATE UI
@@ -38,12 +44,12 @@ public static class ForsakenUiAttachPatch
         );
 
         var ui = scene.Instantiate<Control>();
+        ui.Name = "ForsakenResourceUI";
 
-        // Attach directly to combat UI (correct layer)
         __instance.AddChild(ui);
 
         // ------------------
-        // GET PLAYER 
+        // GET PLAYER
         // ------------------
         var state = StateField?.GetValue(__instance) as CombatState;
         if (state == null)
@@ -65,20 +71,52 @@ public static class ForsakenUiAttachPatch
         ForsakenUIHelper.Init(ui);
 
         // ------------------
-        // FORCE INITIAL UPDATE
+        // FIRST UPDATE
         // ------------------
         ForsakenUIHelper.Refresh(player);
     }
-
-    // ------------------
-    // RESET BETWEEN COMBATS
-    // ------------------
-    public static void Reset()
+    private static async void CallDeferredRefresh(Player player)
     {
-        _spawned = false;
-
-        ForsakenUIHelper.Clear();
+        await Task.Yield(); // wait 1 frame
+        ForsakenUIHelper.Refresh(player);
     }
-
 }
 
+[HarmonyPatch(typeof(Hook), nameof(Hook.AfterCardChangedPiles))]
+public static class ForsakenAfterCardChangedPilesPatch
+{
+    [HarmonyPostfix]
+    public static void Postfix(
+        IRunState runState,
+        CombatState? combatState,
+        CardModel card,
+        PileType oldPile,
+        AbstractModel? source)
+    {
+        if (combatState == null || card?.Owner == null)
+            return;
+
+        var player = card.Owner;
+
+        var newPile = card.Pile?.Type;
+
+        if (newPile == PileType.Discard || newPile == PileType.Exhaust)
+        {
+            ForsakenUIHelper.Refresh(player);
+        }
+    }
+}
+
+[HarmonyPatch(typeof(Hook), nameof(Hook.AfterTurnEnd))]
+public static class ForsakenAfterTurnEndPatch
+{
+    [HarmonyPostfix]
+    public static void Postfix(CombatState combatState, CombatSide side)
+    {
+        var player = combatState?.Players?.FirstOrDefault();
+        if (player == null)
+            return;
+
+        ForsakenUIHelper.Refresh(player);
+    }
+}

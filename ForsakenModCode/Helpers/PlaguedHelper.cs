@@ -16,7 +16,6 @@ public static class PlaguedHelper
         PlayerChoiceContext ctx,
         CardModel card)
     {
-
         var owner = card.Owner;
         var creature = owner?.Creature;
         var runState = creature?.CombatState?.RunState;
@@ -39,10 +38,21 @@ public static class PlaguedHelper
         var newCard = scope.CreateCard(template, owner);
 
         // ------------------
-        // UNHOLY AURA
+        // UPGRADE LOGIC (FIXED)
         // ------------------
+
+        bool shouldUpgrade = false;
+
+        // 1. Source card upgraded
+        if (card.IsUpgraded)
+            shouldUpgrade = true;
+
+        // 2. Unholy Aura
         var aura = creature.GetPower<ForsakenUnholyAuraPower>();
         if (aura != null && aura.ShouldUpgradeGeneratedPlagues())
+            shouldUpgrade = true;
+
+        if (shouldUpgrade)
         {
             CardCmd.Upgrade(newCard);
         }
@@ -53,7 +63,7 @@ public static class PlaguedHelper
         var handPile = PileType.Hand.GetPile(owner);
         await CardPileCmd.Add(newCard, handPile);
 
-        GD.Print($"[Plagued] Template: {template.GetType().Name}");
-        GD.Print($"[Plagued] Created: {newCard.GetType().Name}");
+        GD.Print($"[Plagued] Source upgraded: {card.IsUpgraded}");
+        GD.Print($"[Plagued] Created: {newCard.GetType().Name} (Upgraded: {newCard.IsUpgraded})");
     }
 }
