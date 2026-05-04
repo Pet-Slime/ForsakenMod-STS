@@ -1,39 +1,26 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Character;
-using MegaCrit.Sts2.Core.Commands;
+﻿using System.Threading.Tasks;
+using System.Collections.Generic;
+
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Models;
+
+using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.DynamicVars;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenArmyOfTheDeadCard : ForsakenModCard
 {
-    private int _repeatCount = 4;
-
     public ForsakenArmyOfTheDeadCard()
-        : base(3, CardType.Skill, CardRarity.Rare, TargetType.Self)
+        : base(2, CardType.Skill, CardRarity.Uncommon, TargetType.None)
     {
     }
 
-    // ------------------
-    // KEYWORDS
-    // ------------------
-    public override IEnumerable<CardKeyword> CanonicalKeywords
-    {
-        get
-        {
-            yield return ForsakenKeywords.Raise;
-        }
-    }
-
-    // ------------------
-    // VARS
-    // ------------------
+    // -------------------------------------------------
+    // DYNAMIC VARS
+    // -------------------------------------------------
     protected override IEnumerable<DynamicVar> CanonicalVars
     {
         get
@@ -42,39 +29,38 @@ public sealed class ForsakenArmyOfTheDeadCard : ForsakenModCard
         }
     }
 
-    // ------------------
-    // IMPORTANT: manual Raise handling
-    // ------------------
-    public bool HandlesOwnRaise => true;
-
-    // ------------------
+    // -------------------------------------------------
     // PLAY
-    // ------------------
+    // -------------------------------------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        var creature = this.Owner.Creature;
+        var creature = this.Owner?.Creature;
+        if (creature == null)
+            return;
 
-        int raiseValue = this.DynamicVars["Raise"].IntValue;
+        var queue = GhoulComponent.GetOrCreate(creature);
 
-        for (int i = 0; i < _repeatCount; i++)
-        {
-            await RaiseHelper.ApplyRaise(
-                ctx,
-                creature,
-                raiseValue
-            );
+        // -------------------------------
+        // +2 CAPACITY
+        // -------------------------------
+        queue.AddCapacity(1);
 
-            await Cmd.CustomScaledWait(0.1f, 0.2f);
-        }
+        int raise = (int)this.DynamicVars["Raise"].BaseValue;
+
+        // -------------------------------
+        // CHANNEL 2 GHOULS
+        // -------------------------------
+        await queue.Channel(new GhoulModel(raise), ctx);
+        await queue.Channel(new GhoulModel(raise), ctx);
     }
 
-    // ------------------
+    // -------------------------------------------------
     // UPGRADE
-    // ------------------
+    // -------------------------------------------------
     protected override void OnUpgrade()
     {
-        _repeatCount += 2;
+        this.DynamicVars["Raise"].UpgradeValueBy(3); 
     }
 }

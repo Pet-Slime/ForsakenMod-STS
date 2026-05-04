@@ -1,82 +1,94 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using MegaCrit.Sts2.Core.Commands;
+﻿using System.Threading.Tasks;
+using System.Collections.Generic;
+using System.Linq;
+
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
-using ForsakenMod.ForsakenModCode.Character;
+using MegaCrit.Sts2.Core.ValueProps;
+
+using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.DynamicVars;
-using ForsakenMod.ForsakenModCode.Helpers;
-using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenCorpseExplodeCard : ForsakenModCard
 {
-    private const int BaseRaise = 4;
-    private const int UpgradeRaise = 3;
-
     public ForsakenCorpseExplodeCard()
-        : base(2, CardType.Power, CardRarity.Uncommon, TargetType.Self)
+        : base(
+            1,
+            CardType.Attack,
+            CardRarity.Common,
+            TargetType.AllEnemies)
     {
     }
 
-    // ------------------
-    // KEYWORDS
-    // ------------------
-    public override IEnumerable<CardKeyword> CanonicalKeywords
-    {
-        get
-        {
-            yield return ForsakenKeywords.Raise;
-        }
-    }
-
-    // ------------------
-    // VARS
-    // ------------------
+    // -------------------------------------------------
+    // RAISE
+    // -------------------------------------------------
     protected override IEnumerable<DynamicVar> CanonicalVars
     {
         get
         {
-            yield return new RaiseDynamicVar(BaseRaise);
+            yield return new RaiseDynamicVar(5);
         }
     }
 
-    // ------------------
-    // HOVER
-    // ------------------
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-    [
-        HoverTipFactory.FromPower<CorpseExplodePower>()
-    ];
-
-    // ------------------
+    // -------------------------------------------------
     // PLAY
-    // ------------------
+    // -------------------------------------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        var creature = this.Owner.Creature;
+        var player = this.Owner!;
+        var creature = player.Creature;
 
-        await PowerCmd.Apply<CorpseExplodePower>(
-            creature,
-            1,
-            creature,
-            this
-        );
+        var queue = GhoulComponent.GetOrCreate(creature);
 
-        // Raise handled by global hook
+        int raise = (int)this.DynamicVars["Raise"].BaseValue;
+
+        // -------------------------------
+        // SEED GHOUL (IMPORTANT ORDER)
+        // -------------------------------
+        await queue.Channel(new GhoulModel(raise), ctx);
+
+        // -------------------------------
+        // CONSUME ALL GHOULS
+        // -------------------------------
+        int total = await queue.ConsumeAllGhouls(ctx);
+
+        if (total <= 0)
+            return;
+
+        // -------------------------------
+        // DEAL AoE DAMAGE
+        // -------------------------------
+        var combat = creature.CombatState;
+
+        var enemies = combat
+            .GetOpponentsOf(creature)
+            .Where(e => e.IsHittable)
+            .ToList();
+
+        foreach (var enemy in enemies)
+        {
+            await CreatureCmd.Damage(
+                ctx,
+                enemy,
+                total,
+                ValueProp.Unpowered,
+                creature);
+        }
     }
 
-    // ------------------
+    // -------------------------------------------------
     // UPGRADE
-    // ------------------
+    // -------------------------------------------------
     protected override void OnUpgrade()
     {
-        this.DynamicVars["Raise"].UpgradeValueBy(UpgradeRaise);
+        this.DynamicVars["Raise"].UpgradeValueBy(3); // 5 → 8
     }
 }

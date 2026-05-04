@@ -16,9 +16,13 @@
   "FORSAKENMOD-FORSAKEN_BLOOD_PLAGUE_CARD.description": "[gold]Virulent[/gold].\nHeal {Heal:diff()}.\nDeal {Damage:diff()} Damage to ALL enemies.",
 
   "FORSAKENMOD-FORSAKEN_UNDEATH_PLAGUE_CARD.title": "Undeath Plague",
-  "FORSAKENMOD-FORSAKEN_UNDEATH_PLAGUE_CARD.description": "[gold]Virulent[/gold].\n[gold]Raise:[/gold] {IfUpgraded:show:7|4}.",
-  
+  "FORSAKENMOD-FORSAKEN_UNDEATH_PLAGUE_CARD.description": "[gold]Virulent[/gold].\n[gold]Raise:[/gold] {Raise:diff()}.",
 
+  "FORSAKENMOD-FORSAKEN_WANDERING_PLAGUE_CARD.description": "[gold]Sly[/gold].\nCreate 2 copies of a random [gold]Plague[/gold] in your Discard Pile.",
+  "FORSAKENMOD-FORSAKEN_WANDERING_PLAGUE_CARD.title": "Wandering Plague",
+  
+  
+  
   "FORSAKENMOD-FORSAKEN_PLAGUE_STRIKE_CARD.title": "Plague Strike",
   "FORSAKENMOD-FORSAKEN_PLAGUE_STRIKE_CARD.description": "Deal {Damage:diff()} Damage.\n[gold]Plagued[/gold].",
 
@@ -34,6 +38,7 @@
 
   "FORSAKENMOD-FORSAKEN_SCARLET_ROT_CARD.title": "Scarlet Rot",
   "FORSAKENMOD-FORSAKEN_SCARLET_ROT_CARD.description": "[gold]Empower:[/gold] {IfUpgraded:show:2|1}\nAdd X Blood Plague to your Discard Pile.",
+  
   
 
   "FORSAKENMOD-FORSAKEN_GRAVE_STRENGTH_CARD.title": "Grave Strength",
@@ -60,10 +65,10 @@
   "FORSAKENMOD-FORSAKEN_DEATH_PACT_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}, then consume your Ghoul. Gain [gold]Plating[/gold] equal to its damage.",
 
   "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_CARD.title": "Corpse Explode",
-  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}. Your Ghoul damage now hits ALL enemies.",
+  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}, then ALL Ghouls deal their damage to ALL Enemies",
 
   "FORSAKENMOD-FORSAKEN_ARMY_OF_THE_DEAD_CARD.title": "Army Of The Dead",
-  "FORSAKENMOD-FORSAKEN_ARMY_OF_THE_DEAD_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}\nDo this {IfUpgraded:show:6|4} times.",
+  "FORSAKENMOD-FORSAKEN_ARMY_OF_THE_DEAD_CARD.description": "Gain {IfUpgraded:show:3|2} Ghoul slots.\n[gold]Raise:[/gold] {Raise:diff()} twice.",
   
   "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_CARD.title": "Foul Bulwark",
   "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_CARD.description": "Gain {Block:diff()} Block.\n[gold]Raise:[/gold] {Raise:diff()}.",
@@ -117,8 +122,8 @@
   "FORSAKENMOD-FORSAKEN_APOCALYPSE_CARD.title": "Apocalypse",
   "FORSAKENMOD-FORSAKEN_APOCALYPSE_CARD.description": "Deal {Damage:diff()} Damage.\n[gold]Raise:[/gold] {Raise:diff()}.\nExhaust the highest cost [gold]Virulent[/gold] in your Discard Pile.",
 
-  "FORSAKENMOD-FORSAKEN_DARK_TRANSFORMATION_CARD.title": "Dark Transformation",
-  "FORSAKENMOD-FORSAKEN_DARK_TRANSFORMATION_CARD.description": "[gold]Consume[/gold] your current Ghoul, add its stacks to a [gold]Corpse Pile[/gold].\n[gold]Raise:[/gold] another double the stacks.",
+  "FORSAKENMOD-FORSAKEN_UNHOLY_PACT_CARD.description": "Draw 2.\n[gold]Empower[/gold] 2, add this to ALL your Ghouls.",
+  "FORSAKENMOD-FORSAKEN_UNHOLY_PACT_CARD.title": "Unholy Pact",
 
   "FORSAKENMOD-FORSAKEN_DEATH_COIL_CARD.title": "Death Coil",
   "FORSAKENMOD-FORSAKEN_DEATH_COIL_CARD.description": "Deal {Damage:diff()} Damage. Double all [gold]Plague[/gold] on the target.\nWhenever you play an Attack that costs 2 or more, return this to your hand.",
@@ -134,5 +139,8 @@
 
   "FORSAKENMOD-FORSAKEN_WOTF_CARD.title": "Will Of The Forsaken",
   "FORSAKENMOD-FORSAKEN_WOTF_CARD.description": "Select a card in your Discard Pile and put it into your hand.\nIt gains +2 Cost and [gold]Ethereal[/gold] this turn.",
-  "FORSAKENMOD-FORSAKEN_WOTF_CARD.selectionScreenPrompt": "Choose a card to put in your hand."
+  "FORSAKENMOD-FORSAKEN_WOTF_CARD.selectionScreenPrompt": "Choose a card to put in your hand.",
+
+  "FORSAKENMOD-FORSAKEN_SUMMON_GHOUL_CARD.description": "Raise: {Raise:diff()}",
+  "FORSAKENMOD-FORSAKEN_SUMMON_GHOUL_CARD.title": "Raise Dead"
 }

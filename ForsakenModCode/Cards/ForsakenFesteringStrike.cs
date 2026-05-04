@@ -102,7 +102,18 @@ public sealed class ForsakenFesteringStrikeCard : ForsakenModCard
                 );
             }
         }
+        {
+            if (play.Target == null)
+                return;
+
+            await DamageCmd.Attack(this.DynamicVars.Damage.BaseValue)
+                .FromCard(this)
+                .Targeting(play.Target)
+                .WithHitFx("vfx/vfx_attack_slash")
+                .Execute(ctx);
+        }
     }
+
 
     // ------------------
     // UPGRADE

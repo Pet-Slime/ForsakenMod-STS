@@ -74,9 +74,6 @@ public sealed class ForsakenRunicEmpowermentCard : ForsakenModCard
 
     protected override void OnUpgrade()
     {
-        // 🔥 New behavior: upgrade increases cost penalty instead of selection
-        // (since we removed selection entirely)
-        // COST_INCREASE is const, so we’d need to convert to a field if scaling is desired
-        // For now: no upgrade effect OR redesign here if desired
+
     }
 }

@@ -1,120 +1,86 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using MegaCrit.Sts2.Core.Commands;
+﻿using System.Threading.Tasks;
+using System.Collections.Generic;
+
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.HoverTips;
-using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Models.Powers;
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.DynamicVars;
-using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.HoverTips;
+
+using ForsakenMod.ForsakenModCode.Ghouls;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenDeathPactCard : ForsakenModCard
 {
-    private const int BaseRaise = 4;
-    private const int UpgradeRaise = 3;
-
     public ForsakenDeathPactCard()
-        : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self)
+        : base(
+            3,
+            CardType.Skill,
+            CardRarity.Rare,
+            TargetType.Self)
     {
     }
 
-    // ------------------
-    // KEYWORDS
-    // ------------------
+    // -------------------------------------------------
+    // KEYWORDS (EXHAUST)
+    // -------------------------------------------------
     public override IEnumerable<CardKeyword> CanonicalKeywords
     {
         get
         {
             yield return CardKeyword.Exhaust;
-            yield return ForsakenKeywords.Raise;
         }
     }
 
-    // ------------------
-    // VARS
-    // ------------------
-    protected override IEnumerable<DynamicVar> CanonicalVars
+    // -------------------------------------------------
+    // HOVER (Plating tooltip)
+    // -------------------------------------------------
+    protected override IEnumerable<IHoverTip> ExtraHoverTips
     {
         get
         {
-            yield return new RaiseDynamicVar(BaseRaise);
+            yield return HoverTipFactory.FromPower<PlatingPower>();
         }
     }
 
-    // ------------------
-    // FLAG: handle Raise manually
-    // ------------------
-    public bool HandlesOwnRaise => true;
-
-    // ------------------
-    // HOVER
-    // ------------------
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-    [
-        HoverTipFactory.FromPower<PlatingPower>()
-    ];
-
-    // ------------------
+    // -------------------------------------------------
     // PLAY
-    // ------------------
+    // -------------------------------------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
-        CardPlay cardPlay)
+        CardPlay play)
     {
-        var creature = this.Owner?.Creature;
-        if (creature == null)
+        var player = this.Owner!;
+        var creature = player.Creature;
+
+        var queue = GhoulComponent.Get(creature);
+        if (queue == null)
             return;
 
-        int raiseAmount = this.DynamicVars["Raise"].IntValue;
+        // -------------------------------
+        // CONSUME LARGEST GHOUL
+        // -------------------------------
+        int value = await queue.ConsumeLargestGhoul(ctx);
 
-        // ------------------
-        // 1. RAISE FIRST
-        // ------------------
-        await RaiseHelper.ApplyRaise(
-            ctx,
+        if (value <= 0)
+            return;
+
+        // -------------------------------
+        // APPLY PLATING
+        // -------------------------------
+        await PowerCmd.Apply<PlatingPower>(
             creature,
-            raiseAmount
-        );
-
-        // ------------------
-        // 2. CONSUME GHOUL → PLATING
-        // ------------------
-        int value = await GhoulHelper.ConsumeGhoul(ctx, creature);
-
-        if (value > 0)
-        {
-            await PowerCmd.Apply<PlatingPower>(
-                creature,
-                value,
-                creature,
-                this
-            );
-        }
+            value,
+            creature,
+            this);
     }
 
-    // ------------------
-    // GLOW
-    // ------------------
-    public bool ShouldApplyGoldGlow(CardModel card)
-    {
-        var creature = this.Owner?.Creature;
-        if (creature == null)
-            return false;
-
-        return GhoulHelper.HasGhoul(creature);
-    }
-
-    // ------------------
+    // -------------------------------------------------
     // UPGRADE
-    // ------------------
+    // -------------------------------------------------
     protected override void OnUpgrade()
     {
-        this.AddKeyword(CardKeyword.Retain);
-        this.DynamicVars["Raise"].UpgradeValueBy(UpgradeRaise);
+        this.EnergyCost.UpgradeBy(-1);
     }
 }

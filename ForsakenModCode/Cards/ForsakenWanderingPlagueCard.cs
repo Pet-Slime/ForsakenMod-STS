@@ -1,0 +1,106 @@
+﻿using System.Threading.Tasks;
+using System.Collections.Generic;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Models;
+using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Powers;
+
+namespace ForsakenMod.ForsakenModCode.Cards;
+
+
+public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
+{
+    public ForsakenWanderingPlagueCard()
+        : base(
+            3,
+            CardType.Skill,
+            CardRarity.Common,
+            TargetType.Self)
+    {
+    }
+
+    // -------------------------------------------------
+    // KEYWORD
+    // -------------------------------------------------
+    public override IEnumerable<CardKeyword> CanonicalKeywords
+    {
+        get
+        {
+            yield return CardKeyword.Sly;
+        }
+    }
+
+    // -------------------------------------------------
+    // PLAY (triggered when discarded via Sly)
+    // -------------------------------------------------
+    protected override async Task OnPlay(
+        PlayerChoiceContext ctx,
+        CardPlay play)
+    {
+        var player = this.Owner;
+        var combat = player?.Creature?.CombatState;
+
+        if (player == null || combat == null)
+            return;
+
+        // -------------------------------------------------
+        // CREATE FIRST PLAGUE (DO NOT AUTO ADD)
+        // -------------------------------------------------
+        var plague1 = PlaguedHelper.CreateRandomPlague(
+            this,
+            PileType.Discard,
+            autoAdd: false);
+
+        if (plague1 == null)
+            return;
+
+        // Add first plague
+        var r1 = await CardPileCmd.AddGeneratedCardToCombat(
+            plague1,
+            PileType.Discard,
+            true);
+
+        // -------------------------------------------------
+        // CREATE SECOND PLAGUE (SAME TYPE)
+        // -------------------------------------------------
+        var plague2 = combat.CreateCard(
+            ModelDb.GetById<CardModel>(plague1.Id),
+            player);
+
+        if (plague2 == null)
+            return;
+
+        // Apply upgrade rules (match helper behavior)
+        bool shouldUpgrade = this.IsUpgraded;
+
+        var aura = player.Creature.GetPower<ForsakenUnholyAuraPower>();
+        if (aura != null && aura.ShouldUpgradeGeneratedPlagues())
+            shouldUpgrade = true;
+
+        if (shouldUpgrade && plague2.IsUpgradable)
+        {
+            plague2.UpgradeInternal();
+            plague2.FinalizeUpgradeInternal();
+        }
+
+        // Add second plague
+        var r2 = await CardPileCmd.AddGeneratedCardToCombat(
+            plague2,
+            PileType.Discard,
+            true);
+
+        // -------------------------------------------------
+        // PREVIEW BOTH
+        // -------------------------------------------------
+        CardCmd.PreviewCardPileAdd([r1, r2]);
+    }
+
+    // -------------------------------------------------
+    protected override void OnUpgrade()
+    {
+        // upgrade handled entirely in helper + generation logic
+    }
+}

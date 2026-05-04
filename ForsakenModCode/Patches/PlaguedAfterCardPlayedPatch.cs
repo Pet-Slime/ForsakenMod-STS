@@ -15,7 +15,7 @@ using MegaCrit.Sts2.Core.Models;
 namespace ForsakenMod.ForsakenModCode.Patches;
 
 // =====================================================
-// AFTER CARD PLAYED (PLAGUED + RAISE + UI)
+// AFTER CARD PLAYED (PLAGUED + GHOUL UI)
 // =====================================================
 [HarmonyPatch(typeof(Hook), nameof(Hook.AfterCardPlayed))]
 public static class ForsakenAfterCardPlayedPatch
@@ -30,7 +30,8 @@ public static class ForsakenAfterCardPlayedPatch
         if (card == null)
             return;
 
-        var creature = card.Owner?.Creature;
+        var player = card.Owner;
+        var creature = player?.Creature;
 
         GD.Print($"[Forsaken] Played: {card.GetType().Name}");
 
@@ -52,39 +53,14 @@ public static class ForsakenAfterCardPlayedPatch
         }
 
         // ------------------
-        // RAISE
+        // GHOUL UI (DEBUG FIRST)
         // ------------------
-        if (card.Keywords.Contains(ForsakenKeywords.Raise) && creature != null)
+        if (player != null)
         {
-            if (card.DynamicVars.TryGetValue("Raise", out var raiseVar))
-            {
-                int amount = raiseVar.IntValue;
+            GD.Print("[GHOUL UI] Refresh called");
 
-                if (amount > 0)
-                {
-                    GD.Print($"[Raise] Triggered: {amount}");
-
-                    TaskHelper.RunSafely(
-                        RaiseHelper.ApplyRaise(
-                            choiceContext,
-                            creature,
-                            amount
-                        )
-                    );
-                }
-            }
-            else
-            {
-                GD.Print("[Raise] Keyword present but no Raise var found.");
-            }
-        }
-
-        // ------------------
-        // UI UPDATE
-        // ------------------
-        if (card.Owner != null)
-        {
-            ForsakenUIHelper.Refresh(card.Owner);
+            ForsakenUIHelper.Refresh(player);
+            GhoulUiHelper.Refresh(player);
         }
     }
 }

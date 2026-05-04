@@ -1,62 +1,75 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using BaseLib.Utils;
+
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Models;
-using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+
+using BaseLib.Utils;
+
+using ForsakenMod.ForsakenModCode.Ghouls;
+using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Models.CardPools;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
+
 [Pool(typeof(TokenCardPool))]
 public sealed class ForsakenUndeathPlagueCard : PlagueCard
 {
-    private const int BaseRaise = 4;
-    private const int UpgradeRaise = 2;
-
     public ForsakenUndeathPlagueCard()
         : base(
-            cost: 0,
+            cost: 3,
             type: CardType.Skill,
-            rarity: CardRarity.Token, // matches other plague cards
+            rarity: CardRarity.Common,
             target: TargetType.Self)
     {
     }
 
-    // -----------------------------
+    // -------------------------------------------------
     // KEYWORDS
-    // -----------------------------
+    // -------------------------------------------------
     public override IEnumerable<CardKeyword> CanonicalKeywords
     {
         get
         {
             yield return ForsakenKeywords.Virulent;
-            yield return CardKeyword.Exhaust;
         }
     }
 
-    // -----------------------------
-    // PLAY (auto via PlagueCard)
-    // -----------------------------
+    // -------------------------------------------------
+    // DYNAMIC VARS
+    // -------------------------------------------------
+    protected override IEnumerable<DynamicVar> CanonicalVars
+    {
+        get
+        {
+            yield return new RaiseDynamicVar(4);
+        }
+    }
+
+    // -------------------------------------------------
+    // PLAY (auto via Virulent)
+    // -------------------------------------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        await RaiseHelper.ApplyRaise(
-            ctx,
-            this.Owner.Creature,
-            BaseRaise + (this.IsUpgraded ? UpgradeRaise : 0)
-        );
+        var creature = this.Owner!.Creature;
+
+        var queue = GhoulComponent.GetOrCreate(creature);
+
+        int raise = (int)this.DynamicVars["Raise"].BaseValue;
+
+        await queue.Channel(new GhoulModel(raise), ctx);
     }
 
-    // -----------------------------
+    // -------------------------------------------------
     // UPGRADE
-    // -----------------------------
+    // -------------------------------------------------
     protected override void OnUpgrade()
     {
-        // Nothing needed if using inline scaling
-        // (keeps it consistent with your other plague implementations)
+        this.DynamicVars["Raise"].UpgradeValueBy(2); // 4 → 6
     }
 }

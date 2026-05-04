@@ -20,15 +20,4 @@ public static class ForsakenResourceHelper
             c.Keywords.Contains(ForsakenKeywords.Virulent));
     }
 
-    // ------------------
-    // CORPSE TOTAL VALUE
-    // ------------------
-    public static int GetCorpseTotal(Player player)
-    {
-        var discard = PileType.Discard.GetPile(player);
-
-        return discard.Cards
-            .OfType<ForsakenCorpsePileCard>()
-            .Sum(c => c.RaiseAmount);
-    }
 }

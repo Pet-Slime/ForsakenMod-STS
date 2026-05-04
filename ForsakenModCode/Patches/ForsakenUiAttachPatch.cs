@@ -1,21 +1,16 @@
 ﻿using System.Reflection;
+using ForsakenMod.ForsakenModCode.Helpers;
 using HarmonyLib;
 using Godot;
 using MegaCrit.Sts2.Core.Nodes.Combat;
-using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
-
-using ForsakenMod.ForsakenModCode.Helpers;
-using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Hooks;
-using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Entities.Players;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
 // =====================================================
-// UI ATTACH
+// UI ATTACH (MAIN ENTRY POINT)
 // =====================================================
 [HarmonyPatch(typeof(NCombatUi), "Activate")]
 public static class ForsakenUiAttachPatch
@@ -23,22 +18,38 @@ public static class ForsakenUiAttachPatch
     private static readonly FieldInfo? StateField =
         typeof(NCombatUi).GetField("_state", BindingFlags.Instance | BindingFlags.NonPublic);
 
+    [HarmonyPostfix]
     public static void Postfix(NCombatUi __instance)
     {
-        GD.Print("[ForsakenUI] Attaching to NCombatUi");
 
-        // ------------------
-        // PREVENT DUPLICATES (REAL CHECK)
-        // ------------------
+        // ----------------------------------
+        // GET STATE
+        // ----------------------------------
+        var state = StateField?.GetValue(__instance) as CombatState;
+        if (state == null)
+            return;
+
+        var player = LocalContext.GetMe(state);
+        if (player == null)
+            return;
+
+        // ----------------------------------
+        // CHARACTER CHECK
+        // ----------------------------------
+        if (player.Character.Id.ToString() != "Forsaken")
+            return;
+        // ----------------------------------
+        // PREVENT DUPLICATES
+        // ----------------------------------
         foreach (var child in __instance.GetChildren())
         {
             if (child is Control c && c.Name == "ForsakenResourceUI")
                 return;
         }
 
-        // ------------------
+        // ----------------------------------
         // CREATE UI
-        // ------------------
+        // ----------------------------------
         var scene = GD.Load<PackedScene>(
             "res://ForsakenMod/scenes/creature_visuals/forsaken_resource_ui.tscn"
         );
@@ -48,75 +59,27 @@ public static class ForsakenUiAttachPatch
 
         __instance.AddChild(ui);
 
-        // ------------------
-        // GET PLAYER
-        // ------------------
-        var state = StateField?.GetValue(__instance) as CombatState;
-        if (state == null)
-        {
-            GD.PrintErr("[ForsakenUI] CombatState not found");
-            return;
-        }
+        // ----------------------------------
+        // GHOUL UI
+        // ----------------------------------
+        var ghoulScene = GD.Load<PackedScene>(
+            "res://ForsakenMod/scenes/creature_visuals/ghoul_ui.tscn"
+        );
 
-        var player = LocalContext.GetMe(state);
-        if (player == null)
-        {
-            GD.PrintErr("[ForsakenUI] Player not found");
-            return;
-        }
+        var ghoulUI = ghoulScene.Instantiate<Control>();
+        ghoulUI.Name = "GhoulUI";
 
-        // ------------------
-        // INIT UI
-        // ------------------
+        __instance.AddChild(ghoulUI);
+
+        GD.Print("[GHOUL] GhoulUI attached");
+
+        // ----------------------------------
+        // INIT
+        // ----------------------------------
         ForsakenUIHelper.Init(ui);
-
-        // ------------------
-        // FIRST UPDATE
-        // ------------------
-        ForsakenUIHelper.Refresh(player);
-    }
-    private static async void CallDeferredRefresh(Player player)
-    {
-        await Task.Yield(); // wait 1 frame
-        ForsakenUIHelper.Refresh(player);
-    }
-}
-
-[HarmonyPatch(typeof(Hook), nameof(Hook.AfterCardChangedPiles))]
-public static class ForsakenAfterCardChangedPilesPatch
-{
-    [HarmonyPostfix]
-    public static void Postfix(
-        IRunState runState,
-        CombatState? combatState,
-        CardModel card,
-        PileType oldPile,
-        AbstractModel? source)
-    {
-        if (combatState == null || card?.Owner == null)
-            return;
-
-        var player = card.Owner;
-
-        var newPile = card.Pile?.Type;
-
-        if (newPile == PileType.Discard || newPile == PileType.Exhaust)
-        {
-            ForsakenUIHelper.Refresh(player);
-        }
-    }
-}
-
-[HarmonyPatch(typeof(Hook), nameof(Hook.AfterTurnEnd))]
-public static class ForsakenAfterTurnEndPatch
-{
-    [HarmonyPostfix]
-    public static void Postfix(CombatState combatState, CombatSide side)
-    {
-        var player = combatState?.Players?.FirstOrDefault();
-        if (player == null)
-            return;
+        GhoulUiHelper.Init(ghoulUI, player);
 
         ForsakenUIHelper.Refresh(player);
+        GD.Print($"Character ID: {player.Character.Id}");
     }
 }

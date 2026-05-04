@@ -57,6 +57,7 @@ public static class ForsakenAfterCardDrawnPatch
         if (player != null)
         {
             ForsakenUIHelper.Refresh(player);
+            GhoulUiHelper.Refresh(player);
         }
     }
 
