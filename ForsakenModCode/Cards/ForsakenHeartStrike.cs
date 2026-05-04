@@ -80,16 +80,7 @@ public sealed class ForsakenHeartStrikeCard : ForsakenModCard
             this.Owner.Creature,
             this
         );
-        {
-            if (play.Target == null)
-                return;
 
-            await DamageCmd.Attack(this.DynamicVars.Damage.BaseValue)
-                .FromCard(this)
-                .Targeting(play.Target)
-                .WithHitFx("vfx/vfx_attack_slash")
-                .Execute(ctx);
-        }
     }
 
     // ------------------

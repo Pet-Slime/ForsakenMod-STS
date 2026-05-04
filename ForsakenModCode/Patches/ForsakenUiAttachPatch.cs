@@ -33,11 +33,7 @@ public static class ForsakenUiAttachPatch
         if (player == null)
             return;
 
-        // ----------------------------------
-        // CHARACTER CHECK
-        // ----------------------------------
-        if (player.Character.Id.ToString() != "Forsaken")
-            return;
+
         // ----------------------------------
         // PREVENT DUPLICATES
         // ----------------------------------

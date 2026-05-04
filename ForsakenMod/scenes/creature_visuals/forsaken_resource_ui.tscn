@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://q7sl75kcyawh"]
+[gd_scene load_steps=2 format=3 uid="uid://q7sl75kcyawh"]
 
 [ext_resource type="Texture2D" uid="uid://d17jt78cggh8o" path="res://ForsakenMod/images/charui/virulent.png" id="1_q0qor"]
-[ext_resource type="Texture2D" uid="uid://b0je7wo0q30yg" path="res://ForsakenMod/images/charui/skull.png" id="2_qsqrk"]
 
 [node name="ForsakenResourceUI" type="HBoxContainer"]
 anchors_preset = 3
@@ -36,29 +35,5 @@ offset_top = -70.0
 offset_right = -6.0
 offset_bottom = -31.0
 pivot_offset = Vector2(0, 21)
-theme_override_font_sizes/font_size = 28
-text = "\"0\""
-
-[node name="CorpseContainer" type="Control" parent="."]
-layout_mode = 2
-
-[node name="CorpseIcon" type="TextureRect" parent="CorpseContainer"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 0
-offset_left = -12.0
-offset_top = -93.0
-offset_right = 52.0
-offset_bottom = -29.0
-texture = ExtResource("2_qsqrk")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="CorpseLabel" type="Label" parent="CorpseContainer"]
-layout_mode = 0
-offset_left = 18.0
-offset_top = -70.0
-offset_right = 58.0
-offset_bottom = -31.0
-pivot_offset = Vector2(74, 174)
 theme_override_font_sizes/font_size = 28
 text = "\"0\""
