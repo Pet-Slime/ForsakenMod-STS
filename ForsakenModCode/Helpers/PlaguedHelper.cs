@@ -31,23 +31,34 @@ public static class PlaguedHelper
         if (template == null)
             return;
 
-        var scope = card.CardScope;
-        if (scope == null)
+        // ------------------
+        // GET VALID CARD SCOPE (NOT FROM PLAYED CARD)
+        // ------------------
+        var drawPile = PileType.Draw.GetPile(owner);
+        var discardPile = PileType.Discard.GetPile(owner);
+
+        var sourceCard =
+            drawPile.Cards.FirstOrDefault()
+            ?? discardPile.Cards.FirstOrDefault();
+
+        if (sourceCard?.CardScope == null)
+        {
+            GD.Print("[Plagued] No valid CardScope source");
             return;
+        }
 
-        var newCard = scope.CreateCard(template, owner);
+        var newCard = sourceCard.CardScope.CreateCard(template, owner);
+
+        GD.Print("[Plagued] Trigger fired");
 
         // ------------------
-        // UPGRADE LOGIC (FIXED)
+        // UPGRADE LOGIC
         // ------------------
-
         bool shouldUpgrade = false;
 
-        // 1. Source card upgraded
         if (card.IsUpgraded)
             shouldUpgrade = true;
 
-        // 2. Unholy Aura
         var aura = creature.GetPower<ForsakenUnholyAuraPower>();
         if (aura != null && aura.ShouldUpgradeGeneratedPlagues())
             shouldUpgrade = true;
@@ -66,7 +77,7 @@ public static class PlaguedHelper
         GD.Print($"[Plagued] Source upgraded: {card.IsUpgraded}");
         GD.Print($"[Plagued] Created: {newCard.GetType().Name} (Upgraded: {newCard.IsUpgraded})");
     }
-    
+
     public static CardModel? CreateRandomPlague(
         CardModel source,
         PileType destination,
@@ -87,16 +98,24 @@ public static class PlaguedHelper
         if (template == null)
             return null;
 
-        var scope = source.CardScope;
-        if (scope == null)
+        // ------------------
+        // GET VALID CARD SCOPE
+        // ------------------
+        var drawPile = PileType.Draw.GetPile(owner);
+        var discardPile = PileType.Discard.GetPile(owner);
+
+        var sourceCard =
+            drawPile.Cards.FirstOrDefault()
+            ?? discardPile.Cards.FirstOrDefault();
+
+        if (sourceCard?.CardScope == null)
             return null;
 
-        var newCard = scope.CreateCard(template, owner);
+        var newCard = sourceCard.CardScope.CreateCard(template, owner);
 
         // ------------------
         // UPGRADE LOGIC
         // ------------------
-
         bool shouldUpgrade = source.IsUpgraded;
 
         var aura = creature.GetPower<ForsakenUnholyAuraPower>();
@@ -111,7 +130,6 @@ public static class PlaguedHelper
         // ------------------
         // OPTIONAL AUTO ADD
         // ------------------
-
         if (autoAdd)
         {
             var pile = destination.GetPile(owner);
@@ -119,5 +137,22 @@ public static class PlaguedHelper
         }
 
         return newCard;
+    }
+    
+    public static bool HasKeyword(CardModel card, CardKeyword keyword)
+    {
+        if (card.Keywords != null && card.Keywords.Contains(keyword))
+            return true;
+
+        if (card.CanonicalKeywords != null)
+        {
+            foreach (var kw in card.CanonicalKeywords)
+            {
+                if (kw == keyword)
+                    return true;
+            }
+        }
+
+        return false;
     }
 }

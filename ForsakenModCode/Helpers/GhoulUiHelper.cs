@@ -20,11 +20,11 @@ public static class GhoulUiHelper
     // -------------------------------------------------
     private static readonly Vector2[] FormationOffsets = new Vector2[]
     {
-        new Vector2(90, 10),
-        new Vector2(-90, 10),
-        new Vector2(140, -20),
-        new Vector2(-140, -20),
-        new Vector2(0, 25),
+        new Vector2(120, 40),
+        new Vector2(-120, 40),
+        new Vector2(180, 60),
+        new Vector2(-180, 60),
+        new Vector2(0, 50),
     };
 
     // -------------------------------------------------
@@ -107,7 +107,7 @@ public static class GhoulUiHelper
         if (playerNode == null)
             return;
 
-        var playerPos = playerNode.GlobalPosition;
+        var playerPos = playerNode.GlobalPosition + new Vector2(0, 80);
 
         // -------------------------------
         // ADD / UPDATE

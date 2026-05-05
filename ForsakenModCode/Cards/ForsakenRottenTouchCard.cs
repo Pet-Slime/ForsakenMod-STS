@@ -10,7 +10,6 @@ using ForsakenMod.ForsakenModCode.Character;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 public sealed class ForsakenRottenTouchCard : ForsakenModCard
 {
     private int _selectCount = 1;
@@ -36,19 +35,6 @@ public sealed class ForsakenRottenTouchCard : ForsakenModCard
     }
 
     // ------------------
-    // GLOW (RED = no valid targets)
-    // ------------------
-    public bool ShouldApplyRedGlow(CardModel card)
-    {
-        var hand = PileType.Hand.GetPile(this.Owner);
-
-        return !hand.Cards.Any(c =>
-            c.Type == CardType.Attack &&
-            !c.Keywords.Contains(ForsakenKeywords.Virulent) &&
-            !c.Keywords.Contains(ForsakenKeywords.Plagued));
-    }
-
-    // ------------------
     // PLAY
     // ------------------
     protected override async Task OnPlay(
@@ -60,23 +46,25 @@ public sealed class ForsakenRottenTouchCard : ForsakenModCard
         // ------------------
         // VALID TARGET CHECK
         // ------------------
-        if (!hand.Cards.Any(c =>
+        bool hasValid = hand.Cards.Any(c =>
             c.Type == CardType.Attack &&
-            !c.Keywords.Contains(ForsakenKeywords.Virulent) &&
-            !c.Keywords.Contains(ForsakenKeywords.Plagued)))
+            !HasKeyword(c, ForsakenKeywords.Virulent) &&
+            !HasKeyword(c, ForsakenKeywords.Plagued));
+
+        if (!hasValid)
             return;
 
         // ------------------
-        // SELECT (materialized to avoid multiple enumeration)
+        // SELECT
         // ------------------
         var selected = (await CardSelectCmd.FromHand(
             ctx,
             this.Owner,
             new CardSelectorPrefs(this.SelectionScreenPrompt, _selectCount),
-            (CardModel c) =>
+            c =>
                 c.Type == CardType.Attack &&
-                !c.Keywords.Contains(ForsakenKeywords.Virulent) &&
-                !c.Keywords.Contains(ForsakenKeywords.Plagued),
+                !HasKeyword(c, ForsakenKeywords.Virulent) &&
+                !HasKeyword(c, ForsakenKeywords.Plagued),
             this
         )).ToList();
 
@@ -84,7 +72,7 @@ public sealed class ForsakenRottenTouchCard : ForsakenModCard
             return;
 
         // ------------------
-        // APPLY EFFECT
+        // APPLY + DISCARD
         // ------------------
         foreach (var card in selected)
         {
@@ -101,5 +89,25 @@ public sealed class ForsakenRottenTouchCard : ForsakenModCard
     protected override void OnUpgrade()
     {
         _selectCount = 2;
+    }
+
+    // ------------------
+    // KEYWORD HELPER
+    // ------------------
+    private static bool HasKeyword(CardModel card, CardKeyword keyword)
+    {
+        if (card.Keywords != null && card.Keywords.Contains(keyword))
+            return true;
+
+        if (card.CanonicalKeywords != null)
+        {
+            foreach (var kw in card.CanonicalKeywords)
+            {
+                if (kw == keyword)
+                    return true;
+            }
+        }
+
+        return false;
     }
 }

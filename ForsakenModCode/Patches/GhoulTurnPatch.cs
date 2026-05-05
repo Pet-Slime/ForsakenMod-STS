@@ -3,7 +3,6 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Hooks;
-using MegaCrit.Sts2.Core.Helpers;
 using ForsakenMod.ForsakenModCode.Ghouls;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
@@ -16,32 +15,28 @@ public static class GhoulTurnPatch
     // -------------------------------------------------
     [HarmonyPatch(typeof(Hook), nameof(Hook.AfterTurnEnd))]
     [HarmonyPostfix]
-    public static void AfterTurnEnd_Postfix(
+    public static async void AfterTurnEnd_Postfix(
         CombatState combatState,
         CombatSide side)
     {
         if (side != CombatSide.Player)
             return;
 
-        // Iterate all players (multiplayer safe)
         foreach (var player in combatState.Players)
         {
-            var state = player.PlayerCombatState;
-            if (state == null)
-                continue;
-
             var creature = player?.Creature;
             if (creature == null)
-                return;
+                continue;
 
             var queue = GhoulComponent.Get(creature);
+            if (queue == null)
+                continue;
 
-            TaskHelper.RunSafely(
-                queue.BeforeTurnEnd(new ThrowingPlayerChoiceContext())
-            );
+            var ctx = new ThrowingPlayerChoiceContext();
+
+            await queue.BeforeTurnEnd(ctx);
         }
     }
-
     // -------------------------------------------------
     // AFTER PLAYER TURN START
     // -------------------------------------------------
@@ -55,7 +50,7 @@ public static class GhoulTurnPatch
         if (state == null)
             return;
 
-        var creature = player?.Creature;
+        var creature = player.Creature;
         if (creature == null)
             return;
 
@@ -63,8 +58,8 @@ public static class GhoulTurnPatch
         if (queue == null)
             return;
 
-        TaskHelper.RunSafely(
-            queue.AfterTurnStart(new ThrowingPlayerChoiceContext())
-        );
+        var ctx = new ThrowingPlayerChoiceContext();
+        
+        queue.AfterTurnStart(ctx).GetAwaiter().GetResult();
     }
 }

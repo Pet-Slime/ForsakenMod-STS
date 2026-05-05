@@ -7,24 +7,24 @@
   
 
   "FORSAKENMOD-FORSAKEN_EBON_PLAGUE_CARD.title": "Ebon Plague",
-  "FORSAKENMOD-FORSAKEN_EBON_PLAGUE_CARD.description": "[gold]Virulent[/gold].\nApply {Stacks:diff()} Ebon Plague.",
+  "FORSAKENMOD-FORSAKEN_EBON_PLAGUE_CARD.description": "Apply {Stacks:diff()} Ebon Plague.",
 
   "FORSAKENMOD-FORSAKEN_NECRO_PLAGUE_CARD.title": "Necrotic Plague",
-  "FORSAKENMOD-FORSAKEN_NECRO_PLAGUE_CARD.description": "[gold]Virulent[/gold].\nApply {IfUpgraded:show:4|3} Necrotic Plague.",
+  "FORSAKENMOD-FORSAKEN_NECRO_PLAGUE_CARD.description": "Apply {IfUpgraded:show:4|3} Necrotic Plague.",
 
   "FORSAKENMOD-FORSAKEN_BLOOD_PLAGUE_CARD.title": "Blood Plague",
-  "FORSAKENMOD-FORSAKEN_BLOOD_PLAGUE_CARD.description": "[gold]Virulent[/gold].\nHeal {Heal:diff()}.\nDeal {Damage:diff()} Damage to ALL enemies.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_PLAGUE_CARD.description": "Heal {Heal:diff()}.\nDeal {Damage:diff()} Damage to ALL enemies.",
 
   "FORSAKENMOD-FORSAKEN_UNDEATH_PLAGUE_CARD.title": "Undeath Plague",
-  "FORSAKENMOD-FORSAKEN_UNDEATH_PLAGUE_CARD.description": "[gold]Virulent[/gold].\n[gold]Raise:[/gold] {Raise:diff()}.",
+  "FORSAKENMOD-FORSAKEN_UNDEATH_PLAGUE_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}.",
 
-  "FORSAKENMOD-FORSAKEN_WANDERING_PLAGUE_CARD.description": "[gold]Sly[/gold].\nCreate 2 copies of a random [gold]Plague[/gold] in your Discard Pile.",
+  "FORSAKENMOD-FORSAKEN_WANDERING_PLAGUE_CARD.description": "Create 2 copies of a random {IfUpgraded:show:upgraded |}[gold]Plague[/gold]. Put them in your Discard Pile.",
   "FORSAKENMOD-FORSAKEN_WANDERING_PLAGUE_CARD.title": "Wandering Plague",
   
   
   
   "FORSAKENMOD-FORSAKEN_PLAGUE_STRIKE_CARD.title": "Plague Strike",
-  "FORSAKENMOD-FORSAKEN_PLAGUE_STRIKE_CARD.description": "Deal {Damage:diff()} Damage.\n[gold]Plagued[/gold].",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_STRIKE_CARD.description": "Deal {Damage:diff()} Damage.",
 
   "FORSAKENMOD-FORSAKEN_EPIDEMIC_CARD.title": "Epidemic",
   "FORSAKENMOD-FORSAKEN_EPIDEMIC_CARD.description": "Apply all debuffs on the target to ALL enemies.\nTrigger ALL [gold]Plagues[/gold] on ALL enemies.",
@@ -74,7 +74,7 @@
   "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_CARD.description": "Gain {Block:diff()} Block.\n[gold]Raise:[/gold] {Raise:diff()}.",
 
   "FORSAKENMOD-FORSAKEN_CORPSE_PILE_CARD.title": "Corpse Pile",
-  "FORSAKENMOD-FORSAKEN_CORPSE_PILE_CARD.description": "[gold]Virulent[/gold].\nGains +1 Cost whenever a Ghoul dies.\n[gold]Raise:[/gold] equal to this card's cost.",
+  "FORSAKENMOD-FORSAKEN_CORPSE_PILE_CARD.description": "Gains +1 Cost whenever a Ghoul dies.\n[gold]Raise:[/gold] equal to this card's cost.",
   
 
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_CARD.title": "Unholy Aura",

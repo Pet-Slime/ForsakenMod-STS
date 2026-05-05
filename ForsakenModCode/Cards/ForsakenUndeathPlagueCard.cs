@@ -22,7 +22,7 @@ public sealed class ForsakenUndeathPlagueCard : PlagueCard
         : base(
             cost: 3,
             type: CardType.Skill,
-            rarity: CardRarity.Common,
+            rarity: CardRarity.Token,
             target: TargetType.Self)
     {
     }

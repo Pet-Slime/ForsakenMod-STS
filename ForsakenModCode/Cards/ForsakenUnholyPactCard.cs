@@ -18,7 +18,7 @@ public sealed class ForsakenUnholyPactCard : ForsakenModCard
 
     public ForsakenUnholyPactCard()
         : base(
-            1, // ✅ cost 1
+            2,
             CardType.Skill,
             CardRarity.Uncommon,
             TargetType.Self)

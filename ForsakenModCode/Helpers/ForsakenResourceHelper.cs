@@ -1,16 +1,14 @@
 ﻿using System.Linq;
-using ForsakenMod.ForsakenModCode.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
-using MegaCrit.Sts2.Core.Models;
-using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using ForsakenMod.ForsakenModCode.Character;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
 public static class ForsakenResourceHelper
 {
     // ------------------
-    // VIRULENT COUNT
+    // VIRULENT (DISCARD)
     // ------------------
     public static int GetVirulentCount(Player player)
     {
@@ -20,4 +18,14 @@ public static class ForsakenResourceHelper
             c.Keywords.Contains(ForsakenKeywords.Virulent));
     }
 
+    // ------------------
+    // VIRULENT (DRAW)
+    // ------------------
+    public static int GetVirulentDrawCount(Player player)
+    {
+        var draw = PileType.Draw.GetPile(player);
+
+        return draw.Cards.Count(c =>
+            c.Keywords.Contains(ForsakenKeywords.Virulent));
+    }
 }

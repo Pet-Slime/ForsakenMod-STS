@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -87,10 +88,9 @@ public sealed class ForsakenDeathGripCard : ForsakenModCard
         // APPLY EFFECTS
         // ------------------
 
-        // Lose Strength (negative application)
-        await PowerCmd.Apply<StrengthPower>(
+        await PowerCmd.Apply<ForsakenTempStrengthLossPower>(
             target,
-            -value,
+            value,
             this.Owner.Creature,
             this
         );

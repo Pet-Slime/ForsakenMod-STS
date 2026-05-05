@@ -51,7 +51,6 @@ public sealed class ForsakenBloodBoilCard : ForsakenModCard
         // ------------------
         // INITIAL DRAW
         // ------------------
-        VirulentTrackerHelper.Reset();
 
         await CardPileCmd.Draw(ctx, 1, this.Owner);
 

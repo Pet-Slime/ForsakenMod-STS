@@ -68,6 +68,8 @@ public static class ForsakenUiAttachPatch
         __instance.AddChild(ghoulUI);
 
         GD.Print("[GHOUL] GhoulUI attached");
+        
+        
 
         // ----------------------------------
         // INIT

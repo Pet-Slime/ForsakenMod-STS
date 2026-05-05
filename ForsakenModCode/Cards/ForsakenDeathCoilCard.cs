@@ -28,7 +28,7 @@ public sealed class ForsakenDeathCoilCard : ForsakenModCard
     {
         get
         {
-            yield return new DamageVar(4, ValueProp.Move);
+            yield return new DamageVar(6, ValueProp.Move);
         }
     }
 

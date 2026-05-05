@@ -9,11 +9,11 @@ namespace ForsakenMod.ForsakenModCode.Character;
 public static class ForsakenKeywords
 {
     [CustomEnum(null)]
-    [KeywordProperties(AutoKeywordPosition.None)]
+    [KeywordProperties(AutoKeywordPosition.After)]
     public static CardKeyword Plagued;
 
     [CustomEnum(null)]
-    [KeywordProperties(AutoKeywordPosition.None)]
+    [KeywordProperties(AutoKeywordPosition.Before)]
     public static CardKeyword Virulent;
     
     [CustomEnum(null)]

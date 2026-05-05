@@ -55,6 +55,13 @@ public sealed class ForsakenArmyOfTheDeadCard : ForsakenModCard
         await queue.Channel(new GhoulModel(raise), ctx);
         await queue.Channel(new GhoulModel(raise), ctx);
     }
+    public override IEnumerable<CardKeyword> CanonicalKeywords
+    {
+        get
+        {
+            yield return CardKeyword.Exhaust;
+        }
+    }
 
     // -------------------------------------------------
     // UPGRADE

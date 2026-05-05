@@ -108,7 +108,7 @@ public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
         if (best == null)
             return false;
 
-        return best.EnergyCost.GetResolved() >= 2;
+        return best.EnergyCost.GetResolved() >= 1;
     }
 
     // -------------------------------------------------

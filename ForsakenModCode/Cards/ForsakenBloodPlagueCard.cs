@@ -32,7 +32,7 @@ public sealed class ForsakenBloodPlagueCard : PlagueCard
     {
         get
         {
-            yield return new DamageVar(Damage, ValueProp.Move); // still used for scaling display
+            yield return new DamageVar(Damage, ValueProp.Move);
             yield return new HealVar(Heal);
         }
     }
@@ -43,9 +43,7 @@ public sealed class ForsakenBloodPlagueCard : PlagueCard
         if (combat == null)
             return;
 
-        // ------------------
-        // NON-ATTACK DAMAGE (Black Hole style)
-        // ------------------
+    
         await CreatureCmd.Damage(
             new BlockingPlayerChoiceContext(),
             combat.HittableEnemies,
@@ -55,9 +53,7 @@ public sealed class ForsakenBloodPlagueCard : PlagueCard
             null
         );
 
-        // ------------------
-        // HEAL
-        // ------------------
+
         await CreatureCmd.Heal(
             this.Owner.Creature,
             this.DynamicVars.Heal.IntValue

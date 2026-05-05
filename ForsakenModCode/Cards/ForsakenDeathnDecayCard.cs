@@ -13,11 +13,6 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenDeathnDecayCard : ForsakenModCard
 {
-    // Empower cap:
-    // Base = discard up to 5 cards
-    // Upgrade = discard up to 7 cards
-    private int _empowerCount = 5;
-
     public ForsakenDeathnDecayCard()
         : base(
             3,
@@ -32,8 +27,7 @@ public sealed class ForsakenDeathnDecayCard : ForsakenModCard
         get
         {
             yield return new DamageVar(8M, ValueProp.Move);
-
-            yield return new DynamicVar("Empower", _empowerCount);
+            yield return new DynamicVar("Empower", 5);
         }
     }
 
@@ -45,14 +39,14 @@ public sealed class ForsakenDeathnDecayCard : ForsakenModCard
         if (combat == null)
             return;
 
-        // Discard up to X cards and sum their costs
+        int empower = this.DynamicVars["Empower"].IntValue;
+
         int totalCost = await DiscardValueHelper.DiscardAndSum(
             ctx,
             this.Owner,
-            _empowerCount,
+            empower,
             this);
 
-        // Final damage = base + discarded total cost
         int damage =
             this.DynamicVars.Damage.IntValue +
             totalCost;
@@ -71,10 +65,7 @@ public sealed class ForsakenDeathnDecayCard : ForsakenModCard
 
     protected override void OnUpgrade()
     {
-        // Base damage 8 -> 12
         this.DynamicVars.Damage.UpgradeValueBy(4M);
-
-        // Empower 5 -> 7
-        _empowerCount = 7;
+        this.DynamicVars["Empower"].UpgradeValueBy(2);
     }
 }

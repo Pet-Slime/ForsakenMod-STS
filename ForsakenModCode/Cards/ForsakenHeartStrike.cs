@@ -15,7 +15,7 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 public sealed class ForsakenHeartStrikeCard : ForsakenModCard
 {
     public ForsakenHeartStrikeCard()
-        : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
+        : base(2, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
     {
     }
 

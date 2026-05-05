@@ -6,14 +6,13 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.DynamicVars;
-using ForsakenMod.ForsakenModCode.Helpers;
-using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 public sealed class ForsakenSummonGhoulCard : ForsakenModCard
 {
+    private const int RaiseAmount = 8;
+
     public ForsakenSummonGhoulCard()
         : base(
             1,
@@ -30,7 +29,7 @@ public sealed class ForsakenSummonGhoulCard : ForsakenModCard
     {
         get
         {
-            yield return new RaiseDynamicVar(10);
+            yield return new RaiseDynamicVar(RaiseAmount);
         }
     }
 
@@ -41,38 +40,25 @@ public sealed class ForsakenSummonGhoulCard : ForsakenModCard
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        var creature = this.Owner?.Creature;
-        if (creature == null)
-            return;
-
-        var playerState = creature.Player?.PlayerCombatState;
-        if (playerState == null)
-            return;
-
-        // ------------------
-        // GET RAISE VALUE
-        // ------------------
-        var raise = this.DynamicVars.Values
-            .OfType<RaiseDynamicVar>()
-            .First();
-
-        int amount = raise.IntValue;
-
-        // ------------------
-        // CREATE GHOUL
-        // ------------------
-        var ghoul = new GhoulModel(amount);
-
-        // ------------------
-        // GET QUEUE
-        // ------------------
+        var creature = this.Owner.Creature;
         var queue = GhoulComponent.GetOrCreate(creature);
 
         // ------------------
-        // CHANNEL
+        // CALCULATE OPEN SLOTS
         // ------------------
-        await queue.Channel(ghoul, ctx);
-        
+        int openSlots = queue.Capacity - queue.Ghouls.Count;
+
+        if (openSlots <= 0)
+            return;
+
+        // ------------------
+        // FILL ALL OPEN SLOTS
+        // ------------------
+        for (int i = 0; i < openSlots; i++)
+        {
+            var ghoul = new GhoulModel(RaiseAmount);
+            await queue.Channel(ghoul, ctx);
+        }
     }
 
     // -------------------------------------------------
@@ -86,5 +72,4 @@ public sealed class ForsakenSummonGhoulCard : ForsakenModCard
 
         raise.UpgradeValueBy(4);
     }
-
 }

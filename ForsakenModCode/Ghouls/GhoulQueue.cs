@@ -104,13 +104,13 @@ public class GhoulQueue
 
         foreach (var ghoul in snapshot)
         {
-            // 🔥 Animate the REAL ghoul
+
             await GhoulUiHelper.AnimateGhoulAttack(ghoul.Id);
 
-            // 🔥 Apply damage after impact
+
             await ghoul.OnBeforeTurnEnd(ctx, _owner);
 
-            // 🔥 Remove from queue
+
             _ghouls.Remove(ghoul);
         }
 

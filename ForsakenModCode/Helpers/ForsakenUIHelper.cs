@@ -6,11 +6,12 @@ namespace ForsakenMod.ForsakenModCode.Helpers;
 public static class ForsakenUIHelper
 {
     private static Control? _uiRoot;
-    private static Label? _virulentLabel;
-    private static Label? _corpseLabel;
 
-    private static int _lastVirulent = -1;
-    private static int _lastCorpse = -1;
+    private static Label? _virulentDiscardLabel;
+    private static Label? _virulentDrawLabel;
+
+    private static int _lastDiscard = -1;
+    private static int _lastDraw = -1;
 
     // ------------------
     // INIT
@@ -19,11 +20,16 @@ public static class ForsakenUIHelper
     {
         _uiRoot = root;
 
-        _virulentLabel = FindNode<Label>(root, "VirulentLabel");
-        _corpseLabel   = FindNode<Label>(root, "CorpseLabel");
+        GD.Print("[UI] Init called");
 
-        _lastVirulent = -1;
-        _lastCorpse = -1;
+        _virulentDiscardLabel = FindNode<Label>(root, "VirulentDiscardLabel");
+        _virulentDrawLabel    = FindNode<Label>(root, "VirulentDrawLabel");
+
+        GD.Print($"[UI] DiscardLabel found? {_virulentDiscardLabel != null}");
+        GD.Print($"[UI] DrawLabel found? {_virulentDrawLabel != null}");
+
+        _lastDiscard = -1;
+        _lastDraw = -1;
     }
 
     private static T? FindNode<T>(Node root, string name) where T : Node
@@ -41,40 +47,59 @@ public static class ForsakenUIHelper
         return null;
     }
 
-    // ------------------
-    // SAFE CHECK
-    // ------------------
     private static bool IsValid(Node? node)
     {
         return node != null && GodotObject.IsInstanceValid(node);
     }
 
     // ------------------
-    // SMART REFRESH (SAFE)
+    // REFRESH
     // ------------------
     public static void Refresh(Player player)
     {
         if (_uiRoot == null || !GodotObject.IsInstanceValid(_uiRoot))
             return;
 
-        //  Rebind if labels got destroyed
-        if (!IsValid(_virulentLabel) || !IsValid(_corpseLabel))
+        // ------------------
+        // REBIND IF NEEDED
+        // ------------------
+        if (!IsValid(_virulentDiscardLabel))
         {
-            _virulentLabel = FindNode<Label>(_uiRoot, "VirulentLabel");
-            _corpseLabel   = FindNode<Label>(_uiRoot, "CorpseLabel");
-
-            if (!IsValid(_virulentLabel) || !IsValid(_corpseLabel))
+            _virulentDiscardLabel = FindNode<Label>(_uiRoot, "VirulentDiscardLabel");
+            if (!IsValid(_virulentDiscardLabel))
                 return;
         }
 
-        int virulent = ForsakenResourceHelper.GetVirulentCount(player);
+        if (!IsValid(_virulentDrawLabel))
+        {
+            _virulentDrawLabel = FindNode<Label>(_uiRoot, "VirulentDrawLabel");
+            if (!IsValid(_virulentDrawLabel))
+                return;
+        }
 
-        if (virulent == _lastVirulent)
-            return;
+        // ------------------
+        // VALUES
+        // ------------------
+        int discard = ForsakenResourceHelper.GetVirulentCount(player);
+        int draw    = ForsakenResourceHelper.GetVirulentDrawCount(player);
 
-        _lastVirulent = virulent;
+        // ------------------
+        // UPDATE DISCARD
+        // ------------------
+        if (discard != _lastDiscard)
+        {
+            _lastDiscard = discard;
+            _virulentDiscardLabel!.Text = discard.ToString();
+        }
 
-        _virulentLabel!.Text = virulent.ToString();
+        // ------------------
+        // UPDATE DRAW
+        // ------------------
+        if (draw != _lastDraw)
+        {
+            _lastDraw = draw;
+            _virulentDrawLabel!.Text = draw.ToString();
+        }
     }
 
     // ------------------
@@ -83,10 +108,11 @@ public static class ForsakenUIHelper
     public static void Clear()
     {
         _uiRoot = null;
-        _virulentLabel = null;
-        _corpseLabel = null;
 
-        _lastVirulent = -1;
-        _lastCorpse = -1;
+        _virulentDiscardLabel = null;
+        _virulentDrawLabel = null;
+
+        _lastDiscard = -1;
+        _lastDraw = -1;
     }
 }
