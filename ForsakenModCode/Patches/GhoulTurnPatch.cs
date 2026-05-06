@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Hooks;
 using ForsakenMod.ForsakenModCode.Ghouls;
+using MegaCrit.Sts2.Core.Context;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
@@ -63,3 +64,5 @@ public static class GhoulTurnPatch
         queue.AfterTurnStart(ctx).GetAwaiter().GetResult();
     }
 }
+
+

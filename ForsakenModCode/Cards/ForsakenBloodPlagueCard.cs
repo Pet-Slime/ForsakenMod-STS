@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Models.CardPools;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
@@ -26,6 +27,16 @@ public sealed class ForsakenBloodPlagueCard : PlagueCard
             rarity: CardRarity.Token,
             target: TargetType.AllEnemies)
     {
+    }
+    protected override HashSet<CardTag> CanonicalTags
+    {
+        get
+        {
+            return new HashSet<CardTag>
+            {
+                ForsakenTags.Blood
+            };
+        }
     }
 
     protected override IEnumerable<DynamicVar> CanonicalVars

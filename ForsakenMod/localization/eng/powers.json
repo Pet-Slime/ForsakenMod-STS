@@ -38,7 +38,16 @@
 
   "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.description": "Whenever you draw a [gold]Virulent[/gold] card, gain 1 Energy (up to !M! times per turn)",
   "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.smartDescription": "Whenever you draw a [gold]Virulent[/gold] card, gain 1 Energy (up to !M! times per turn)",
-  "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.title": "Vile Contagion"
+  "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.title": "Vile Contagion",
+
+  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.description": "At the start of your turn, [gold]Raise[/gold] {Raise:diff()}",
+  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.smartDescription": "At the start of your turn, [gold]Raise[/gold] {Raise:diff()}",
+  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.title": "Aura of Death",
+
+
+  "FORSAKENMOD-FORSAKEN_BLOOD_TRACKER_POWER.description": "",
+  "FORSAKENMOD-FORSAKEN_BLOOD_TRACKER_POWER.smartDescription": "",
+  "FORSAKENMOD-FORSAKEN_BLOOD_TRACKER_POWER.title": "ForsakenBloodTrackerPower"
 
   
   

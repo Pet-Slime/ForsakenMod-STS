@@ -7,12 +7,14 @@ using MegaCrit.Sts2.Core.HoverTips;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.CardSelection;
+using MegaCrit.Sts2.Core.Localization;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenRunicEmpowermentCard : ForsakenModCard
 {
-    private const int COST_INCREASE = 1;
+    private const int CostIncrease = 1;
 
     public ForsakenRunicEmpowermentCard()
         : base(
@@ -43,31 +45,32 @@ public sealed class ForsakenRunicEmpowermentCard : ForsakenModCard
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        var hand = PileType.Hand.GetPile(this.Owner);
+        var owner = this.Owner;
 
-        if (hand == null || hand.Cards.Count == 0)
-            return;
+        var prefs = new CardSelectorPrefs(
+            new LocString("card_selection", "GENERIC_SELECT"),
+            0,
+            2
+        );
 
-        // ✅ Copy list to avoid modification issues while discarding/modifying
-        var cards = hand.Cards.ToList();
-
-        foreach (var card in cards)
+        var selected = await CardSelectCmd.FromHand(
+            ctx,
+            owner,
+            prefs,
+            c => c != this,
+            this
+        );
+        
+        foreach (var card in selected)
         {
-            // Skip self just in case (safety)
-            if (card == this)
-                continue;
-
-            // +2 cost THIS COMBAT (safe, does not break cost systems)
             if (!card.EnergyCost.CostsX &&
                 card.EnergyCost.GetWithModifiers(CostModifiers.None) >= 0)
             {
-                card.EnergyCost.AddThisCombat(COST_INCREASE);
+                card.EnergyCost.AddThisCombat(CostIncrease);
             }
 
-            // Replay +1
             card.BaseReplayCount += 1;
 
-            // Permanently Exhaust
             CardCmd.ApplyKeyword(card, CardKeyword.Ethereal);
         }
     }

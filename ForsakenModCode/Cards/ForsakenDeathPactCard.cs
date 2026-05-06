@@ -15,9 +15,9 @@ public sealed class ForsakenDeathPactCard : ForsakenModCard
 {
     public ForsakenDeathPactCard()
         : base(
-            3,
+            1,
             CardType.Skill,
-            CardRarity.Rare,
+            CardRarity.Uncommon,
             TargetType.Self)
     {
     }

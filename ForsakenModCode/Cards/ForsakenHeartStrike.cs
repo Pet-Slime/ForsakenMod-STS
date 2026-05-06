@@ -1,13 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
@@ -20,22 +18,13 @@ public sealed class ForsakenHeartStrikeCard : ForsakenModCard
     }
 
     // ------------------
-    // HOVER
+    // TAGS
     // ------------------
-    protected override IEnumerable<IHoverTip> ExtraHoverTips
-    {
-        get
+    protected override HashSet<CardTag> CanonicalTags =>
+        new()
         {
-            yield return HoverTipFactory.FromPower<VulnerablePower>();
-        }
-    }
-    protected override HashSet<CardTag> CanonicalTags
-    {
-        get => new HashSet<CardTag>()
-        {
-            CardTag.Strike
+            CardTag.Strike,
         };
-    }
 
     // ------------------
     // VARS
@@ -44,9 +33,8 @@ public sealed class ForsakenHeartStrikeCard : ForsakenModCard
     {
         get
         {
-            yield return new DamageVar(6, ValueProp.Move);
-            yield return new HealVar(2);
-            yield return new PowerVar<VulnerablePower>(2);
+            yield return new DamageVar(12, ValueProp.Move);
+            yield return new HealVar(3);
         }
     }
 
@@ -72,15 +60,6 @@ public sealed class ForsakenHeartStrikeCard : ForsakenModCard
             this.Owner.Creature,
             this.DynamicVars.Heal.IntValue
         );
-
-        // VULNERABLE
-        await PowerCmd.Apply<VulnerablePower>(
-            target,
-            this.DynamicVars.Vulnerable.BaseValue,
-            this.Owner.Creature,
-            this
-        );
-
     }
 
     // ------------------
@@ -89,6 +68,6 @@ public sealed class ForsakenHeartStrikeCard : ForsakenModCard
     protected override void OnUpgrade()
     {
         this.DynamicVars.Damage.UpgradeValueBy(3);
-        this.DynamicVars.Vulnerable.UpgradeValueBy(1);
+        this.DynamicVars.Heal.UpgradeValueBy(1);
     }
 }

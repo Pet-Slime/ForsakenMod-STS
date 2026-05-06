@@ -16,34 +16,83 @@ public class GhoulQueue
 {
     public event Action? OnGhoulsChanged;
 
-    public const int DefaultCapacity = 1;
+    // -------------------------------------------------
+    // BASE + CURRENT CAPACITY
+    // -------------------------------------------------
+    public const int DefaultBaseCapacity = 1;
+
+    private int _baseCapacity = DefaultBaseCapacity;
+
+    public int BaseCapacity => _baseCapacity;
+
+    public int Capacity { get; private set; }
 
     private readonly List<GhoulModel> _ghouls = new();
-
     public IReadOnlyList<GhoulModel> Ghouls => _ghouls;
-
-    public int Capacity { get; private set; } = DefaultCapacity;
 
     private readonly Creature _owner;
 
     public GhoulQueue(Creature owner)
     {
         _owner = owner ?? throw new ArgumentNullException(nameof(owner));
+
+        RecalculateCapacity();
     }
 
     // -------------------------------------------------
-    // CAPACITY
+    // CAPACITY MANAGEMENT
     // -------------------------------------------------
+
+    /// <summary>
+    /// Recalculates total capacity from base + modifiers.
+    /// </summary>
+    private void RecalculateCapacity()
+    {
+        Capacity = Math.Max(0, _baseCapacity);
+
+        TrimExcessGhouls();
+
+        OnGhoulsChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// Permanently increases base capacity (relic scaling).
+    /// </summary>
+    public void AddBaseCapacity(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        _baseCapacity += amount;
+        RecalculateCapacity();
+    }
+
+    /// <summary>
+    /// Temporary capacity gain (combat effects).
+    /// </summary>
     public void AddCapacity(int amount)
     {
+        if (amount <= 0)
+            return;
+
         Capacity += amount;
         OnGhoulsChanged?.Invoke();
     }
 
     public void RemoveCapacity(int amount)
     {
+        if (amount <= 0)
+            return;
+
         Capacity = Math.Max(0, Capacity - amount);
 
+        TrimExcessGhouls();
+
+        OnGhoulsChanged?.Invoke();
+    }
+
+    private void TrimExcessGhouls()
+    {
         bool changed = false;
 
         while (_ghouls.Count > Capacity && _ghouls.Count > 0)
@@ -76,13 +125,9 @@ public class GhoulQueue
         {
             var oldest = _ghouls[0];
 
-            // 🔥 ANIMATE FIRST (REAL UI GHOUL)
             await GhoulUiHelper.AnimateGhoulAttack(oldest.Id);
-
-            // 🔥 APPLY EFFECT AFTER IMPACT
             await oldest.OnBeforeTurnEnd(ctx, _owner);
 
-            // 🔥 NOW REMOVE
             _ghouls.RemoveAt(0);
         }
 
@@ -99,17 +144,12 @@ public class GhoulQueue
     // -------------------------------------------------
     public async Task BeforeTurnEnd(PlayerChoiceContext ctx)
     {
-        // Copy list so we can safely modify
         var snapshot = _ghouls.ToList();
 
         foreach (var ghoul in snapshot)
         {
-
             await GhoulUiHelper.AnimateGhoulAttack(ghoul.Id);
-
-
             await ghoul.OnBeforeTurnEnd(ctx, _owner);
-
 
             _ghouls.Remove(ghoul);
         }
@@ -129,18 +169,19 @@ public class GhoulQueue
     }
 
     // -------------------------------------------------
-    // CLEAR
+    // CLEAR (USED ON COMBAT START)
     // -------------------------------------------------
     public void Clear()
     {
-        if (_ghouls.Count == 0)
-            return;
-
         _ghouls.Clear();
 
-        OnGhoulsChanged?.Invoke();
+        // 🔥 IMPORTANT: reset capacity to base every combat
+        RecalculateCapacity();
     }
 
+    // -------------------------------------------------
+    // STACK OPERATIONS
+    // -------------------------------------------------
     public void AddStacksToAll(int amount)
     {
         if (amount <= 0 || _ghouls.Count == 0)
@@ -154,6 +195,9 @@ public class GhoulQueue
         OnGhoulsChanged?.Invoke();
     }
 
+    // -------------------------------------------------
+    // CONSUME
+    // -------------------------------------------------
     public async Task<int> ConsumeLargestGhoul(PlayerChoiceContext ctx)
     {
         if (_ghouls.Count == 0)
@@ -165,10 +209,8 @@ public class GhoulQueue
 
         int value = largest.Stacks;
 
-        // Animate FIRST
         await GhoulUiHelper.AnimateGhoulAttack(largest.Id);
 
-        // Remove AFTER animation
         _ghouls.Remove(largest);
 
         OnGhoulsChanged?.Invoke();
@@ -181,34 +223,19 @@ public class GhoulQueue
         if (_ghouls.Count == 0)
             return 0;
 
-        int total = 0;
+        int total = _ghouls.Sum(g => g.Stacks);
 
-        var list = _ghouls.ToList();
-
-        // -------------------------------
-        // SUM FIRST
-        // -------------------------------
-        foreach (var ghoul in list)
-        {
-            total += ghoul.Stacks;
-        }
-
-        // -------------------------------
-        // FIRE ALL ANIMATIONS AT ONCE
-        // -------------------------------
         var tasks = new List<Task>();
 
-        foreach (var ghoul in list)
+        foreach (var ghoul in _ghouls)
         {
             tasks.Add(GhoulUiHelper.AnimateGhoulAttack(ghoul.Id));
         }
 
         await Task.WhenAll(tasks);
 
-        // -------------------------------
-        // CLEAR AFTER
-        // -------------------------------
         _ghouls.Clear();
+
         OnGhoulsChanged?.Invoke();
 
         return total;

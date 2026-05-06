@@ -11,7 +11,7 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenSummonGhoulCard : ForsakenModCard
 {
-    private const int RaiseAmount = 8;
+    private const int RaiseAmount = 4;
 
     public ForsakenSummonGhoulCard()
         : base(

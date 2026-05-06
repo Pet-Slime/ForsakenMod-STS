@@ -45,7 +45,7 @@ public sealed class ForsakenArmyOfTheDeadCard : ForsakenModCard
         // -------------------------------
         // +2 CAPACITY
         // -------------------------------
-        queue.AddCapacity(1);
+        queue.AddCapacity(2);
 
         int raise = (int)this.DynamicVars["Raise"].BaseValue;
 

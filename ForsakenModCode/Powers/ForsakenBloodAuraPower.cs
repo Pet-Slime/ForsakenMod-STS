@@ -1,14 +1,12 @@
-﻿using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Entities.Cards;
+﻿using System.Threading.Tasks;
+using BaseLib.Abstracts;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Models;
-using System.Threading.Tasks;
-using BaseLib.Abstracts;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
-
-
 
 public sealed class ForsakenBloodAuraPower : CustomPowerModel
 {
@@ -16,22 +14,16 @@ public sealed class ForsakenBloodAuraPower : CustomPowerModel
 
     public override PowerStackType StackType => PowerStackType.Single;
 
-    public override async Task AfterCardPlayed(
-        PlayerChoiceContext ctx,
-        CardPlay cardPlay)
+    public override async Task AfterSideTurnStart(
+        CombatSide side,
+        CombatState combatState)
     {
-        if (cardPlay.Card.Owner?.Creature != this.Owner)
+        if (side != this.Owner.Side)
             return;
 
-        if (!cardPlay.Card.Tags.Contains(CardTag.Strike))
-            return;
-
-        this.Flash();
-
-        await CreatureCmd.GainBlock(
+        await CreatureCmd.Heal(
             this.Owner,
-            (decimal)this.Amount,
-            MegaCrit.Sts2.Core.ValueProps.ValueProp.Unpowered,
-            cardPlay);
+            this.Amount
+        );
     }
 }

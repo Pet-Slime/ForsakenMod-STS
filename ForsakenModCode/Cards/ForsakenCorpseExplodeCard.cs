@@ -1,7 +1,7 @@
 ﻿using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
-
+using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Commands;
@@ -18,12 +18,13 @@ public sealed class ForsakenCorpseExplodeCard : ForsakenModCard
 {
     public ForsakenCorpseExplodeCard()
         : base(
-            1,
-            CardType.Attack,
-            CardRarity.Common,
+            2,
+            CardType.Skill,
+            CardRarity.Uncommon,
             TargetType.AllEnemies)
     {
     }
+
 
     // -------------------------------------------------
     // RAISE
@@ -32,7 +33,7 @@ public sealed class ForsakenCorpseExplodeCard : ForsakenModCard
     {
         get
         {
-            yield return new RaiseDynamicVar(5);
+            yield return new RaiseDynamicVar(4);
         }
     }
 

@@ -5,22 +5,20 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Commands;
 
-using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Character;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 public sealed class ForsakenUnholyPactCard : ForsakenModCard
 {
-    private int _empowerCount = 2;
+    private const int EmpowerCount = 2;
 
     public ForsakenUnholyPactCard()
         : base(
             2,
             CardType.Skill,
-            CardRarity.Uncommon,
+            CardRarity.Rare,
             TargetType.Self)
     {
     }
@@ -43,11 +41,7 @@ public sealed class ForsakenUnholyPactCard : ForsakenModCard
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        var player = this.Owner!;
-        var creature = player.Creature;
-
-        if (creature == null)
-            return;
+        var player = this.Owner;
 
         // ------------------
         // DRAW 2
@@ -60,20 +54,34 @@ public sealed class ForsakenUnholyPactCard : ForsakenModCard
         int empowerValue = await DiscardValueHelper.DiscardAndSum(
             ctx,
             player,
-            _empowerCount,
+            EmpowerCount,
             this);
 
         if (empowerValue <= 0)
             return;
 
         // ------------------
-        // APPLY TO GHOULS
+        // GENERATE PLAGUES
         // ------------------
-        var queue = GhoulComponent.Get(creature);
-        if (queue == null)
-            return;
+        for (int i = 0; i < empowerValue; i++)
+        {
+            var plague = PlaguedHelper.CreateRandomPlague(
+                this,
+                PileType.Discard,
+                autoAdd: false);
 
-        queue.AddStacksToAll(empowerValue);
+            if (plague == null)
+                continue;
+            
+            if (this.IsUpgraded)
+            {
+                CardCmd.Upgrade(plague);
+            }
+
+            await CardPileCmd.Add(
+                plague,
+                PileType.Discard.GetPile(player));
+        }
     }
 
     // -------------------------------------------------
@@ -81,6 +89,6 @@ public sealed class ForsakenUnholyPactCard : ForsakenModCard
     // -------------------------------------------------
     protected override void OnUpgrade()
     {
-        this.EnergyCost.UpgradeBy(-1);
+        // No stat change — upgrade changes behavior
     }
 }

@@ -15,9 +15,9 @@ public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
 {
     public ForsakenWanderingPlagueCard()
         : base(
-            3,
+            2,
             CardType.Skill,
-            CardRarity.Common,
+            CardRarity.Uncommon,
             TargetType.Self)
     {
     }

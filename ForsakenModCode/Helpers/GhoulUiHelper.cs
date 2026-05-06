@@ -16,15 +16,15 @@ public static class GhoulUiHelper
     private static GhoulQueue? _queue;
 
     // -------------------------------------------------
-    // FORMATION
+    // FORMATION (UPDATED: ABOVE PLAYER, NOT BELOW)
     // -------------------------------------------------
     private static readonly Vector2[] FormationOffsets = new Vector2[]
     {
-        new Vector2(120, 40),
-        new Vector2(-120, 40),
-        new Vector2(180, 60),
-        new Vector2(-180, 60),
-        new Vector2(0, 50),
+        new Vector2(120, -80),
+        new Vector2(-300, -40),
+        new Vector2(180, -30),
+        new Vector2(-330, -50),
+        new Vector2(20, -30),
     };
 
     // -------------------------------------------------
@@ -45,7 +45,6 @@ public static class GhoulUiHelper
         root.MouseFilter = Control.MouseFilterEnum.Ignore;
 
         var creature = player.Creature;
-
         _queue = GhoulComponent.GetOrCreate(creature);
 
         _queue.OnGhoulsChanged -= OnGhoulsChanged;
@@ -99,7 +98,7 @@ public static class GhoulUiHelper
         }
 
         // -------------------------------
-        // PLAYER POSITION
+        // PLAYER POSITION (FIXED)
         // -------------------------------
         var playerNode = NCombatRoom.Instance?
             .GetCreatureNode(player.Creature);
@@ -107,7 +106,8 @@ public static class GhoulUiHelper
         if (playerNode == null)
             return;
 
-        var playerPos = playerNode.GlobalPosition + new Vector2(0, 80);
+        // ✅ correct anchor (feet / ground)
+        var basePos = playerNode.VfxSpawnPosition;
 
         // -------------------------------
         // ADD / UPDATE
@@ -140,7 +140,7 @@ public static class GhoulUiHelper
             }
 
             // -------------------------------
-            // UPDATE STACK TEXT (ALWAYS)
+            // UPDATE STACK TEXT
             // -------------------------------
             var visualNode = entry.GetNode<Control>("Visual");
             var label = visualNode.GetNodeOrNull<Label>("Label");
@@ -153,7 +153,6 @@ public static class GhoulUiHelper
                 {
                     label.Text = newText;
 
-                    // 🔥 POP ANIMATION
                     var pop = label.CreateTween();
                     pop.TweenProperty(label, "scale", new Vector2(1.3f, 1.3f), 0.08f);
                     pop.TweenProperty(label, "scale", Vector2.One, 0.08f);
@@ -161,10 +160,14 @@ public static class GhoulUiHelper
             }
 
             // -------------------------------
-            // POSITION
+            // POSITION (FIXED)
             // -------------------------------
             var offset = FormationOffsets[i % FormationOffsets.Length];
-            var targetPos = playerPos + offset;
+
+            // slight vertical stagger to prevent overlap
+            offset.Y += i * 3f;
+
+            var targetPos = basePos + offset;
 
             if (isNew)
             {
@@ -175,6 +178,11 @@ public static class GhoulUiHelper
                 var tween = entry.CreateTween();
                 tween.TweenProperty(entry, "global_position", targetPos, 0.15f);
             }
+
+            // -------------------------------
+            // DEPTH SORTING (FIXED)
+            // -------------------------------
+            entry.ZIndex = 1000 + (int)targetPos.Y;
         }
     }
 
@@ -206,9 +214,7 @@ public static class GhoulUiHelper
             return;
 
         await entry.ToSignal(entry.GetTree(), SceneTree.SignalName.ProcessFrame);
-        
         await entry.ToSignal(entry.GetTree(), SceneTree.SignalName.ProcessFrame);
-
         await entry.ToSignal(entry.GetTree().CreateTimer(0.12f), SceneTreeTimer.SignalName.Timeout);
 
         if (!entry.IsInsideTree())
@@ -233,7 +239,7 @@ public static class GhoulUiHelper
 
         var combat = _player.Creature.CombatState;
 
-        var enemy = combat
+        var enemy = combat?
             .GetOpponentsOf(_player.Creature)
             .FirstOrDefault(e => e.IsHittable);
 

@@ -23,4 +23,6 @@ public static class ForsakenKeywords
     [CustomEnum(null)]
     [KeywordProperties(AutoKeywordPosition.None)]
     public static CardKeyword Raise;
+    
+    [CustomEnum] public static CardTag Blood;
 }

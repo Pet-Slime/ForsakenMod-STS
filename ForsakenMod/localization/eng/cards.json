@@ -68,25 +68,23 @@
   "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}, then ALL Ghouls deal their damage to ALL Enemies",
 
   "FORSAKENMOD-FORSAKEN_ARMY_OF_THE_DEAD_CARD.title": "Army Of The Dead",
-  "FORSAKENMOD-FORSAKEN_ARMY_OF_THE_DEAD_CARD.description": "Gain {IfUpgraded:show:3|2} Ghoul slots.\n[gold]Raise:[/gold] {Raise:diff()} twice.",
+  "FORSAKENMOD-FORSAKEN_ARMY_OF_THE_DEAD_CARD.description": "Gain {IfUpgraded:show:3|2} Ghoul slots.\n[gold]Raise:[/gold] {Raise:diff()} two times.",
   
   "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_CARD.title": "Foul Bulwark",
   "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_CARD.description": "Gain {Block:diff()} Block.\n[gold]Raise:[/gold] {Raise:diff()}.",
 
   "FORSAKENMOD-FORSAKEN_CORPSE_PILE_CARD.title": "Corpse Pile",
   "FORSAKENMOD-FORSAKEN_CORPSE_PILE_CARD.description": "Gains +1 Cost whenever a Ghoul dies.\n[gold]Raise:[/gold] equal to this card's cost.",
-  
 
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_CARD.title": "Unholy Aura",
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_CARD.description": "Your Attacks are [gold]Plagued{IfUpgraded:show:+|}[/gold].",
 
   "FORSAKENMOD-FORSAKEN_BLOOD_AURA_CARD.title": "Blood Aura",
-  "FORSAKENMOD-FORSAKEN_BLOOD_AURA_CARD.description": "Whenever you play a Strike,\nGain {IfUpgraded:show:5|3} Block.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_AURA_CARD.description": "lose 5 HP.\nAt the Start of your turn, Heal {IfUpgraded:show:3|2}",
 
   "FORSAKENMOD-FORSAKEN_DEATH_AURA_CARD.title": "Death Aura",
   "FORSAKENMOD-FORSAKEN_DEATH_AURA_CARD.description": "Increase all [gold]Raise[/gold] by {Raise:diff()}.",
   
-
   "FORSAKENMOD-FORSAKEN_DEFILE_CARD.title": "Defile",
   "FORSAKENMOD-FORSAKEN_DEFILE_CARD.description": "Play a card from your Discard Pile.\nExhaust it.",
   "FORSAKENMOD-FORSAKEN_DEFILE_CARD.selectionScreenPrompt": "Choose a card to play.",
@@ -122,7 +120,7 @@
   "FORSAKENMOD-FORSAKEN_APOCALYPSE_CARD.title": "Apocalypse",
   "FORSAKENMOD-FORSAKEN_APOCALYPSE_CARD.description": "Deal {Damage:diff()} Damage.\n[gold]Raise:[/gold] {Raise:diff()}.\nExhaust the highest cost [gold]Virulent[/gold] in your Discard Pile.",
 
-  "FORSAKENMOD-FORSAKEN_UNHOLY_PACT_CARD.description": "Draw 2.\n[gold]Empower[/gold] 2, add this to ALL your Ghouls.",
+  "FORSAKENMOD-FORSAKEN_UNHOLY_PACT_CARD.description": "Draw 2.\n[gold]Empower[/gold] 2, create that many [gold]Plagues[/gold] into your Discard Pile.",
   "FORSAKENMOD-FORSAKEN_UNHOLY_PACT_CARD.title": "Unholy Pact",
 
   "FORSAKENMOD-FORSAKEN_DEATH_COIL_CARD.title": "Death Coil",
@@ -132,15 +130,21 @@
   "FORSAKENMOD-FORSAKEN_FESTERING_STRIKE_CARD.description": "Deal {Damage:diff()} Damage.\nApply {Plague:diff()} [gold]Necrotic Plague[/gold].\nDouble all [gold]Plague[/gold] on the target.",
 
   "FORSAKENMOD-FORSAKEN_HEART_STRIKE_CARD.title": "Heart Strike",
-  "FORSAKENMOD-FORSAKEN_HEART_STRIKE_CARD.description": "Deal {Damage:diff()} Damage.\nHeal {IfUpgraded:show:3|2}.\nApply [gold]Vulnerable[/gold].",
+  "FORSAKENMOD-FORSAKEN_HEART_STRIKE_CARD.description": "Deal {Damage:diff()} Damage.\nHeal {IfUpgraded:show:3|2}.",
 
   "FORSAKENMOD-FORSAKEN_RUNIC_EMPOWERMENT_CARD.title": "Runic Empowerment",
-  "FORSAKENMOD-FORSAKEN_RUNIC_EMPOWERMENT_CARD.description": "Increase the cost of all cards in your hand by 1 this turn.\nThey gain Replay 1 and Ethereal.",
+  "FORSAKENMOD-FORSAKEN_RUNIC_EMPOWERMENT_CARD.description": "Select up to 2 cards.\nIncrease their Cost by 1 this turn. They gain [gold]Replay[/gold] and [gold]Ethereal[/gold].",
 
   "FORSAKENMOD-FORSAKEN_WOTF_CARD.title": "Will Of The Forsaken",
   "FORSAKENMOD-FORSAKEN_WOTF_CARD.description": "Select a card in your Discard Pile and put it into your hand.\nIt gains +2 Cost and [gold]Ethereal[/gold] this turn.",
   "FORSAKENMOD-FORSAKEN_WOTF_CARD.selectionScreenPrompt": "Choose a card to put in your hand.",
 
-  "FORSAKENMOD-FORSAKEN_SUMMON_GHOUL_CARD.description": "Raise: {Raise:diff()}",
-  "FORSAKENMOD-FORSAKEN_SUMMON_GHOUL_CARD.title": "Raise Dead"
+  "FORSAKENMOD-FORSAKEN_SUMMON_GHOUL_CARD.description": "Raise: {Raise:diff()} into all available Ghoul Slots.",
+  "FORSAKENMOD-FORSAKEN_SUMMON_GHOUL_CARD.title": "Raise Dead",
+
+  "FORSAKENMOD-FORSAKEN_BLOOD_TAP_CARD.description": "Draw ALL Blood cards in your Draw Pile.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_TAP_CARD.title": "Blood Tap",
+
+  "FORSAKENMOD-FORSAKEN_BLOOD_SCYTHE_CARD.description": "Deal {Damage:diff()} Damage.\n If you Healed last turn, Gain {IfUpgraded:show:2|1} Energy and Draw {IfUpgraded:show:2|1} Cards.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_SCYTHE_CARD.title": "Blood Scythe"
 }

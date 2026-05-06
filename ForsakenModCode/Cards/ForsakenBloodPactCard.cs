@@ -23,6 +23,16 @@ public sealed class ForsakenBloodPactCard : ForsakenModCard
             TargetType.Self)
     {
     }
+    protected override HashSet<CardTag> CanonicalTags
+    {
+        get
+        {
+            return new HashSet<CardTag>
+            {
+                ForsakenTags.Blood
+            };
+        }
+    }
 
     public override IEnumerable<CardKeyword> CanonicalKeywords
     {
