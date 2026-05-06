@@ -24,7 +24,7 @@ public sealed class ForsakenEbonFeverCard : ForsakenModCard
     {
         get
         {
-            yield return new CardsVar(4);
+            yield return new CardsVar(3);
         }
     }
 

@@ -17,7 +17,7 @@ public sealed class ForsakenFesteringStrikeCard : ForsakenModCard
     private const int UpgradeDamage = 4;
 
     private const int BasePlague = 6;
-    private const int UpgradePlague = 3; // diff, not total
+    private const int UpgradePlague = 3;
 
     public ForsakenFesteringStrikeCard()
         : base(
@@ -78,33 +78,7 @@ public sealed class ForsakenFesteringStrikeCard : ForsakenModCard
             this.DynamicVars["Plague"].IntValue,
             this.Owner.Creature,
             this);
-
-        // ------------------
-        // DOUBLE ALL PLAGUES
-        // ------------------
-        var powers = target.Powers.ToList();
-
-        foreach (var power in powers)
-        {
-            if (power is PlaguePower plague)
-            {
-                int amount = plague.Amount;
-
-                if (amount <= 0)
-                    continue;
-
-                await PowerCmd.Apply(
-                    plague,
-                    target,
-                    amount,
-                    this.Owner.Creature,
-                    this
-                );
-            }
-        }
-
     }
-
 
     // ------------------
     // UPGRADE

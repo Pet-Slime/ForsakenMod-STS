@@ -12,7 +12,7 @@ public sealed class ForsakenUnholyAuraCard : ForsakenModCard
 {
     public ForsakenUnholyAuraCard()
         : base(
-            3,
+            2,
             CardType.Power,
             CardRarity.Rare,
             TargetType.Self)

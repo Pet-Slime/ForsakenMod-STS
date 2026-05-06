@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using ForsakenMod.ForsakenModCode.Character;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -7,7 +8,6 @@ using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Helpers;
 using Godot;
 
-using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Powers;
 
@@ -17,40 +17,35 @@ namespace ForsakenMod.ForsakenModCode.Patches;
 public static class ForsakenAfterCardPlayedPatch
 {
     [HarmonyPostfix]
-    public static void Postfix(
+    public static async Task Postfix(
         CombatState combatState,
         PlayerChoiceContext ctx,
         CardPlay cardPlay)
     {
-        var card = cardPlay?.Card;
-        if (card == null)
+        if (cardPlay?.Card == null)
             return;
 
-        GD.Print($"[Forsaken] Played: {card.GetType().Name}");
-
+        var card = cardPlay.Card;
         var player = card.Owner;
         var creature = player?.Creature;
 
-        // ------------------
-        // PLAGUED
-        // ------------------
-        bool hasPlagued =
-            card.Keywords != null &&
-            card.Keywords.Contains(ForsakenKeywords.Plagued);
+        GD.Print($"[Patch] Played: {card.GetType().Name}");
 
-        bool hasAuraPlagued =
-            creature?.GetPower<ForsakenUnholyAuraPower>() != null &&
-            card.Type == CardType.Attack;
+        if (creature == null)
+            return;
 
-        if (hasPlagued || hasAuraPlagued)
+        // ------------------
+        // BASE PLAGUED
+        // ------------------
+        if (card.Keywords != null &&
+            card.Keywords.Contains(ForsakenKeywords.Plagued))
         {
-            TaskHelper.RunSafely(
-                PlaguedHelper.TriggerIfPlagued(ctx, card)
-            );
+            await PlaguedHelper.TriggerIfPlagued(ctx, card);
         }
 
+
         // ------------------
-        // UI REFRESH
+        // UI
         // ------------------
         if (player != null)
         {

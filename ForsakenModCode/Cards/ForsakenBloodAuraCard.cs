@@ -1,13 +1,14 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Character;
+
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-
-using ForsakenMod.ForsakenModCode.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
+
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -21,17 +22,15 @@ public sealed class ForsakenBloodAuraCard : ForsakenModCard
             TargetType.Self)
     {
     }
-    
-    protected override HashSet<CardTag> CanonicalTags
-    {
-        get
+
+    // -------------------------------------------------
+    // TAGS
+    // -------------------------------------------------
+    protected override HashSet<CardTag> CanonicalTags =>
+        new()
         {
-            return new HashSet<CardTag>
-            {
-                ForsakenTags.Blood
-            };
-        }
-    }
+            ForsakenTags.Blood
+        };
 
     // -------------------------------------------------
     // VARIABLES
@@ -51,18 +50,17 @@ public sealed class ForsakenBloodAuraCard : ForsakenModCard
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        var owner = this.Owner;
-        var creature = owner.Creature;
+        var creature = this.Owner.Creature;
 
         // ------------------
-        // SELF DAMAGE
+        // HP LOSS (Breakthrough style)
         // ------------------
         await CreatureCmd.Damage(
             ctx,
             creature,
             5,
-            ValueProp.Unpowered,
-            creature
+            ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move,
+            this
         );
 
         // ------------------

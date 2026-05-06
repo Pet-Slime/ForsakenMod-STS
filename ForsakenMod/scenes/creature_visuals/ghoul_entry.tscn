@@ -2,13 +2,10 @@
 
 [ext_resource type="Texture2D" uid="uid://beacsldxkldmd" path="res://ForsakenMod/images/ghoul.png" id="1_3o0mc"]
 
-[node name="ghoul_entry" type="Control"]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+[node name="ghoul_entry" type="Node2D"]
 
 [node name="Visual" type="Control" parent="."]
+layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0

@@ -7,12 +7,13 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Interfaces;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
-
 
 public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
 {
@@ -26,6 +27,17 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
     }
 
     // -------------------------------------------------
+    // VARIABLES (HP LOSS)
+    // -------------------------------------------------
+    protected override IEnumerable<DynamicVar> CanonicalVars
+    {
+        get
+        {
+            yield return new HpLossVar(3); // adjust number as needed
+        }
+    }
+
+    // -------------------------------------------------
     // KEYWORDS
     // -------------------------------------------------
     public override IEnumerable<CardKeyword> CanonicalKeywords
@@ -35,19 +47,15 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
             yield return CardKeyword.Exhaust;
         }
     }
-    protected override HashSet<CardTag> CanonicalTags
-    {
-        get
+
+    protected override HashSet<CardTag> CanonicalTags =>
+        new()
         {
-            return new HashSet<CardTag>
-            {
-                ForsakenTags.Blood
-            };
-        }
-    }
+            ForsakenTags.Blood
+        };
 
     // -------------------------------------------------
-    // RED GLOW (no valid targets)
+    // RED GLOW
     // -------------------------------------------------
     protected override bool ShouldGlowRedInternal
     {
@@ -62,7 +70,7 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
     }
 
     // -------------------------------------------------
-    // GOLD GLOW (has valid targets)
+    // GOLD GLOW
     // -------------------------------------------------
     public bool ShouldApplyGoldGlow(CardModel card)
     {
@@ -81,8 +89,23 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
         CardPlay play)
     {
         var player = this.Owner;
-        var drawPile = PileType.Draw.GetPile(player);
+        var creature = player.Creature;
 
+        // ------------------
+        // HP LOSS (Breakthrough style)
+        // ------------------
+        await CreatureCmd.Damage(
+            ctx,
+            creature,
+            this.DynamicVars.HpLoss.BaseValue,
+            ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move,
+            this
+        );
+
+        // ------------------
+        // DRAW PILE
+        // ------------------
+        var drawPile = PileType.Draw.GetPile(player);
         if (drawPile == null || drawPile.Cards.Count == 0)
             return;
 
@@ -97,7 +120,7 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
             return;
 
         // ------------------
-        // MOVE TO HAND (EXACT PULL)
+        // MOVE TO HAND
         // ------------------
         foreach (var card in bloodCards)
         {
@@ -125,5 +148,8 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
     protected override void OnUpgrade()
     {
         this.RemoveKeyword(CardKeyword.Exhaust);
+
+        // optional: reduce HP loss
+        this.DynamicVars.HpLoss.UpgradeValueBy(-1);
     }
 }

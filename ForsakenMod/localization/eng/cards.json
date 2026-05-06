@@ -62,7 +62,7 @@
   "FORSAKENMOD-FORSAKEN_RAISE_DEAD_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}",
 
   "FORSAKENMOD-FORSAKEN_DEATH_PACT_CARD.title": "Death Pact",
-  "FORSAKENMOD-FORSAKEN_DEATH_PACT_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}, then consume your Ghoul. Gain [gold]Plating[/gold] equal to its damage.",
+  "FORSAKENMOD-FORSAKEN_DEATH_PACT_CARD.description": "Consume your Ghoul. Gain [gold]Plating[/gold] equal to its damage.",
 
   "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_CARD.title": "Corpse Explode",
   "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}, then ALL Ghouls deal their damage to ALL Enemies",
@@ -96,7 +96,7 @@
   "FORSAKENMOD-FORSAKEN_OBLITERATE_CARD.description": "Deal {Damage:diff()} Damage. Costs 1 less for each card in your Discard Pile.",
 
   "FORSAKENMOD-FORSAKEN_EBON_FEVER_CARD.title": "Ebon Fever",
-  "FORSAKENMOD-FORSAKEN_EBON_FEVER_CARD.description": "Draw {IfUpgraded:show:5|4} cards.\nCosts 1 more for each Plague in your Exhaust pile.",
+  "FORSAKENMOD-FORSAKEN_EBON_FEVER_CARD.description": "Draw {IfUpgraded:show:4|3} cards.\nCosts 1 more for each Plague in your Exhaust pile.",
 
   "FORSAKENMOD-FORSAKEN_PURGATORY_CARD.title": "Purgatory",
   "FORSAKENMOD-FORSAKEN_PURGATORY_CARD.description": "If you have 15 or more cards in your Discard Pile, this costs 0.\nDraw your entire draw pile.",
@@ -142,9 +142,15 @@
   "FORSAKENMOD-FORSAKEN_SUMMON_GHOUL_CARD.description": "Raise: {Raise:diff()} into all available Ghoul Slots.",
   "FORSAKENMOD-FORSAKEN_SUMMON_GHOUL_CARD.title": "Raise Dead",
 
-  "FORSAKENMOD-FORSAKEN_BLOOD_TAP_CARD.description": "Draw ALL Blood cards in your Draw Pile.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_TAP_CARD.description": "Lose 3 HP.\nDraw ALL Blood cards in your Draw Pile.",
   "FORSAKENMOD-FORSAKEN_BLOOD_TAP_CARD.title": "Blood Tap",
 
   "FORSAKENMOD-FORSAKEN_BLOOD_SCYTHE_CARD.description": "Deal {Damage:diff()} Damage.\n If you Healed last turn, Gain {IfUpgraded:show:2|1} Energy and Draw {IfUpgraded:show:2|1} Cards.",
-  "FORSAKENMOD-FORSAKEN_BLOOD_SCYTHE_CARD.title": "Blood Scythe"
+  "FORSAKENMOD-FORSAKEN_BLOOD_SCYTHE_CARD.title": "Blood Scythe",
+
+  "FORSAKENMOD-FORSAKEN_BONE_SHIELD_CARD.description": "[gold]Empower[/gold]: X, gain [gold]Block[/gold] equal to Double the amount.",
+  "FORSAKENMOD-FORSAKEN_BONE_SHIELD_CARD.title": "Bone Shield",
+
+  "FORSAKENMOD-FORSAKEN_BLACK_DEATH_CARD.description": "Apply {IfUpgraded:show:4|3} [gold]Vulnerable[/gold], [gold]Weakness[/gold], [gold]Necrotic Plague[/gold], [gold]Ebon Plague[/gold] and [gold]Poison[/gold]",
+  "FORSAKENMOD-FORSAKEN_BLACK_DEATH_CARD.title": "Black Death"
 }

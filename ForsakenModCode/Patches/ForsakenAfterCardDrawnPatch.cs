@@ -25,7 +25,6 @@ public static class ForsakenAfterCardDrawnPatch
         CardModel card,
         bool fromHandDraw)
     {
-
         var player = card.Owner;
 
         // ------------------
@@ -35,6 +34,9 @@ public static class ForsakenAfterCardDrawnPatch
         {
             GD.Print($"[Virulent] Auto-playing: {card.GetType().Name}");
 
+            // ✅ COUNT THE TRIGGER
+            VirulentTrackerHelper.MarkTriggered();
+
             TaskHelper.RunSafely(AutoPlayAndRefresh(card));
         }
         else
@@ -43,7 +45,7 @@ public static class ForsakenAfterCardDrawnPatch
             // NORMAL DRAW → REFRESH UI
             // ------------------
             ForsakenUIHelper.Refresh(player);
-            GhoulUiHelper.Refresh(player);
+            GhoulUiHelper.Refresh(); // ← FIXED
         }
     }
 
@@ -54,7 +56,6 @@ public static class ForsakenAfterCardDrawnPatch
     {
         var owner = card.Owner;
 
-        // Ensure exhaust behavior
         card.ExhaustOnNextPlay = true;
 
         // ------------------
@@ -79,6 +80,6 @@ public static class ForsakenAfterCardDrawnPatch
         // FINAL UI REFRESH
         // ------------------
         ForsakenUIHelper.Refresh(owner);
-        GhoulUiHelper.Refresh(owner);
+        GhoulUiHelper.Refresh(); // ← FIXED
     }
 }

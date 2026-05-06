@@ -1,11 +1,12 @@
-﻿using System.Linq;
-using System.Threading.Tasks;
-using BaseLib.Abstracts;
+﻿using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
+
 using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.DynamicVars;
+using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Extensions;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -14,17 +15,10 @@ public sealed class ForsakenSummonGhoulCard : ForsakenModCard
     private const int RaiseAmount = 4;
 
     public ForsakenSummonGhoulCard()
-        : base(
-            1,
-            CardType.Skill,
-            CardRarity.Common,
-            TargetType.Self)
+        : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
     {
     }
 
-    // -------------------------------------------------
-    // DYNAMIC VALUE
-    // -------------------------------------------------
     protected override System.Collections.Generic.IEnumerable<DynamicVar> CanonicalVars
     {
         get
@@ -33,9 +27,6 @@ public sealed class ForsakenSummonGhoulCard : ForsakenModCard
         }
     }
 
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
@@ -43,33 +34,22 @@ public sealed class ForsakenSummonGhoulCard : ForsakenModCard
         var creature = this.Owner.Creature;
         var queue = GhoulComponent.GetOrCreate(creature);
 
-        // ------------------
-        // CALCULATE OPEN SLOTS
-        // ------------------
-        int openSlots = queue.Capacity - queue.Ghouls.Count;
+        int baseRaise = this.DynamicVars.Raise().IntValue;
+        int raiseAmount = RaiseHelper.GetModifiedRaise(creature, baseRaise);
 
+        int openSlots = queue.Capacity - queue.Ghouls.Count;
         if (openSlots <= 0)
             return;
 
-        // ------------------
-        // FILL ALL OPEN SLOTS
-        // ------------------
         for (int i = 0; i < openSlots; i++)
         {
-            var ghoul = new GhoulModel(RaiseAmount);
+            var ghoul = new GhoulModel(raiseAmount);
             await queue.Channel(ghoul, ctx);
         }
     }
 
-    // -------------------------------------------------
-    // UPGRADE
-    // -------------------------------------------------
     protected override void OnUpgrade()
     {
-        var raise = this.DynamicVars.Values
-            .OfType<RaiseDynamicVar>()
-            .First();
-
-        raise.UpgradeValueBy(4);
+        this.DynamicVars.Raise().UpgradeValueBy(4);
     }
 }

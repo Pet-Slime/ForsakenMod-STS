@@ -12,9 +12,19 @@ public static class ForsakenResourceHelper
     // ------------------
     public static int GetVirulentCount(Player player)
     {
-        var discard = PileType.Discard.GetPile(player);
+        if (player == null)
+            return 0;
 
-        return discard.Cards.Count(c =>
+        var discard = PileType.Discard.GetPile(player);
+        if (discard?.Cards == null)
+            return 0;
+
+        // Copy to avoid mutation during iteration
+        var cards = discard.Cards.ToList();
+
+        return cards.Count(c =>
+            c != null &&
+            c.Keywords != null &&
             c.Keywords.Contains(ForsakenKeywords.Virulent));
     }
 
@@ -23,9 +33,18 @@ public static class ForsakenResourceHelper
     // ------------------
     public static int GetVirulentDrawCount(Player player)
     {
-        var draw = PileType.Draw.GetPile(player);
+        if (player == null)
+            return 0;
 
-        return draw.Cards.Count(c =>
+        var draw = PileType.Draw.GetPile(player);
+        if (draw?.Cards == null)
+            return 0;
+
+        var cards = draw.Cards.ToList();
+
+        return cards.Count(c =>
+            c != null &&
+            c.Keywords != null &&
             c.Keywords.Contains(ForsakenKeywords.Virulent));
     }
 }

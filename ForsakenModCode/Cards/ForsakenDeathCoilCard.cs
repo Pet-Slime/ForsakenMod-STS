@@ -1,12 +1,9 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Creatures;
-using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -52,32 +49,6 @@ public sealed class ForsakenDeathCoilCard : ForsakenModCard
             .Targeting(target)
             .WithHitFx("vfx/vfx_attack_blunt", tmpSfx: "blunt_attack.mp3")
             .Execute(ctx);
-
-        // ----------------------------------
-        // Double Plague powers
-        // ----------------------------------
-        var powers = target.Powers?.ToList();
-        if (powers == null || powers.Count == 0)
-            return;
-
-        foreach (var power in powers)
-        {
-            if (power is PlaguePower plague)
-            {
-                int amount = plague.Amount;
-
-                if (amount <= 0)
-                    continue;
-
-                await PowerCmd.Apply(
-                    plague,   // ✔ pass the instance
-                    target,
-                    amount,
-                    this.Owner?.Creature,
-                    this
-                );
-            }
-        }
     }
 
     // -------------------------------------------------
@@ -87,19 +58,15 @@ public sealed class ForsakenDeathCoilCard : ForsakenModCard
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        // Must be same owner
         if (play.Card.Owner != this.Owner)
             return;
 
-        // Must be attack
         if (play.Card.Type != CardType.Attack)
             return;
 
-        // Must cost 2+
         if (play.Resources.EnergyValue < 2)
             return;
 
-        // Must currently be in discard
         if (this.Pile?.Type != PileType.Discard)
             return;
 

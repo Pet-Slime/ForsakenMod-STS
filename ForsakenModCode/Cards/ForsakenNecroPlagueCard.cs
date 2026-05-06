@@ -15,7 +15,7 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 [Pool(typeof(TokenCardPool))]
 public sealed class ForsakenNecroPlagueCard : PlagueCard
 {
-    private const int BaseStacks = 5;
+    private const int BaseStacks = 3;
     private const int UpgradeStacks = 3;
 
     public ForsakenNecroPlagueCard()

@@ -8,10 +8,6 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
 namespace ForsakenMod.ForsakenModCode.Ghouls;
 
-/// <summary>
-/// OrbQueue equivalent for Ghouls.
-/// Handles storage, capacity, and lifecycle triggers.
-/// </summary>
 public class GhoulQueue
 {
     public event Action? OnGhoulsChanged;
@@ -35,17 +31,12 @@ public class GhoulQueue
     public GhoulQueue(Creature owner)
     {
         _owner = owner ?? throw new ArgumentNullException(nameof(owner));
-
         RecalculateCapacity();
     }
 
     // -------------------------------------------------
     // CAPACITY MANAGEMENT
     // -------------------------------------------------
-
-    /// <summary>
-    /// Recalculates total capacity from base + modifiers.
-    /// </summary>
     private void RecalculateCapacity()
     {
         Capacity = Math.Max(0, _baseCapacity);
@@ -55,9 +46,6 @@ public class GhoulQueue
         OnGhoulsChanged?.Invoke();
     }
 
-    /// <summary>
-    /// Permanently increases base capacity (relic scaling).
-    /// </summary>
     public void AddBaseCapacity(int amount)
     {
         if (amount <= 0)
@@ -67,9 +55,6 @@ public class GhoulQueue
         RecalculateCapacity();
     }
 
-    /// <summary>
-    /// Temporary capacity gain (combat effects).
-    /// </summary>
     public void AddCapacity(int amount)
     {
         if (amount <= 0)
@@ -125,7 +110,9 @@ public class GhoulQueue
         {
             var oldest = _ghouls[0];
 
-            await GhoulUiHelper.AnimateGhoulAttack(oldest.Id);
+            // fire-and-forget animation (DO NOT await)
+            _ = GhoulUiHelper.AnimateGhoulAttack(oldest.Id);
+
             await oldest.OnBeforeTurnEnd(ctx, _owner);
 
             _ghouls.RemoveAt(0);
@@ -148,7 +135,8 @@ public class GhoulQueue
 
         foreach (var ghoul in snapshot)
         {
-            await GhoulUiHelper.AnimateGhoulAttack(ghoul.Id);
+            _ = GhoulUiHelper.AnimateGhoulAttack(ghoul.Id);
+
             await ghoul.OnBeforeTurnEnd(ctx, _owner);
 
             _ghouls.Remove(ghoul);
@@ -174,8 +162,6 @@ public class GhoulQueue
     public void Clear()
     {
         _ghouls.Clear();
-
-        // 🔥 IMPORTANT: reset capacity to base every combat
         RecalculateCapacity();
     }
 
@@ -209,7 +195,7 @@ public class GhoulQueue
 
         int value = largest.Stacks;
 
-        await GhoulUiHelper.AnimateGhoulAttack(largest.Id);
+        _ = GhoulUiHelper.AnimateGhoulAttack(largest.Id);
 
         _ghouls.Remove(largest);
 
@@ -225,14 +211,10 @@ public class GhoulQueue
 
         int total = _ghouls.Sum(g => g.Stacks);
 
-        var tasks = new List<Task>();
-
         foreach (var ghoul in _ghouls)
         {
-            tasks.Add(GhoulUiHelper.AnimateGhoulAttack(ghoul.Id));
+            _ = GhoulUiHelper.AnimateGhoulAttack(ghoul.Id);
         }
-
-        await Task.WhenAll(tasks);
 
         _ghouls.Clear();
 
@@ -240,4 +222,5 @@ public class GhoulQueue
 
         return total;
     }
+    
 }

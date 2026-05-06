@@ -1,16 +1,19 @@
 ﻿using System.Reflection;
-using ForsakenMod.ForsakenModCode.Helpers;
 using HarmonyLib;
 using Godot;
+
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Players;
 
+using ForsakenMod.ForsakenModCode.Helpers;
+
 namespace ForsakenMod.ForsakenModCode.Patches;
 
 // =====================================================
-// UI ATTACH (MAIN ENTRY POINT)
+// UI + GHOUL ATTACH (WORLD LAYER)
 // =====================================================
 [HarmonyPatch(typeof(NCombatUi), "Activate")]
 public static class ForsakenUiAttachPatch
@@ -21,10 +24,6 @@ public static class ForsakenUiAttachPatch
     [HarmonyPostfix]
     public static void Postfix(NCombatUi __instance)
     {
-
-        // ----------------------------------
-        // GET STATE
-        // ----------------------------------
         var state = StateField?.GetValue(__instance) as CombatState;
         if (state == null)
             return;
@@ -33,51 +32,32 @@ public static class ForsakenUiAttachPatch
         if (player == null)
             return;
 
+        var room = NCombatRoom.Instance;
+        if (room == null)
+            return;
 
-        // ----------------------------------
+        // ------------------
         // PREVENT DUPLICATES
-        // ----------------------------------
-        foreach (var child in __instance.GetChildren())
+        // ------------------
+        foreach (var child in room.GetChildren())
         {
-            if (child is Control c && c.Name == "ForsakenResourceUI")
+            if (child is Node n && n.Name == "GhoulWorld")
                 return;
         }
 
-        // ----------------------------------
-        // CREATE UI
-        // ----------------------------------
-        var scene = GD.Load<PackedScene>(
-            "res://ForsakenMod/scenes/creature_visuals/forsaken_resource_ui.tscn"
-        );
+        // ------------------
+        // CREATE WORLD ROOT (NO SCENE LOAD)
+        // ------------------
+        var ghoulRoot = new Node2D();
+        ghoulRoot.Name = "GhoulWorld";
 
-        var ui = scene.Instantiate<Control>();
-        ui.Name = "ForsakenResourceUI";
+        room.AddChild(ghoulRoot);
 
-        __instance.AddChild(ui);
+        // ------------------
+        // INIT HELPER
+        // ------------------
+        GhoulUiHelper.InitWorld(ghoulRoot, player);
 
-        // ----------------------------------
-        // GHOUL UI
-        // ----------------------------------
-        var ghoulScene = GD.Load<PackedScene>(
-            "res://ForsakenMod/scenes/creature_visuals/ghoul_ui.tscn"
-        );
-
-        var ghoulUI = ghoulScene.Instantiate<Control>();
-        ghoulUI.Name = "GhoulUI";
-
-        __instance.AddChild(ghoulUI);
-
-        GD.Print("[GHOUL] GhoulUI attached");
-        
-        
-
-        // ----------------------------------
-        // INIT
-        // ----------------------------------
-        ForsakenUIHelper.Init(ui);
-        GhoulUiHelper.Init(ghoulUI, player);
-
-        ForsakenUIHelper.Refresh(player);
-        GD.Print($"Character ID: {player.Character.Id}");
+        GD.Print("[GHOUL] World UI attached");
     }
 }

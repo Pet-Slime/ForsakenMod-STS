@@ -60,32 +60,37 @@ public sealed class ForsakenBloodBoilCard : ForsakenModCard
         await HitAllEnemies(ctx);
 
         // ------------------
-        // INITIAL DRAW
+        // DRAW
         // ------------------
+        await CardPileCmd.Draw(ctx, 1, this.Owner);
+        
+        await Cmd.CustomScaledWait(0.15f, 0.25f);
+
+        // ------------------
+        // LOOP
+        // ------------------
+        VirulentTrackerHelper.Reset();
 
         await CardPileCmd.Draw(ctx, 1, this.Owner);
 
-        await Cmd.CustomScaledWait(0.1f, 0.2f);
+        await Cmd.CustomScaledWait(0.15f, 0.25f);
 
-        // ------------------
-        // LOOP (NO DRAW HERE)
-        // ------------------
-        while (VirulentTrackerHelper.TriggeredThisDraw)
+        int repeats = VirulentTrackerHelper.GetTriggers();
+
+        for (int i = 0; i < repeats; i++)
         {
             await HitAllEnemies(ctx);
-
-            VirulentTrackerHelper.Reset();
-
             await Cmd.CustomScaledWait(0.1f, 0.2f);
-        }       
+        }
+        
+        VirulentTrackerHelper.Reset();
     }
-
     // ------------------
     // DAMAGE HELPER
     // ------------------
     private async Task HitAllEnemies(PlayerChoiceContext ctx)
     {
-        foreach (var enemy in this.CombatState.HittableEnemies)
+        foreach (var enemy in this.CombatState?.HittableEnemies)
         {
             await CreatureCmd.Damage(
                 ctx,

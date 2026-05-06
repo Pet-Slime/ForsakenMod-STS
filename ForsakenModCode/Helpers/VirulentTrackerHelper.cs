@@ -2,23 +2,29 @@
 
 public static class VirulentTrackerHelper
 {
-    private static bool _triggeredThisDraw;
+    private static int _triggerCount;
 
-    public static bool TriggeredThisDraw => _triggeredThisDraw;
+    // ------------------
+    // READ (NON-DESTRUCTIVE)
+    // ------------------
+    public static int GetTriggers()
+    {
+        return _triggerCount;
+    }
 
     // ------------------
     // MARK
     // ------------------
     public static void MarkTriggered()
     {
-        _triggeredThisDraw = true;
+        _triggerCount++;
     }
 
     // ------------------
-    // RESET
+    // RESET (EXPLICIT)
     // ------------------
     public static void Reset()
     {
-        _triggeredThisDraw = false;
+        _triggerCount = 0;
     }
 }

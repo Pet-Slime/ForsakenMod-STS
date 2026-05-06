@@ -1,19 +1,19 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models.Powers;
 
 using ForsakenMod.ForsakenModCode.Powers;
+using ForsakenMod.ForsakenModCode.DynamicVars;
+using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenDeathAuraCard : ForsakenModCard
 {
-    private const string RaiseKey = "RaisePerTurn";
-
     public ForsakenDeathAuraCard()
         : base(
             1,
@@ -30,7 +30,7 @@ public sealed class ForsakenDeathAuraCard : ForsakenModCard
     {
         get
         {
-            yield return new DynamicVar(RaiseKey, 4);
+            yield return new RaiseDynamicVar(4);
         }
     }
 
@@ -49,10 +49,14 @@ public sealed class ForsakenDeathAuraCard : ForsakenModCard
 
         await PowerCmd.Apply<ForsakenDeathAuraPower>(
             this.Owner.Creature,
-            this.DynamicVars[RaiseKey].BaseValue,
+            this.DynamicVars.Values
+                .OfType<RaiseDynamicVar>()
+                .First()
+                .BaseValue,
             this.Owner.Creature,
             this
         );
+        ForsakenUIHelper.Refresh(this.Owner);
     }
 
     // ------------------
@@ -60,6 +64,10 @@ public sealed class ForsakenDeathAuraCard : ForsakenModCard
     // ------------------
     protected override void OnUpgrade()
     {
-        this.DynamicVars[RaiseKey].UpgradeValueBy(2);
+        var raise = this.DynamicVars.Values
+            .OfType<RaiseDynamicVar>()
+            .First();
+
+        raise.UpgradeValueBy(2);
     }
 }
