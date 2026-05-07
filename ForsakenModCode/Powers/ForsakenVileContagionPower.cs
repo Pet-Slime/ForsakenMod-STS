@@ -1,11 +1,11 @@
 ﻿using System.Threading.Tasks;
-using MegaCrit.Sts2.Core.Entities.Powers;
-using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Models;
 
-using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Commands;
+
+using ForsakenMod.ForsakenModCode.Character;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
 
@@ -16,11 +16,11 @@ public sealed class ForsakenVileContagionPower : ForsakenModPower
 
     private int _triggersThisTurn = 0;
 
-    private int MaxTriggers => this.Amount;
+    private int MaxTriggers => (int)this.Amount;
 
-    // ------------------
+    // -------------------------------------------------
     // RESET EACH TURN
-    // ------------------
+    // -------------------------------------------------
     public override Task AfterEnergyResetLate(
         MegaCrit.Sts2.Core.Entities.Players.Player player)
     {
@@ -30,33 +30,41 @@ public sealed class ForsakenVileContagionPower : ForsakenModPower
         return Task.CompletedTask;
     }
 
-    // ------------------
-    // AFTER CARD DRAWN
-    // ------------------
-    public override async Task AfterCardDrawn(
+    // -------------------------------------------------
+    // AFTER CARD PLAYED
+    // -------------------------------------------------
+    public override async Task AfterCardPlayed(
         PlayerChoiceContext ctx,
-        CardModel card,
-        bool fromHandDraw)
+        CardPlay play)
     {
-        if (card.Owner?.Creature != this.Owner)
+        var card = play?.Card;
+        if (card == null)
             return;
 
-        int triggers = VirulentTrackerHelper.GetTriggers();
-
-        if (triggers <= 0)
+        // ------------------
+        // OWNER CHECK (FIXED)
+        // ------------------
+        if (card.Owner != this.Owner.Player)
             return;
 
-        for (int i = 0; i < triggers; i++)
-        {
-            if (_triggersThisTurn >= MaxTriggers)
-                break;
+        // ------------------
+        // VIRULENT CHECK (FIXED)
+        // ------------------
+        if (card.Keywords == null ||
+            !card.Keywords.Contains(ForsakenKeywords.Virulent))
+            return;
 
-            _triggersThisTurn++;
+        // ------------------
+        // CAP
+        // ------------------
+        if (_triggersThisTurn >= MaxTriggers)
+            return;
 
-            await PlayerCmd.GainEnergy(
-                1,
-                this.Owner.Player
-            );
-        }
+        _triggersThisTurn++;
+
+        await PlayerCmd.GainEnergy(
+            1,
+            this.Owner.Player
+        );
     }
 }

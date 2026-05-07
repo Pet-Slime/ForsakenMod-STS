@@ -51,12 +51,11 @@
   "FORSAKENMOD-FORSAKEN_BLOOD_PACT_CARD.description": "Gain 5 Block.\n[gold]Empower:[/gold] 1\nGain Block equal to {IfUpgraded:show:3x|2x} discarded cost.",
 
   "FORSAKENMOD-FORSAKEN_DEATH_GRIP_CARD.title": "Death Grip",
-  "FORSAKENMOD-FORSAKEN_DEATH_GRIP_CARD.description": "Draw a Card.\n[gold]Empower:[/gold] {IfUpgraded:show:2|1}\nApply -X Strength and X [gold]Weak[/gold].",
+  "FORSAKENMOD-FORSAKEN_DEATH_GRIP_CARD.description": "Draw a Card.\n[gold]Empower:[/gold] {IfUpgraded:show:2|1}\nApply -X Strength until end of turn and X [gold]Weak[/gold].",
 
   "FORSAKENMOD-FORSAKEN_MARCH_OF_DARKNESS_CARD.title": "March Of Darkness",
   "FORSAKENMOD-FORSAKEN_MARCH_OF_DARKNESS_CARD.description": "Draw 2 Cards.\n[gold]Empower:[/gold] {Cards}\n[gold]Raise:[/gold] equal to 2x discarded cost.",
-
-
+  
 
   "FORSAKENMOD-FORSAKEN_RAISE_DEAD_CARD.title": "Raise Dead",
   "FORSAKENMOD-FORSAKEN_RAISE_DEAD_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}",
@@ -112,7 +111,7 @@
   "FORSAKENMOD-FORSAKEN_MEAT_WAGON_CARD.description": "Create a {IfUpgraded:show:30|20}-cost Corpse Pile in your Discard Pile.\nWhenever you [gold]Raise[/gold], gain Block equal to the amount.",
 
   "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_CARD.title": "Vile Contagion",
-  "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_CARD.description": "Whenever you draw a [gold]Virulent[/gold] card, gain 1 Energy (up to {IfUpgraded:show:3|2} times per turn).",
+  "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_CARD.description": "Whenever you Play a [gold]Virulent[/gold] card, gain 1 Energy (up to {IfUpgraded:show:3|2} times per turn).",
 
   "FORSAKENMOD-FORSAKEN_CLAWING_SHADOWS_CARD.title": "Clawing Shadows",
   "FORSAKENMOD-FORSAKEN_CLAWING_SHADOWS_CARD.description": "Deal {Damage:diff()} Damage.\nCosts 1 less for each card discarded this turn.",

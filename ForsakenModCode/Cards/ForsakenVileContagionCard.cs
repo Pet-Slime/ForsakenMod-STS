@@ -1,53 +1,59 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+
 using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 public sealed class ForsakenVileContagionCard : ForsakenModCard
 {
-    private const int BaseTriggers = 2;
-    private const int UpgradeTriggers = 3;
+    private const int BaseAmount = 2;
+    private const int UpgradeAmount = 1;
 
     public ForsakenVileContagionCard()
         : base(
-            2,
+            1,
             CardType.Power,
             CardRarity.Uncommon,
             TargetType.Self)
     {
     }
 
-    // ------------------
+    // -------------------------------------------------
+    // VARIABLES (trigger cap per turn)
+    // -------------------------------------------------
+    protected override IEnumerable<DynamicVar> CanonicalVars
+    {
+        get
+        {
+            yield return new DynamicVar("Triggers", BaseAmount);
+        }
+    }
+
+    // -------------------------------------------------
     // PLAY
-    // ------------------
+    // -------------------------------------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        int triggers = this.IsUpgraded
-            ? UpgradeTriggers
-            : BaseTriggers;
-
         await PowerCmd.Apply<ForsakenVileContagionPower>(
             this.Owner.Creature,
-            triggers,
+            this.DynamicVars["Triggers"].BaseValue,
             this.Owner.Creature,
-            this
-        );
+            this);
     }
 
-    // ------------------
+    // -------------------------------------------------
     // UPGRADE
-    // ------------------
+    // -------------------------------------------------
     protected override void OnUpgrade()
     {
-        // No direct stat change needed
-        // Amount scaling handled in OnPlay
+        this.DynamicVars["Triggers"].UpgradeValueBy(UpgradeAmount);
     }
 }

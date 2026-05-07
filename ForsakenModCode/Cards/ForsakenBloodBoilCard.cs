@@ -1,17 +1,17 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Character;
+
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
+
+using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
- 
 public sealed class ForsakenBloodBoilCard : ForsakenModCard
 {
     private const int BaseDamage = 6;
@@ -25,20 +25,16 @@ public sealed class ForsakenBloodBoilCard : ForsakenModCard
             TargetType.AllEnemies)
     {
     }
-    protected override HashSet<CardTag> CanonicalTags
-    {
-        get
-        {
-            return new HashSet<CardTag>
-            {
-                ForsakenTags.Blood
-            };
-        }
-    }
 
-    // ------------------
+    protected override HashSet<CardTag> CanonicalTags =>
+        new()
+        {
+            ForsakenTags.Blood
+        };
+
+    // -------------------------------------------------
     // VARIABLES
-    // ------------------
+    // -------------------------------------------------
     protected override IEnumerable<DynamicVar> CanonicalVars
     {
         get
@@ -47,9 +43,9 @@ public sealed class ForsakenBloodBoilCard : ForsakenModCard
         }
     }
 
-    // ------------------
+    // -------------------------------------------------
     // PLAY
-    // ------------------
+    // -------------------------------------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
@@ -60,37 +56,48 @@ public sealed class ForsakenBloodBoilCard : ForsakenModCard
         await HitAllEnemies(ctx);
 
         // ------------------
-        // DRAW
-        // ------------------
-        await CardPileCmd.Draw(ctx, 1, this.Owner);
-        
-        await Cmd.CustomScaledWait(0.15f, 0.25f);
-
-        // ------------------
-        // LOOP
+        // RESET TRACKER ONCE
         // ------------------
         VirulentTrackerHelper.Reset();
 
-        await CardPileCmd.Draw(ctx, 1, this.Owner);
-
-        await Cmd.CustomScaledWait(0.15f, 0.25f);
-
-        int repeats = VirulentTrackerHelper.GetTriggers();
-
-        for (int i = 0; i < repeats; i++)
+        // ------------------
+        // CHAIN LOOP
+        // ------------------
+        while (true)
         {
-            await HitAllEnemies(ctx);
+            // DRAW
+            await CardPileCmd.Draw(ctx, 1, this.Owner);
+
+            // allow virulent autoplay to resolve
+            await Cmd.CustomScaledWait(0.15f, 0.25f);
+
+            int triggers = VirulentTrackerHelper.GetTriggers();
+
+            if (triggers <= 0)
+                break;
+
+            // reset BEFORE processing
+            VirulentTrackerHelper.Reset();
+
+            // DAMAGE PER TRIGGER
+            for (int i = 0; i < triggers; i++)
+            {
+                await HitAllEnemies(ctx);
+            }
+
             await Cmd.CustomScaledWait(0.1f, 0.2f);
         }
-        
-        VirulentTrackerHelper.Reset();
     }
-    // ------------------
+
+    // -------------------------------------------------
     // DAMAGE HELPER
-    // ------------------
+    // -------------------------------------------------
     private async Task HitAllEnemies(PlayerChoiceContext ctx)
     {
-        foreach (var enemy in this.CombatState?.HittableEnemies)
+        if (this.CombatState == null)
+            return;
+
+        foreach (var enemy in this.CombatState.HittableEnemies)
         {
             await CreatureCmd.Damage(
                 ctx,
@@ -101,9 +108,9 @@ public sealed class ForsakenBloodBoilCard : ForsakenModCard
         }
     }
 
-    // ------------------
+    // -------------------------------------------------
     // UPGRADE
-    // ------------------
+    // -------------------------------------------------
     protected override void OnUpgrade()
     {
         this.DynamicVars.Damage.UpgradeValueBy(UpgradeDamage);

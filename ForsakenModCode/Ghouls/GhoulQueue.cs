@@ -2,9 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Helpers;
+
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+
+using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Ghouls;
 
@@ -13,14 +15,13 @@ public class GhoulQueue
     public event Action? OnGhoulsChanged;
 
     // -------------------------------------------------
-    // BASE + CURRENT CAPACITY
+    // CAPACITY
     // -------------------------------------------------
     public const int DefaultBaseCapacity = 1;
 
     private int _baseCapacity = DefaultBaseCapacity;
 
     public int BaseCapacity => _baseCapacity;
-
     public int Capacity { get; private set; }
 
     private readonly List<GhoulModel> _ghouls = new();
@@ -91,11 +92,9 @@ public class GhoulQueue
     }
 
     // -------------------------------------------------
-    // ENQUEUE (CHANNEL)
+    // ENQUEUE
     // -------------------------------------------------
-    public async Task Channel(
-        GhoulModel ghoul,
-        PlayerChoiceContext ctx)
+    public async Task Channel(GhoulModel ghoul, PlayerChoiceContext ctx)
     {
         if (ghoul == null)
             throw new ArgumentNullException(nameof(ghoul));
@@ -103,53 +102,59 @@ public class GhoulQueue
         if (Capacity <= 0)
             return;
 
-        // -------------------------------
-        // EVICT OLDEST FIRST
-        // -------------------------------
+        // Evict oldest if full
         if (_ghouls.Count >= Capacity)
         {
             var oldest = _ghouls[0];
 
-            // fire-and-forget animation (DO NOT await)
+            // animation only (safe)
             _ = GhoulUiHelper.AnimateGhoulAttack(oldest.Id);
 
+            // execute effect
             await oldest.OnBeforeTurnEnd(ctx, _owner);
 
             _ghouls.RemoveAt(0);
         }
 
-        // -------------------------------
-        // ADD NEW
-        // -------------------------------
         _ghouls.Add(ghoul);
 
         OnGhoulsChanged?.Invoke();
     }
 
     // -------------------------------------------------
-    // TURN END (ALL GHOULS ATTACK)
+    // TURN END EXECUTION (SAFE SNAPSHOT)
     // -------------------------------------------------
     public async Task BeforeTurnEnd(PlayerChoiceContext ctx)
     {
+        if (_ghouls.Count == 0)
+            return;
+
+        // snapshot to avoid mutation issues
         var snapshot = _ghouls.ToList();
+
+        // clear FIRST (important: prevents engine referencing removed units later)
+        _ghouls.Clear();
+
+        OnGhoulsChanged?.Invoke();
 
         foreach (var ghoul in snapshot)
         {
+            // fire animation (non-blocking)
             _ = GhoulUiHelper.AnimateGhoulAttack(ghoul.Id);
 
+            // execute effect (this can kill enemies safely now)
             await ghoul.OnBeforeTurnEnd(ctx, _owner);
-
-            _ghouls.Remove(ghoul);
         }
-
-        OnGhoulsChanged?.Invoke();
     }
 
     // -------------------------------------------------
-    // TURN START (Passive)
+    // TURN START PASSIVES
     // -------------------------------------------------
     public async Task AfterTurnStart(PlayerChoiceContext ctx)
     {
+        if (_ghouls.Count == 0)
+            return;
+
         foreach (var ghoul in _ghouls.ToList())
         {
             await ghoul.OnAfterTurnStart(ctx, _owner);
@@ -157,7 +162,7 @@ public class GhoulQueue
     }
 
     // -------------------------------------------------
-    // CLEAR (USED ON COMBAT START)
+    // CLEAR
     // -------------------------------------------------
     public void Clear()
     {
@@ -222,5 +227,4 @@ public class GhoulQueue
 
         return total;
     }
-    
 }
