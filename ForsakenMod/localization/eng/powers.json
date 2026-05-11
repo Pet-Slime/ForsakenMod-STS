@@ -11,8 +11,8 @@
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.smartDescription": "On play, Attacks will Generate a Plague Card into your Hand.",
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.title": "Unholy Aura",
 
-  "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.description": "At the start of your turn, Heal {IfUpgraded:show:3|2}.",
-  "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.smartDescription": "At the start of your turn, Heal {IfUpgraded:show:3|2}.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.description": "At the start of your turn, Heal 2.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.smartDescription": "At the start of your turn, Heal 2.",
   "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.title": "Blood Aura",
 
   "FORSAKENMOD-GHOUL_CONTROLLER_POWER.description": "Dies at end of turn, dealing its Stack Damage to a Random enemy.",
@@ -31,15 +31,41 @@
   "FORSAKENMOD-FORSAKEN_MEAT_WAGON_POWER.smartDescription": "Whenever you [gold]Raise[/gold], gain that much [gold]Block[/gold]",
   "FORSAKENMOD-FORSAKEN_MEAT_WAGON_POWER.title": "Meat Wagon",
 
-  "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.description": "Whenever you Play a [gold]Virulent[/gold] card, gain 1 Energy (up to {IfUpgraded:show:3|2} times per turn)",
-  "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.smartDescription": "Whenever you Play a [gold]Virulent[/gold] card, gain 1 Energy (up to {IfUpgraded:show:3|2} times per turn)",
+  "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.description": "Whenever you Play a [gold]Virulent[/gold] card, gain 1 Energy (up to 2 times per turn)",
+  "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.smartDescription": "Whenever you Play a [gold]Virulent[/gold] card, gain 1 Energy (up to 2 times per turn)",
   "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.title": "Vile Contagion",
 
-  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.description": "Gain [gold]Raise[/gold] {IfUpgraded:show:+6|+4}",
-  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.smartDescription": "Gain [gold]Raise[/gold] {IfUpgraded:show:+6|+4}",
-  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.title": "Aura of Death"
+  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.description": "At the start of your turn, [gold]Raise[/gold] 4.",
+  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.smartDescription": "At the start of your turn, [gold]Raise[/gold] 4.",
+  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.title": "Aura of Death",
 
+  "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_POWER.description": "Take 50% less damage from [gold]Plagued[/gold] enemies this turn.",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_POWER.smartDescription": "Take 50% less damage from [gold]Plagued[/gold] enemies this turn.",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_POWER.title": "Plague Ward",
+
+  "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_POWER.description": "At the End of your Turn, Consume ALL Ghouls for [gold]Block[/gold].",
+  "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_POWER.smartDescription": "At the End of your Turn, Consume ALL Ghouls for [gold]Block[/gold].",
+  "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_POWER.title": "Foul Bulwark",
+
+  "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.description": "",
+  "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.smartDescription": "Next turn, [gold]Raise[/gold] 4.",
+  "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.title": "Restless Dead",
+
+  "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.description": "Whenever a Ghoul Dies, Heal 1.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.smartDescription": "Whenever a Ghoul Dies, Heal 1.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.title": "Blood Rite",
+
+  "FORSAKENMOD-FORSAKEN_BLOOD_WELL_POWER.description": "+1 Healing received.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_WELL_POWER.smartDescription": "+1 Healing received.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_WELL_POWER.title": "Blood Well",
+
+  "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_POWER.description": "Cards Cost 2 more this turn.",
+  "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_POWER.smartDescription": "Cards Cost 2 more this turn.",
+  "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_POWER.title": "Dark Bargain",
   
+  "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_POWER.description": "",
+  "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_POWER.smartDescription": "Whenever you play a Power [gold]Raise[/gold]: 4",
+  "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_POWER.title": "Grave Invocation"
 
   
   

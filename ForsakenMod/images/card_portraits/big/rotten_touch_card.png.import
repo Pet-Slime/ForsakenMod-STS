@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bc7hjfu6l4njs"
-path="res://.godot/imported/Ghoul_Controller_power.png-f6cb6d77e5e38adb7e4b8ce48b2596be.ctex"
+uid="uid://bexjvmmb2gi21"
+path="res://.godot/imported/rotten_touch_card.png-9b833f69d4cf7c6472d3f66d419ed623.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ForsakenMod/images/powers/big/Ghoul_Controller_power.png"
-dest_files=["res://.godot/imported/Ghoul_Controller_power.png-f6cb6d77e5e38adb7e4b8ce48b2596be.ctex"]
+source_file="res://ForsakenMod/images/card_portraits/big/rotten_touch_card.png"
+dest_files=["res://.godot/imported/rotten_touch_card.png-9b833f69d4cf7c6472d3f66d419ed623.ctex"]
 
 [params]
 

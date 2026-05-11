@@ -23,7 +23,7 @@ public sealed class ForsakenClawingShadowsCard : ForsakenModCard
         : base(
             BaseCost,
             CardType.Attack,
-            CardRarity.Uncommon,
+            CardRarity.Common,
             TargetType.AnyEnemy)
     {
     }

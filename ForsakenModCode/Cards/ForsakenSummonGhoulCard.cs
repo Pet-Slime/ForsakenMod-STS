@@ -1,55 +1,142 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-
-using ForsakenMod.ForsakenModCode.Ghouls;
-using ForsakenMod.ForsakenModCode.DynamicVars;
-using ForsakenMod.ForsakenModCode.Helpers;
-using ForsakenMod.ForsakenModCode.Extensions;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+
+using ForsakenMod.ForsakenModCode.DynamicVars;
+using ForsakenMod.ForsakenModCode.Extensions;
+using ForsakenMod.ForsakenModCode.Ghouls;
+using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenSummonGhoulCard : ForsakenModCard
+public sealed class ForsakenSummonGhoulCard
+    : ForsakenModCard
 {
-    private const int RaiseAmount = 4;
+    private const int BaseRaise = 4;
+    private const int UpgradeRaise = 2;
 
     public ForsakenSummonGhoulCard()
-        : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
+        : base(
+            cost: 2,
+            type: CardType.Skill,
+            rarity: CardRarity.Uncommon,
+            target: TargetType.Self)
     {
     }
 
-    protected override System.Collections.Generic.IEnumerable<DynamicVar> CanonicalVars
+    // -------------------------------------------------
+    // VARIABLES
+    // -------------------------------------------------
+    protected override IEnumerable<DynamicVar>
+        CanonicalVars
     {
         get
         {
-            yield return new RaiseDynamicVar(RaiseAmount);
+            yield return new RaiseDynamicVar(
+                BaseRaise
+            );
         }
     }
 
+    // -------------------------------------------------
+    // PLAY
+    // -------------------------------------------------
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        var creature = this.Owner.Creature;
-        var queue = GhoulComponent.GetOrCreate(creature);
+        var creature =
+            this.Owner?.Creature;
 
-        int baseRaise = this.DynamicVars.Raise().IntValue;
-        int raiseAmount = RaiseHelper.GetModifiedRaise(creature, baseRaise);
-
-        int openSlots = queue.Capacity - queue.Ghouls.Count;
-        if (openSlots <= 0)
+        if (creature == null)
             return;
 
-        for (int i = 0; i < openSlots; i++)
+        var queue =
+            GhoulComponent
+                .GetOrCreate(
+                    creature
+                );
+
+        // -------------------------------------------------
+        // RAISE VALUE
+        // -------------------------------------------------
+        int raiseAmount =
+            RaiseHelper
+            .GetModifiedRaise(
+                creature,
+                this.DynamicVars
+                    .Raise()
+                    .IntValue
+            );
+
+        // -------------------------------------------------
+        // FILL EMPTY SLOTS
+        // -------------------------------------------------
+        int openSlots =
+            queue.Capacity
+            - queue.Ghouls.Count;
+
+        for (
+            int i = 0;
+            i < openSlots;
+            i++
+        )
         {
-            var ghoul = new GhoulModel(raiseAmount);
-            await queue.Channel(ghoul, ctx);
+            await queue.Channel(
+                new GhoulModel(
+                    raiseAmount
+                ),
+                ctx
+            );
+        }
+
+        // -------------------------------------------------
+        // BUFF ALL ACTIVE GHOULS
+        // -------------------------------------------------
+        queue.AddStacksToAll(
+            raiseAmount
+        );
+    }
+
+    // -------------------------------------------------
+    // RED GLOW IF FULL
+    // -------------------------------------------------
+    protected override bool
+        ShouldGlowRedInternal
+    {
+        get
+        {
+            var creature =
+                this.Owner?.Creature;
+
+            if (creature == null)
+                return false;
+
+            var queue =
+                GhoulComponent.Get(
+                    creature
+                );
+
+            if (queue == null)
+                return false;
+
+            return queue.Ghouls.Count
+                >= queue.Capacity;
         }
     }
 
+    // -------------------------------------------------
+    // UPGRADE
+    // -------------------------------------------------
     protected override void OnUpgrade()
     {
-        this.DynamicVars.Raise().UpgradeValueBy(4);
+        this.DynamicVars
+            .Raise()
+            .UpgradeValueBy(
+                UpgradeRaise
+            );
     }
 }

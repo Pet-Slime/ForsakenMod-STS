@@ -1,126 +1,259 @@
 ﻿using Godot;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 
-using ForsakenMod.ForsakenModCode.Helpers;
+namespace ForsakenMod.ForsakenModCode.Helpers;
 
 public static class GhoulAnimationHelper
 {
     public static async Task PlayAttack(
-        System.Guid ghoulId,
+        Guid ghoulId,
         Creature owner,
         int damage)
     {
-        var room = NCombatRoom.Instance;
+        var room =
+            NCombatRoom.Instance;
+
         if (room == null)
             return;
 
-        // ----------------------------
-        // GET GHOUL NODE (REAL NODE)
-        // ----------------------------
-        var ghoulNode = GetGhoulNode(ghoulId);
-        if (ghoulNode == null)
+        // -------------------------------------------------
+        // GET GHOUL NODE
+        // -------------------------------------------------
+        var ghoulNode =
+            GetGhoulNode(
+                ghoulId
+            );
+
+        if (
+            ghoulNode == null
+            || !GodotObject
+                .IsInstanceValid(
+                    ghoulNode
+                )
+        )
+        {
+            GD.PrintErr(
+                $"[GHOUL] Missing node for {ghoulId}"
+            );
+
             return;
+        }
 
-        var startPos = ghoulNode.GlobalPosition;
+        var startPos =
+            ghoulNode
+            .GlobalPosition;
 
-        // ----------------------------
+        // -------------------------------------------------
         // FIND TARGET
-        // ----------------------------
-        var combat = owner.CombatState;
+        // -------------------------------------------------
+        var combat =
+            owner.CombatState;
+
         if (combat == null)
             return;
 
-        var target = combat
-            .GetOpponentsOf(owner)
-            .FirstOrDefault(e => e.IsHittable);
+        var target =
+            combat
+            .GetOpponentsOf(
+                owner
+            )
+            .FirstOrDefault(
+                e => e.IsHittable
+            );
 
-        Vector2 targetPos = startPos;
+        Vector2 targetPos =
+            startPos;
 
         if (target != null)
         {
-            var targetNode = room.GetCreatureNode(target);
-            if (targetNode != null)
-                targetPos = targetNode.GlobalPosition;
+            var targetNode =
+                room.GetCreatureNode(
+                    target
+                );
+
+            if (
+                targetNode != null
+            )
+            {
+                targetPos =
+                    targetNode
+                    .GlobalPosition;
+            }
         }
 
-        // ----------------------------
-        // DASH TO TARGET
-        // ----------------------------
-        var dash = ghoulNode.CreateTween();
+        // -------------------------------------------------
+        // DASH
+        // -------------------------------------------------
+        var dash =
+            ghoulNode
+            .CreateTween();
 
-        dash.TweenProperty(
+        dash
+            .TweenProperty(
                 ghoulNode,
                 "global_position",
                 targetPos,
-                0.22f)
-            .SetTrans(Tween.TransitionType.Cubic)
-            .SetEase(Tween.EaseType.Out);
+                0.22f
+            )
+            .SetTrans(
+                Tween
+                .TransitionType
+                .Cubic
+            )
+            .SetEase(
+                Tween
+                .EaseType
+                .Out
+            );
 
-        await ghoulNode.ToSignal(dash, "finished");
+        await ghoulNode
+            .ToSignal(
+                dash,
+                "finished"
+            );
 
-        // ----------------------------
-        // IMPACT (damage hook point)
-        // ----------------------------
-        GD.Print($"[GHOUL] Impact from {ghoulId}");
+        // -------------------------------------------------
+        // IMPACT
+        // -------------------------------------------------
+        GD.Print(
+            $"[GHOUL] Impact | " +
+            $"{ghoulId} | " +
+            $"Damage={damage}"
+        );
 
-        // ----------------------------
-        // SMALL HIT SCALE (FEEL)
-        // ----------------------------
-        var hit = ghoulNode.CreateTween();
+        // -------------------------------------------------
+        // HIT SCALE
+        // -------------------------------------------------
+        var hit =
+            ghoulNode
+            .CreateTween();
 
-        hit.TweenProperty(ghoulNode, "scale", new Vector2(1.15f, 1.15f), 0.05f);
-        hit.TweenProperty(ghoulNode, "scale", new Vector2(1f, 1f), 0.08f);
+        hit.TweenProperty(
+            ghoulNode,
+            "scale",
+            new Vector2(
+                1.15f,
+                1.15f
+            ),
+            0.05f
+        );
 
-        await ghoulNode.ToSignal(hit, "finished");
+        hit.TweenProperty(
+            ghoulNode,
+            "scale",
+            Vector2.One,
+            0.08f
+        );
 
-        // ----------------------------
-        // RETURN TO SLOT
-        // ----------------------------
-        var returnPos = GhoulUiHelper.GetSlotPosition(ghoulId);
+        await ghoulNode
+            .ToSignal(
+                hit,
+                "finished"
+            );
+
+        // -------------------------------------------------
+        // RETURN
+        // -------------------------------------------------
+        var returnPos =
+            GhoulUiHelper
+            .GetSlotPosition(
+                ghoulId
+            );
+
         if (returnPos == null)
             return;
 
-        var back = ghoulNode.CreateTween();
+        var back =
+            ghoulNode
+            .CreateTween();
 
-        back.TweenProperty(
+        back
+            .TweenProperty(
                 ghoulNode,
                 "global_position",
                 returnPos.Value,
-                0.18f)
-            .SetTrans(Tween.TransitionType.Cubic)
-            .SetEase(Tween.EaseType.In);
+                0.18f
+            )
+            .SetTrans(
+                Tween
+                .TransitionType
+                .Cubic
+            )
+            .SetEase(
+                Tween
+                .EaseType
+                .In
+            );
 
-        await ghoulNode.ToSignal(back, "finished");
+        await ghoulNode
+            .ToSignal(
+                back,
+                "finished"
+            );
     }
 
     // -------------------------------------------------
-    // FIND GHOUL NODE FROM UI
+    // FIND GHOUL NODE
     // -------------------------------------------------
-    private static Node2D? GetGhoulNode(System.Guid ghoulId)
+    private static Node2D?
+        GetGhoulNode(
+            Guid ghoulId)
     {
-        var root = GetGhoulRoot();
-        if (root == null)
+        var ghoulLayer =
+            GetGhoulLayer();
+
+        if (ghoulLayer == null)
             return null;
 
-        return root.GetChildren()
+        return ghoulLayer
+            .GetChildren()
             .OfType<Node2D>()
-            .FirstOrDefault(n =>
-                n.HasMeta("ghoul_id") &&
-                n.GetMeta("ghoul_id").AsString() == ghoulId.ToString());
+            .FirstOrDefault(
+                n =>
+                    n.HasMeta(
+                        "ghoul_id"
+                    )
+                    && n
+                    .GetMeta(
+                        "ghoul_id"
+                    )
+                    .AsString()
+                    == ghoulId
+                    .ToString()
+            );
     }
 
-    private static Node2D? GetGhoulRoot()
+    // -------------------------------------------------
+    // GET GHOUL LAYER
+    // -------------------------------------------------
+    private static Node2D?
+        GetGhoulLayer()
     {
-        var room = NCombatRoom.Instance;
+        var room =
+            NCombatRoom.Instance;
+
         if (room == null)
             return null;
 
-        return room.GetChildren()
-            .OfType<Node2D>()
-            .FirstOrDefault(n => n.Name == "GhoulWorld");
+        var root =
+            room
+            .GetNodeOrNull<
+                Node2D>(
+                "GhoulWorld"
+            );
+
+        if (root == null)
+            return null;
+
+        return root
+            .GetNodeOrNull<
+                Node2D>(
+                "GhoulLayer"
+            );
     }
 }

@@ -23,21 +23,9 @@ public static class ForsakenAfterCardChangedPilesPatch
         PileType oldPile,
         AbstractModel source)
     {
-        if (card == null)
+        if (card?.Owner == null)
             return;
 
-        var player = card.Owner;
-        if (player == null)
-            return;
-
-        // ------------------
-        // CHECK CURRENT PILE (NOT PARAMS)
-        // ------------------
-        var currentPile = card.Pile;
-
-        if (currentPile != null && currentPile.Type == PileType.Discard)
-        {
-            ForsakenUIHelper.Refresh(player);
-        }
+        ForsakenUIHelper.Refresh(card.Owner);
     }
 }

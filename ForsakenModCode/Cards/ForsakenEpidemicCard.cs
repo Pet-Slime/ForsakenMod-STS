@@ -10,9 +10,9 @@ public sealed class ForsakenEpidemicCard : ForsakenModCard
 {
     public ForsakenEpidemicCard()
         : base(
-            1,
+            0,
             CardType.Skill,
-            CardRarity.Uncommon,
+            CardRarity.Common,
             TargetType.AnyEnemy)
     {
     }

@@ -17,7 +17,7 @@ public sealed class ForsakenScarletRotCard : ForsakenModCard
     public ForsakenScarletRotCard()
         : base(
             2,
-            CardType.Attack,
+            CardType.Skill,
             CardRarity.Uncommon,
             TargetType.None)
     {
@@ -38,9 +38,10 @@ public sealed class ForsakenScarletRotCard : ForsakenModCard
         get
         {
             yield return ForsakenKeywords.Empower;
+            yield return CardKeyword.Exhaust;
         }
     }
-
+    
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         var combat = this.CombatState;

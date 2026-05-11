@@ -14,7 +14,7 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 public sealed class ForsakenArmyOfTheDeadCard : ForsakenModCard
 {
     public ForsakenArmyOfTheDeadCard()
-        : base(2, CardType.Skill, CardRarity.Uncommon, TargetType.None)
+        : base(2, CardType.Skill, CardRarity.Rare, TargetType.None)
     {
     }
 
@@ -25,7 +25,7 @@ public sealed class ForsakenArmyOfTheDeadCard : ForsakenModCard
     {
         get
         {
-            yield return new RaiseDynamicVar(8);
+            yield return new RaiseDynamicVar(4);
         }
     }
 

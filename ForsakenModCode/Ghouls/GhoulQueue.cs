@@ -3,44 +3,96 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using Godot;
+
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Helpers;
+using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Ghouls;
 
 public class GhoulQueue
 {
+    // -------------------------------------------------
+    // EVENTS
+    // -------------------------------------------------
     public event Action? OnGhoulsChanged;
 
     // -------------------------------------------------
-    // CAPACITY
+    // CONSTANTS
     // -------------------------------------------------
     public const int DefaultBaseCapacity = 1;
 
+    private const int MaxCapacity = 6;
+
+    // -------------------------------------------------
+    // STATE
+    // -------------------------------------------------
     private int _baseCapacity = DefaultBaseCapacity;
 
     public int BaseCapacity => _baseCapacity;
+
     public int Capacity { get; private set; }
 
     private readonly List<GhoulModel> _ghouls = new();
+
     public IReadOnlyList<GhoulModel> Ghouls => _ghouls;
 
     private readonly Creature _owner;
 
+    // -------------------------------------------------
+    // CONSTRUCTOR
+    // -------------------------------------------------
     public GhoulQueue(Creature owner)
     {
-        _owner = owner ?? throw new ArgumentNullException(nameof(owner));
+        _owner = owner
+            ?? throw new ArgumentNullException(
+                nameof(owner)
+            );
+
         RecalculateCapacity();
     }
 
     // -------------------------------------------------
-    // CAPACITY MANAGEMENT
+    // GHOUL DEATH
+    // -------------------------------------------------
+    private void HandleGhoulDeath(
+        GhoulModel ghoul)
+    {
+        GD.Print(
+            $"[GHOUL] Death fired | " +
+            $"Stacks={ghoul.Stacks}"
+        );
+
+        // -------------------------------------------------
+        // BLOOD RITE
+        // -------------------------------------------------
+        foreach (var power in _owner.Powers)
+        {
+            if (power is ForsakenBloodRitePower bloodRite)
+            {
+                TaskHelper.RunSafely(
+                    bloodRite.OnGhoulDied()
+                );
+            }
+        }
+    }
+
+    // -------------------------------------------------
+    // CAPACITY
     // -------------------------------------------------
     private void RecalculateCapacity()
     {
-        Capacity = Math.Max(0, _baseCapacity);
+        Capacity = Math.Clamp(
+            _baseCapacity,
+            0,
+            MaxCapacity
+        );
 
         TrimExcessGhouls();
 
@@ -53,6 +105,7 @@ public class GhoulQueue
             return;
 
         _baseCapacity += amount;
+
         RecalculateCapacity();
     }
 
@@ -61,7 +114,14 @@ public class GhoulQueue
         if (amount <= 0)
             return;
 
-        Capacity += amount;
+        Capacity = Math.Clamp(
+            Capacity + amount,
+            0,
+            MaxCapacity
+        );
+
+        TrimExcessGhouls();
+
         OnGhoulsChanged?.Invoke();
     }
 
@@ -70,7 +130,11 @@ public class GhoulQueue
         if (amount <= 0)
             return;
 
-        Capacity = Math.Max(0, Capacity - amount);
+        Capacity = Math.Clamp(
+            Capacity - amount,
+            0,
+            MaxCapacity
+        );
 
         TrimExcessGhouls();
 
@@ -79,39 +143,53 @@ public class GhoulQueue
 
     private void TrimExcessGhouls()
     {
-        bool changed = false;
-
-        while (_ghouls.Count > Capacity && _ghouls.Count > 0)
+        while (
+            _ghouls.Count > Capacity
+            && _ghouls.Count > 0
+        )
         {
-            _ghouls.RemoveAt(0);
-            changed = true;
-        }
+            var ghoul = _ghouls[0];
 
-        if (changed)
-            OnGhoulsChanged?.Invoke();
+            HandleGhoulDeath(ghoul);
+
+            _ghouls.RemoveAt(0);
+        }
     }
 
     // -------------------------------------------------
-    // ENQUEUE
+    // CHANNEL
     // -------------------------------------------------
-    public async Task Channel(GhoulModel ghoul, PlayerChoiceContext ctx)
+    public async Task Channel(
+        GhoulModel ghoul,
+        PlayerChoiceContext ctx)
     {
         if (ghoul == null)
-            throw new ArgumentNullException(nameof(ghoul));
+        {
+            throw new ArgumentNullException(
+                nameof(ghoul)
+            );
+        }
 
         if (Capacity <= 0)
             return;
 
-        // Evict oldest if full
+        // -------------------------------------------------
+        // EVICT OLDEST
+        // -------------------------------------------------
         if (_ghouls.Count >= Capacity)
         {
             var oldest = _ghouls[0];
 
-            // animation only (safe)
-            _ = GhoulUiHelper.AnimateGhoulAttack(oldest.Id);
+            HandleGhoulDeath(oldest);
 
-            // execute effect
-            await oldest.OnBeforeTurnEnd(ctx, _owner);
+            _ = GhoulUiHelper.AnimateGhoulAttack(
+                oldest.Id
+            );
+
+            await oldest.OnBeforeTurnEnd(
+                ctx,
+                _owner
+            );
 
             _ghouls.RemoveAt(0);
         }
@@ -122,42 +200,50 @@ public class GhoulQueue
     }
 
     // -------------------------------------------------
-    // TURN END EXECUTION (SAFE SNAPSHOT)
+    // TURN END
     // -------------------------------------------------
-    public async Task BeforeTurnEnd(PlayerChoiceContext ctx)
+    public async Task BeforeTurnEnd(
+        PlayerChoiceContext ctx)
     {
         if (_ghouls.Count == 0)
             return;
 
-        // snapshot to avoid mutation issues
         var snapshot = _ghouls.ToList();
 
-        // clear FIRST (important: prevents engine referencing removed units later)
         _ghouls.Clear();
 
         OnGhoulsChanged?.Invoke();
 
         foreach (var ghoul in snapshot)
         {
-            // fire animation (non-blocking)
-            _ = GhoulUiHelper.AnimateGhoulAttack(ghoul.Id);
+            HandleGhoulDeath(ghoul);
 
-            // execute effect (this can kill enemies safely now)
-            await ghoul.OnBeforeTurnEnd(ctx, _owner);
+            _ = GhoulUiHelper.AnimateGhoulAttack(
+                ghoul.Id
+            );
+
+            await ghoul.OnBeforeTurnEnd(
+                ctx,
+                _owner
+            );
         }
     }
 
     // -------------------------------------------------
-    // TURN START PASSIVES
+    // TURN START
     // -------------------------------------------------
-    public async Task AfterTurnStart(PlayerChoiceContext ctx)
+    public async Task AfterTurnStart(
+        PlayerChoiceContext ctx)
     {
         if (_ghouls.Count == 0)
             return;
 
         foreach (var ghoul in _ghouls.ToList())
         {
-            await ghoul.OnAfterTurnStart(ctx, _owner);
+            await ghoul.OnAfterTurnStart(
+                ctx,
+                _owner
+            );
         }
     }
 
@@ -166,17 +252,58 @@ public class GhoulQueue
     // -------------------------------------------------
     public void Clear()
     {
+        foreach (var ghoul in _ghouls)
+        {
+            HandleGhoulDeath(ghoul);
+        }
+
         _ghouls.Clear();
+
         RecalculateCapacity();
     }
 
     // -------------------------------------------------
-    // STACK OPERATIONS
+    // COMBAT END
     // -------------------------------------------------
-    public void AddStacksToAll(int amount)
+    // -------------------------------------------------
+// COMBAT END
+// -------------------------------------------------
+    public void ResetForCombatEnd()
     {
-        if (amount <= 0 || _ghouls.Count == 0)
+        foreach (var ghoul in _ghouls.ToList())
+        {
+            HandleGhoulDeath(
+                ghoul
+            );
+        }
+
+        _ghouls.Clear();
+
+        // reset slot count
+        _baseCapacity =
+            DefaultBaseCapacity;
+
+        // use real refresh path
+        RecalculateCapacity();
+
+        GD.Print(
+            $"[GHOUL] Combat reset | " +
+            $"Capacity={Capacity}"
+        );
+    }
+    // -------------------------------------------------
+    // STACKS
+    // -------------------------------------------------
+    public void AddStacksToAll(
+        int amount)
+    {
+        if (
+            amount <= 0
+            || _ghouls.Count == 0
+        )
+        {
             return;
+        }
 
         foreach (var ghoul in _ghouls)
         {
@@ -187,9 +314,10 @@ public class GhoulQueue
     }
 
     // -------------------------------------------------
-    // CONSUME
+    // CONSUME LARGEST
     // -------------------------------------------------
-    public async Task<int> ConsumeLargestGhoul(PlayerChoiceContext ctx)
+    public async Task<int> ConsumeLargestGhoul(
+        PlayerChoiceContext ctx)
     {
         if (_ghouls.Count == 0)
             return 0;
@@ -198,9 +326,13 @@ public class GhoulQueue
             .OrderByDescending(g => g.Stacks)
             .First();
 
+        HandleGhoulDeath(largest);
+
         int value = largest.Stacks;
 
-        _ = GhoulUiHelper.AnimateGhoulAttack(largest.Id);
+        _ = GhoulUiHelper.AnimateGhoulAttack(
+            largest.Id
+        );
 
         _ghouls.Remove(largest);
 
@@ -209,16 +341,26 @@ public class GhoulQueue
         return value;
     }
 
-    public async Task<int> ConsumeAllGhouls(PlayerChoiceContext ctx)
+    // -------------------------------------------------
+    // CONSUME ALL
+    // -------------------------------------------------
+    public async Task<int> ConsumeAllGhouls(
+        PlayerChoiceContext ctx)
     {
         if (_ghouls.Count == 0)
             return 0;
 
-        int total = _ghouls.Sum(g => g.Stacks);
+        int total = _ghouls.Sum(
+            g => g.Stacks
+        );
 
         foreach (var ghoul in _ghouls)
         {
-            _ = GhoulUiHelper.AnimateGhoulAttack(ghoul.Id);
+            HandleGhoulDeath(ghoul);
+
+            _ = GhoulUiHelper.AnimateGhoulAttack(
+                ghoul.Id
+            );
         }
 
         _ghouls.Clear();
@@ -227,4 +369,43 @@ public class GhoulQueue
 
         return total;
     }
+
+    // -------------------------------------------------
+    // CONSUME FOR BLOCK
+    // -------------------------------------------------
+    public async Task<int> ConsumeAllForBlock(
+        PlayerChoiceContext ctx,
+        Creature owner)
+    {
+        if (_ghouls.Count == 0)
+            return 0;
+
+        int totalBlock = 0;
+
+        foreach (var ghoul in _ghouls.ToList())
+        {
+            HandleGhoulDeath(ghoul);
+
+            totalBlock += ghoul.Stacks;
+
+            _ = GhoulUiHelper.AnimateGhoulAttack(
+                ghoul.Id
+            );
+        }
+
+        _ghouls.Clear();
+
+        OnGhoulsChanged?.Invoke();
+
+        await CreatureCmd.GainBlock(
+            owner,
+            (decimal)totalBlock,
+            ValueProp.Move,
+            null
+        );
+
+        return totalBlock;
+    }
+    
+    
 }

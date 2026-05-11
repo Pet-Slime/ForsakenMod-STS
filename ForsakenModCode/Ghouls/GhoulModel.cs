@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.ValueProps;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Runs;
@@ -10,16 +11,10 @@ using System;
 
 namespace ForsakenMod.ForsakenModCode.Ghouls;
 
-/// <summary>
-/// Represents a single Ghoul instance (Orb equivalent).
-/// </summary>
 public class GhoulModel
 {
     public Guid Id { get; } = Guid.NewGuid();
 
-    // ------------------
-    // CORE DATA
-    // ------------------
     public int Stacks { get; private set; }
 
     public GhoulModel(int stacks)
@@ -46,24 +41,27 @@ public class GhoulModel
         if (enemies.Count == 0)
             return;
 
-        // ✅ CORRECT RNG USAGE
-        var runState = IRunState.GetFrom(enemies);
+        var runState = combat.RunState;
+        if (runState == null)
+            return;
+
         var target = runState.Rng.CombatTargets.NextItem(enemies);
 
-        if (target == null)
+        if (target == null || !target.IsAlive)
             return;
 
         await CreatureCmd.Damage(
             ctx,
             target,
             Stacks,
-            ValueProp.Unpowered,
-            owner
+            ValueProp.Unblockable | ValueProp.Unpowered,
+            null,
+            null
         );
     }
 
     // -------------------------------------------------
-    // TURN START (unused for now)
+    // TURN START (unused)
     // -------------------------------------------------
     public virtual async Task OnAfterTurnStart(
         PlayerChoiceContext ctx,
@@ -71,7 +69,7 @@ public class GhoulModel
     {
         await Task.CompletedTask;
     }
-    
+
     public void AddStacks(int amount)
     {
         if (amount <= 0)

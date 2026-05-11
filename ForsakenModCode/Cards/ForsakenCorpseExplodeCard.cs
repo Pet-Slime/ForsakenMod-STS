@@ -18,7 +18,7 @@ public sealed class ForsakenCorpseExplodeCard : ForsakenModCard
 {
     public ForsakenCorpseExplodeCard()
         : base(
-            2,
+            1,
             CardType.Skill,
             CardRarity.Uncommon,
             TargetType.AllEnemies)

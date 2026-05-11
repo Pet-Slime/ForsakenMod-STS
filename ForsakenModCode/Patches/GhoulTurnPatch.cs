@@ -4,7 +4,9 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Helpers;
+
 using ForsakenMod.ForsakenModCode.Ghouls;
+using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
@@ -20,51 +22,86 @@ public static class GhoulTurnPatch
         CombatState combatState,
         CombatSide side)
     {
+        // ------------------
+        // ONLY PLAYER TURN END
+        // ------------------
         if (side != CombatSide.Player)
             return;
 
-        // Iterate all players (multiplayer safe)
         foreach (var player in combatState.Players)
         {
-            var state = player.PlayerCombatState;
-            if (state == null)
-                continue;
-
             var creature = player?.Creature;
             if (creature == null)
-                return;
+                continue;
 
             var queue = GhoulComponent.Get(creature);
+            if (queue == null)
+                continue;
 
+            // ------------------
+            // GHOUL DAMAGE
+            // ------------------
             TaskHelper.RunSafely(
-                queue.BeforeTurnEnd(new ThrowingPlayerChoiceContext())
+                queue.BeforeTurnEnd(
+                    new ThrowingPlayerChoiceContext()
+                )
+            );
+
+            // ------------------
+            // PASSIVES
+            // ------------------
+            TaskHelper.RunSafely(
+                queue.AfterTurnStart(
+                    new ThrowingPlayerChoiceContext()
+                )
             );
         }
     }
 
     // -------------------------------------------------
-    // AFTER PLAYER TURN START
+    // COMBAT END RESET
     // -------------------------------------------------
-    [HarmonyPatch(typeof(Hook), nameof(Hook.AfterPlayerTurnStart))]
-    [HarmonyPostfix]
-    public static void AfterPlayerTurnStart_Postfix(
-        CombatState combatState,
-        Player player)
+    [HarmonyPatch(typeof(Hook), nameof(Hook.AfterCombatEnd))]
+    public static class GhoulCombatEndPatch
     {
-        var state = player?.PlayerCombatState;
-        if (state == null)
-            return;
+        [HarmonyPostfix]
+        public static void Postfix(
+            CombatState combatState)
+        {
+            GD.Print(
+                "[GHOUL] AfterCombatEnd fired"
+            );
 
-        var creature = player?.Creature;
-        if (creature == null)
-            return;
+            if (combatState == null)
+                return;
 
-        var queue = GhoulComponent.Get(creature);
-        if (queue == null)
-            return;
+            foreach (
+                var player
+                in combatState.Players
+            )
+            {
+                var creature =
+                    player?.Creature;
 
-        TaskHelper.RunSafely(
-            queue.AfterTurnStart(new ThrowingPlayerChoiceContext())
-        );
+                if (creature == null)
+                    continue;
+
+                var queue =
+                    GhoulComponent.Get(
+                        creature
+                    );
+
+                if (queue == null)
+                {
+                    GD.Print(
+                        "[GHOUL] No queue found"
+                    );
+
+                    continue;
+                }
+
+                queue.ResetForCombatEnd();
+            }
+        }
     }
 }

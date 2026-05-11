@@ -35,6 +35,7 @@ public sealed class ForsakenOutbreakCard : ForsakenModCard
             CardCmd.Upgrade(ebon);
             CardCmd.Upgrade(necro);
             CardCmd.Upgrade(blood);
+            CardCmd.Upgrade(death);
         }
         var r1 = await CardPileCmd.AddGeneratedCardToCombat(ebon, PileType.Discard, true);
         var r2 = await CardPileCmd.AddGeneratedCardToCombat(necro, PileType.Discard, true);
