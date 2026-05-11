@@ -7,30 +7,32 @@ using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
 
-using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
 // =====================================================
-// UI + GHOUL ATTACH
+// UI ATTACH
 // =====================================================
 [HarmonyPatch(typeof(NCombatUi), "Activate")]
 public static class ForsakenUiAttachPatch
 {
-    private static readonly FieldInfo? StateField =
-        typeof(NCombatUi).GetField(
-            "_state",
-            BindingFlags.Instance
-            | BindingFlags.NonPublic
-        );
+    private static readonly
+        FieldInfo? StateField =
+            typeof(NCombatUi)
+            .GetField(
+                "_state",
+                BindingFlags.Instance
+                | BindingFlags.NonPublic
+            );
 
     [HarmonyPostfix]
     public static void Postfix(
         NCombatUi __instance)
     {
         var state =
-            StateField?.GetValue(
+            StateField?
+            .GetValue(
                 __instance
             ) as CombatState;
 
@@ -38,88 +40,52 @@ public static class ForsakenUiAttachPatch
             return;
 
         var player =
-            LocalContext.GetMe(state);
+            LocalContext
+            .GetMe(
+                state
+            );
 
         if (player == null)
             return;
 
-        // =====================================================
+        // -----------------------------
         // FORSAKEN ONLY
-        // =====================================================
-            if (!(player.Character is
-                    ForsakenMod.ForsakenModCode.Character.ForsakenMod))
-            {
-                return;
-            }
+        // -----------------------------
+        if (!(player.Character is
+                ForsakenMod.ForsakenModCode.Character.ForsakenMod))
+        {
+            return;
+        }
 
         var room =
-            NCombatRoom.Instance;
+            NCombatRoom
+            .Instance;
 
         if (room == null)
             return;
 
-// =====================================================
-// GHOUL WORLD
-// =====================================================
-        var ghoulRoot =
-            room.GetNodeOrNull<Node2D>(
-                "GhoulWorld"
+        // -----------------------------
+        // GHOUL UI
+        // -----------------------------
+        GhoulUiHelper
+            .InitWorld(
+                player
             );
 
-        if (ghoulRoot == null)
-        {
-            ghoulRoot =
-                new Node2D
-                {
-                    Name =
-                        "GhoulWorld"
-                };
-
-            // -----------------------------------
-            // ATTACH TO CREATURE LAYER
-            // -----------------------------------
-            var playerNode =
-                room.GetCreatureNode(
-                    player.Creature
-                );
-
-            if (playerNode == null)
-                return;
-
-            var creatureLayer =
-                playerNode.GetParent();
-
-            if (creatureLayer == null)
-                return;
-
-            creatureLayer.AddChild(
-                ghoulRoot
-            );
-
-            GD.Print(
-                "[GHOUL] World created"
-            );
-        }
-
-        GhoulUiHelper.InitWorld(
-            ghoulRoot,
-            player
-        );
-
-        GD.Print(
-            "[GHOUL] World initialized"
-        );
-        // =====================================================
-        // RESOURCE UI (Control → combat UI)
-        // =====================================================
+        // -----------------------------
+        // RESOURCE UI
+        // -----------------------------
         if (
-            __instance.GetNodeOrNull(
+            __instance
+            .GetNodeOrNull(
                 "ForsakenResourceUI"
-            ) == null
+            )
+            == null
         )
         {
             var scene =
-                GD.Load<PackedScene>(
+                GD.Load<
+                    PackedScene>(
                     "res://ForsakenMod/scenes/creature_visuals/forsaken_resource_ui.tscn"
                 );
 
@@ -133,23 +99,22 @@ public static class ForsakenUiAttachPatch
             }
 
             var ui =
-                scene.Instantiate<
+                scene
+                .Instantiate<
                     Control>();
 
             ui.Name =
                 "ForsakenResourceUI";
 
-            __instance.AddChild(
-                ui
-            );
+            __instance
+                .AddChild(
+                    ui
+                );
 
-            ForsakenUIHelper.Init(
-                ui
-            );
-
-            GD.Print(
-                "[UI] Resource UI attached + initialized"
-            );
+            ForsakenUIHelper
+                .Init(
+                    ui
+                );
         }
     }
 }
