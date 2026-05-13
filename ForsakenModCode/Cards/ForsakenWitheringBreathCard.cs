@@ -169,18 +169,25 @@ public sealed class
         }
     }
 
-    // -------------------------------------------------
-    // UPGRADE
-    // -------------------------------------------------
+// -------------------------------------------------
+// UPGRADE
+// -------------------------------------------------
     protected override
         void OnUpgrade()
     {
+        this
+            .DynamicVars
+            .Damage
+            .UpgradeValueBy(
+                3
+            );
+
         this
             .DynamicVars[
                 PlagueKey
             ]
             .UpgradeValueBy(
-                1
+                2
             );
     }
 }

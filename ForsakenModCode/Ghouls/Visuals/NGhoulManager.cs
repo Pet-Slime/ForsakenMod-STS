@@ -16,8 +16,6 @@ public partial class NGhoulManager : Node2D
 
     public override void _Process(double delta)
     {
-        GD.Print("[GHOUL] Manager _Process running");
-
         if (GetChildCount() == 0)
         {
             var label = new Label();
@@ -25,8 +23,6 @@ public partial class NGhoulManager : Node2D
             label.Position = new Vector2(0, 0);
 
             AddChild(label);
-
-            GD.Print("[GHOUL] TEST LABEL ADDED");
         }
     }
 
@@ -54,8 +50,19 @@ public partial class NGhoulManager : Node2D
             var ghoul = ghouls[i];
             var node = _nodes[i];
 
-            node.Position = new Vector2(i * 36, -60);
-            node.SetStacks(ghoul.Stacks);
+            node.Position =
+                new Vector2(
+                    i * 36,
+                    -60
+                );
+
+            node.SetStacks(
+                ghoul.Stacks
+            );
+
+            node.SetMode(
+                ghoul.Mode
+            );
         }
     }
 }

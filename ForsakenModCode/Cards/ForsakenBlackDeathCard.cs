@@ -84,7 +84,21 @@ public sealed class ForsakenBlackDeathCard : ForsakenModCard
         await PowerCmd.Apply<PoisonPower>(target, amount, source, this);
         await PowerCmd.Apply<NecroticPlaguePower>(target, amount, source, this);
         await PowerCmd.Apply<EbonPlaguePower>(target, amount, source, this);
+        
+        // -----------------------------
+// SLY (UPGRADE)
+// -----------------------------
+        if (
+            this.IsUpgraded
+        )
+        {
+            CardCmd
+                .ApplySingleTurnSly(
+                    this
+                );
+        }
     }
+    
 
     // -------------------------------------------------
     // UPGRADE

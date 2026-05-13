@@ -13,7 +13,7 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenObliterateCard : ForsakenModCard
 {
-    private const int BaseCost = 10;
+    private const int BaseCost = 12;
 
     public ForsakenObliterateCard()
         : base(
@@ -29,7 +29,7 @@ public sealed class ForsakenObliterateCard : ForsakenModCard
     // -----------------------------
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(30M, ValueProp.Move)
+        new DamageVar(33M, ValueProp.Move)
     ];
 
     // -----------------------------

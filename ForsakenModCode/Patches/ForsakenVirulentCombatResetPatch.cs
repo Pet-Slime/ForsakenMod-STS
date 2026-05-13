@@ -1,24 +1,24 @@
 ﻿using HarmonyLib;
 
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Hooks;
 
 using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
-[HarmonyPatch(
-    typeof(
-        CombatState
-    ),
-    MethodType
-        .Constructor
-)]
+[HarmonyPatch]
 public static class
     ForsakenVirulentCombatResetPatch
 {
+    [HarmonyPatch(
+        typeof(Hook),
+        nameof(Hook.BeforeCombatStart)
+    )]
     [HarmonyPostfix]
     public static void
-        Postfix()
+        Postfix(
+            CombatState combatState)
     {
         VirulentTrackerHelper
             .Reset();

@@ -198,7 +198,7 @@
   "FORSAKENMOD-FORSAKEN_SHALLOW_GRAVE_CARD.description": "Deal {Damage:diff()} Damage.\n{IfUpgraded:show:|If you have 5 or more cards in Discard} [gold]Raise[/gold] {Raise:diff()}.",
   "FORSAKENMOD-FORSAKEN_SHALLOW_GRAVE_CARD.title": "Shallow Grave",
 
-  "FORSAKENMOD-FORSAKEN_WITHERING_BREATH_CARD.description": "Deal {Damage:diff()} Damage and Apply 1 [gold]Weak[/gold] and 3 [gold]Necrotic Plague[/gold] to ALL enemies.",
+  "FORSAKENMOD-FORSAKEN_WITHERING_BREATH_CARD.description": "Deal {Damage:diff()} Damage and Apply {Weak:diff()} [gold]Weak[/gold] and {Plague:diff()} [gold]Necrotic Plague[/gold] to ALL enemies.",
   "FORSAKENMOD-FORSAKEN_WITHERING_BREATH_CARD.title": "Withering Breath",
 
   "FORSAKENMOD-FORSAKEN_SIPHON_LIFE_CARD.description": "Deal {Damage:diff()} Damage. Play the highest cost Blood Card in your Draw Pile.",
@@ -209,7 +209,14 @@
 "FORSAKENMOD-FORSAKEN_BONE_SHIELD_CARD.title": "Bone Shield",
 
   "FORSAKENMOD-FORSAKEN_DARK_COMMAND_CARD.description": "Deal {Damage:diff()} Damage.\nGhouls gain +{Raise:diff()}, then attack your target.",
-  "FORSAKENMOD-FORSAKEN_DARK_COMMAND_CARD.title": "Dark Command"
+  "FORSAKENMOD-FORSAKEN_DARK_COMMAND_CARD.title": "Dark Command",
+  
+  
+  "FORSAKENMOD-FORSAKEN_POISONED_GHOUL_CARD.description": "Poison in yo ghouls yall",
+  "FORSAKENMOD-FORSAKEN_POISONED_GHOUL_CARD.title": "Poisoned Ghouls",
+
+  "FORSAKENMOD-FORSAKEN_PLAGUED_GHOUL_CARD.description": "Plagued your ghouls cause yall love plagues.",
+  "FORSAKENMOD-FORSAKEN_PLAGUED_GHOUL_CARD.title": "Plagued Ghouls"
   
   
 }

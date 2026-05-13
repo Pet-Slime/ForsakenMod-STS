@@ -18,7 +18,7 @@ public sealed class ForsakenGhoulCallCard
 
     public ForsakenGhoulCallCard()
         : base(
-            cost: 1,
+            cost: 2,
             type: CardType.Power,
             rarity: CardRarity.Uncommon,
             target: TargetType.Self)
@@ -59,6 +59,13 @@ public sealed class ForsakenGhoulCallCard
             this
         );
         
+    }
+    public override IEnumerable<CardKeyword> CanonicalKeywords
+    {
+        get
+        {
+            yield return CardKeyword.Exhaust;
+        }
     }
     
 

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Helpers;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -115,15 +116,88 @@ public class GhoulQueue
             );
     }
 
-    // -------------------------------------------------
-    // GHOUL DEATH
-    // -------------------------------------------------
-    private void
+// -------------------------------------------------
+// GHOUL DEATH
+// -------------------------------------------------
+    private async Task
         HandleGhoulDeath(
             GhoulModel ghoul)
     {
-    }
+        var player =
+            _owner
+                .Player;
 
+        if (
+            player == null
+        )
+        {
+            return;
+        }
+
+        // -----------------------------
+        // PLAGUED GHOUL
+        // -----------------------------
+        if (
+            ghoul.IsPlagued
+        )
+        {
+            var source =
+                PileType
+                    .Draw
+                    .GetPile(
+                        player
+                    )
+                    .Cards
+                    .FirstOrDefault()
+
+                ??
+
+                PileType
+                    .Discard
+                    .GetPile(
+                        player
+                    )
+                    .Cards
+                    .FirstOrDefault();
+
+            if (
+                source != null
+            )
+            {
+                var result =
+                    await PlaguedHelper
+                        .CreateRandomPlagueWithPreview(
+                            source,
+                            PileType
+                                .Discard
+                        );
+
+                if (
+                    result != null
+                )
+                {
+                    var previewResult =
+                        result.Value;
+
+                    CardCmd
+                        .PreviewCardPileAdd(
+                            previewResult
+                        );
+
+                    await Cmd
+                        .Wait(
+                            0.15f
+                        );
+
+                    await Cmd
+                        .CustomScaledWait(
+                            0.80f,
+                            1.00f
+                        );
+                }
+            }
+        }
+    }
     // -------------------------------------------------
     // CAPACITY
     // -------------------------------------------------
@@ -221,9 +295,10 @@ public class GhoulQueue
             var ghoul =
                 _ghouls[0];
 
-            HandleGhoulDeath(
-                ghoul
-            );
+            _ =
+                HandleGhoulDeath(
+                    ghoul
+                );
 
             _ghouls
                 .RemoveAt(0);
@@ -264,7 +339,7 @@ public class GhoulQueue
             _ghouls
                 .RemoveAt(0);
 
-            HandleGhoulDeath(
+            await HandleGhoulDeath(
                 oldest
             );
 
@@ -357,7 +432,7 @@ public class GhoulQueue
                     _owner
                 );
 
-            HandleGhoulDeath(
+            await HandleGhoulDeath(
                 ghoul
             );
 
@@ -399,9 +474,10 @@ public class GhoulQueue
             in _ghouls
         )
         {
-            HandleGhoulDeath(
-                ghoul
-            );
+            _ =
+                HandleGhoulDeath(
+                    ghoul
+                );
         }
 
         _ghouls.Clear();
@@ -453,7 +529,35 @@ public class GhoulQueue
         OnGhoulsChanged
             ?.Invoke();
     }
+// -------------------------------------------------
+// SET MODE FOR ALL
+// -------------------------------------------------
+    public void
+        SetModeForAll(
+            GhoulMode mode)
+    {
+        if (
+            _ghouls.Count
+            == 0
+        )
+        {
+            return;
+        }
 
+        foreach (
+            var ghoul
+            in _ghouls
+        )
+        {
+            ghoul
+                .SetMode(
+                    mode
+                );
+        }
+
+        OnGhoulsChanged
+            ?.Invoke();
+    }
     // -------------------------------------------------
     // CONSUME LARGEST
     // -------------------------------------------------
@@ -481,7 +585,7 @@ public class GhoulQueue
             largest
         );
 
-        HandleGhoulDeath(
+        await HandleGhoulDeath(
             largest
         );
 
@@ -532,8 +636,9 @@ public class GhoulQueue
             in snapshot
         )
         {
-            HandleGhoulDeath(
-                ghoul);
+            await HandleGhoulDeath(
+                ghoul
+            );
 
             await GhoulAnimationHelper
                 .PlayConsume(
@@ -587,7 +692,7 @@ public class GhoulQueue
             in snapshot
         )
         {
-            HandleGhoulDeath(
+            await HandleGhoulDeath(
                 ghoul
             );
 
@@ -616,5 +721,87 @@ public class GhoulQueue
 
         return
             totalBlock;
+    }
+    
+    // -------------------------------------------------
+// COMMAND ATTACK TARGET
+// Used by Dark Command
+// -------------------------------------------------
+    public async Task
+        CommandAttackTarget(
+            PlayerChoiceContext ctx,
+            Creature target)
+    {
+        if (
+            target is not
+            {
+                IsAlive: true
+            }
+        )
+        {
+            return;
+        }
+
+        if (
+            _ghouls.Count
+            == 0
+        )
+        {
+            return;
+        }
+
+        var snapshot =
+            _ghouls
+                .ToList();
+
+        foreach (
+            var ghoul
+            in snapshot
+        )
+        {
+            if (
+                !target
+                    .IsAlive
+            )
+            {
+                break;
+            }
+
+            _ghouls.Remove(
+                ghoul
+            );
+
+            await GhoulAnimationHelper
+                .PlayAttack(
+                    ghoul.Id,
+                    _owner,
+                    ghoul.Stacks
+                );
+
+            await ghoul
+                .AttackTarget(
+                    ctx,
+                    target
+                );
+
+            await HandleGhoulDeath(
+                ghoul
+            );
+
+            await GhoulAnimationHelper
+                .PlayConsume(
+                    ghoul.Id,
+                    _owner
+                );
+
+            await Cmd
+                .CustomScaledWait(
+                    0.08f,
+                    0.12f
+                );
+        }
+
+        OnGhoulsChanged
+            ?.Invoke();
     }
 }

@@ -29,29 +29,77 @@ public sealed class EbonPlaguePower : PlaguePower
         CardModel? cardSource)
     {
         // Must be the plagued creature taking damage
-        if (target != this.Owner)
+        if (
+            target
+            !=
+            this.Owner
+        )
+        {
             return;
+        }
 
         // Need a player attacker
-        if (dealer?.Player == null)
+        if (
+            dealer?.Player
+            == null
+        )
+        {
             return;
+        }
+
+        // -----------------------------
+        // MUST COME FROM A CARD
+        // Prevent plague/passive damage
+        // -----------------------------
+        if (
+            cardSource
+            == null
+        )
+        {
+            return;
+        }
 
         // Need real incoming damage
-        if (amount <= 0)
+        if (
+            amount
+            <= 0
+        )
+        {
             return;
+        }
 
         // Need stacks
-        if (this.Amount <= 0)
+        if (
+            this.Amount
+            <= 0
+        )
+        {
             return;
+        }
 
         this.Flash();
 
-        await CardPileCmd.Draw(ctx, 1, dealer.Player);
+        await CardPileCmd
+            .Draw(
+                ctx,
+                1,
+                dealer.Player
+            );
 
         // Consume 1 stack
-        this.SetAmount(this.Amount - 1);
+        this.SetAmount(
+            this.Amount
+            - 1
+        );
 
-        if (this.Amount <= 0)
-            await PowerCmd.Remove(this);
+        if (
+            this.Amount
+            <= 0
+        )
+        {
+            await PowerCmd
+                .Remove(
+                    this
+                );
+        }
     }
-}

@@ -139,6 +139,138 @@ public static class PlaguedHelper
         return newCard;
     }
     
+    public static async Task<CardPileAddResult?>
+    CreateRandomPlagueWithPreview(
+        CardModel source,
+        PileType destination)
+{
+    var owner =
+        source.Owner;
+
+    var creature =
+        owner?.Creature;
+
+    var runState =
+        creature
+            ?.CombatState
+            ?.RunState;
+
+    if (
+        owner == null
+        || creature == null
+        || runState == null
+    )
+    {
+        return null;
+    }
+
+    var plagues =
+        PlagueRegistry
+            .GetAllPlagues()
+            .ToList();
+
+    if (
+        plagues.Count
+        == 0
+    )
+    {
+        return null;
+    }
+
+    var template =
+        runState
+            .Rng
+            .CombatTargets
+            .NextItem(
+                plagues
+            );
+
+    if (
+        template == null
+    )
+    {
+        return null;
+    }
+
+    var drawPile =
+        PileType
+            .Draw
+            .GetPile(
+                owner
+            );
+
+    var discardPile =
+        PileType
+            .Discard
+            .GetPile(
+                owner
+            );
+
+    var sourceCard =
+        drawPile
+            .Cards
+            .FirstOrDefault()
+
+        ??
+
+        discardPile
+            .Cards
+            .FirstOrDefault();
+
+    if (
+        sourceCard
+            ?.CardScope
+        == null
+    )
+    {
+        return null;
+    }
+
+    var newCard =
+        sourceCard
+            .CardScope
+            .CreateCard(
+                template,
+                owner
+            );
+
+    bool shouldUpgrade =
+        source
+            .IsUpgraded;
+
+    var aura =
+        creature
+            .GetPower<
+                ForsakenUnholyAuraPower>();
+
+    if (
+        aura != null
+        &&
+        aura
+            .ShouldUpgradeGeneratedPlagues()
+    )
+    {
+        shouldUpgrade =
+            true;
+    }
+
+    if (
+        shouldUpgrade
+    )
+    {
+        CardCmd
+            .Upgrade(
+                newCard
+            );
+    }
+
+    return await CardPileCmd
+        .AddGeneratedCardToCombat(
+            newCard,
+            destination,
+            true
+        );
+}
     public static bool HasKeyword(CardModel card, CardKeyword keyword)
     {
         if (card.Keywords != null && card.Keywords.Contains(keyword))

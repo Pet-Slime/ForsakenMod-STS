@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 
-using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -10,6 +9,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Ghouls;
+using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -106,15 +106,6 @@ public sealed class
                 ctx
             );
 
-        // target died
-        if (
-            !target
-                .IsAlive
-        )
-        {
-            return;
-        }
-
         // -----------------------------
         // GET GHOUL QUEUE
         // -----------------------------
@@ -147,6 +138,25 @@ public sealed class
                 raiseBonus
             );
 
+        // -----------------------------
+        // TARGET DIED
+        // -----------------------------
+        if (
+            !target
+                .IsAlive
+        )
+        {
+            return;
+        }
+
+        // -----------------------------
+        // COMMAND ATTACK
+        // -----------------------------
+        await queue
+            .CommandAttackTarget(
+                ctx,
+                target
+            );
     }
 
     // -------------------------------------------------

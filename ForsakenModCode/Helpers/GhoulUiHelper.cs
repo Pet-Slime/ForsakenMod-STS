@@ -430,7 +430,46 @@ public static class GhoulUiHelper
             {
                 label.Text =
                     ghoul.Stacks
-                    .ToString();
+                        .ToString();
+            }
+
+// -----------------------------
+// MODE TINT
+// -----------------------------
+            switch (
+                ghoul.Mode
+            )
+            {
+                case GhoulMode
+                    .Poisoned:
+
+                    node.Modulate =
+                        new Color(
+                            0.45f,
+                            1f,
+                            0.45f
+                        );
+
+                    break;
+
+                case GhoulMode
+                    .Plagued:
+
+                    node.Modulate =
+                        new Color(
+                            0.8f,
+                            0.45f,
+                            1f
+                        );
+
+                    break;
+
+                default:
+
+                    node.Modulate =
+                        Colors.White;
+
+                    break;
             }
         }
 
