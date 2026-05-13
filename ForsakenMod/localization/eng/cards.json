@@ -116,14 +116,14 @@
   "FORSAKENMOD-FORSAKEN_CLAWING_SHADOWS_CARD.title": "Clawing Shadows",
   "FORSAKENMOD-FORSAKEN_CLAWING_SHADOWS_CARD.description": "Deal {Damage:diff()} Damage.\nCosts 1 less for each card discarded this turn.",
 
-  "FORSAKENMOD-FORSAKEN_APOCALYPSE_CARD.title": "Apocalypse",
-  "FORSAKENMOD-FORSAKEN_APOCALYPSE_CARD.description": "Play all [gold]Virulent[/gold] cards in your Exhaust Pile. \nDeal {Damage:diff()} Damage for each [gold]Virulent[/gold] Card played this turn.",
+  "FORSAKENMOD-FORSAKEN_THE_BLIGHT_CARD.title": "The Blight",
+  "FORSAKENMOD-FORSAKEN_THE_BLIGHT_CARD.description": "Play all [gold]Virulent[/gold] cards in your Exhaust Pile. \nDeal {Damage:diff()} Damage for each [gold]Virulent[/gold] Card played this turn.",
 
   "FORSAKENMOD-FORSAKEN_UNHOLY_PACT_CARD.description": "Draw 2.\n[gold]Empower[/gold] 2, create that many [gold]Plagues[/gold] into your Discard Pile.",
   "FORSAKENMOD-FORSAKEN_UNHOLY_PACT_CARD.title": "Unholy Pact",
 
   "FORSAKENMOD-FORSAKEN_DEATH_COIL_CARD.title": "Death Coil",
-  "FORSAKENMOD-FORSAKEN_DEATH_COIL_CARD.description": "Deal {Damage:diff()} Damage.\nApply {IfUpgraded:show:2|1}Weak\nWhenever you play an Attack that costs 2 or more, return this to your hand.",
+  "FORSAKENMOD-FORSAKEN_DEATH_COIL_CARD.description": "Deal {Damage:diff()} Damage.\nApply {IfUpgraded:show:2|1} [gold]Weak[/gold]\nWhenever you play an Attack that costs 2 or more, return this to your hand.",
 
   "FORSAKENMOD-FORSAKEN_FESTERING_STRIKE_CARD.title": "Festering Strike",
   "FORSAKENMOD-FORSAKEN_FESTERING_STRIKE_CARD.description": "Deal {Damage:diff()} Damage.\nApply {Plague:diff()} [gold]Necrotic Plague[/gold].",
@@ -206,5 +206,10 @@
   
 
 "FORSAKENMOD-FORSAKEN_BONE_SHIELD_CARD.description": "  Whenever you Discard a card, gain 4 [gold]Block[/gold].",
-"FORSAKENMOD-FORSAKEN_BONE_SHIELD_CARD.title": "Bone Shield"
+"FORSAKENMOD-FORSAKEN_BONE_SHIELD_CARD.title": "Bone Shield",
+
+  "FORSAKENMOD-FORSAKEN_DARK_COMMAND_CARD.description": "Deal {Damage:diff()} Damage.\nGhouls gain +{Raise:diff()}, then attack your target.",
+  "FORSAKENMOD-FORSAKEN_DARK_COMMAND_CARD.title": "Dark Command"
+  
+  
 }

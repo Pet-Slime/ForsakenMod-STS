@@ -17,36 +17,39 @@ public static class GhoulTurnPatch
     // AFTER TURN END (PLAYER SIDE)
     // -------------------------------------------------
     [HarmonyPatch(typeof(Hook), nameof(Hook.AfterTurnEnd))]
-    [HarmonyPostfix]
-    public static void AfterTurnEnd_Postfix(
+    [HarmonyPrefix]
+    public static void AfterTurnEnd_Prefix(
         CombatState combatState,
         CombatSide side)
     {
-        // ------------------
-        // ONLY PLAYER TURN END
-        // ------------------
+        GD.Print(
+            "[GHOUL] TURN PATCH FIRED"
+        );
+
         if (side != CombatSide.Player)
             return;
 
         foreach (var player in combatState.Players)
         {
-            var creature = player?.Creature;
+            var creature =
+                player?.Creature;
+
             if (creature == null)
                 continue;
 
-            var queue = GhoulComponent.Get(creature);
+            var queue =
+                GhoulComponent.Get(
+                    creature
+                );
+
             if (queue == null)
                 continue;
 
-            // ------------------
-            // GHOUL DAMAGE
-            // ------------------
             TaskHelper.RunSafely(
                 queue.BeforeTurnEnd(
                     new ThrowingPlayerChoiceContext()
                 )
             );
-            
         }
     }
 

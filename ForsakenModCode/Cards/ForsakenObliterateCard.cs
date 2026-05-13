@@ -29,7 +29,7 @@ public sealed class ForsakenObliterateCard : ForsakenModCard
     // -----------------------------
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(27M, ValueProp.Move)
+        new DamageVar(30M, ValueProp.Move)
     ];
 
     // -----------------------------
@@ -51,11 +51,11 @@ public sealed class ForsakenObliterateCard : ForsakenModCard
     // -----------------------------
     protected override void OnUpgrade()
     {
-        this.DynamicVars.Damage.UpgradeValueBy(6M); // 27 → 33
+        this.DynamicVars.Damage.UpgradeValueBy(8M); 
     }
 
     // -----------------------------
-    // COST (LIVE, STACK-SAFE)
+    // COST 
     // -----------------------------
     public override bool TryModifyEnergyCostInCombat(
         CardModel card,
@@ -76,8 +76,7 @@ public sealed class ForsakenObliterateCard : ForsakenModCard
         int reducedCost = BaseCost - discardCount;
         if (reducedCost < 0)
             reducedCost = 0;
-
-        // ✅ Respect ALL other modifiers (potions, relics, etc.)
+        
         modifiedCost = System.Math.Min(currentCost, reducedCost);
 
         return true;
