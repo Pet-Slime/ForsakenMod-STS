@@ -20,7 +20,7 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
     public ForsakenBloodTapCard()
         : base(
             1,
-            CardType.Power,
+            CardType.Skill,
             CardRarity.Uncommon,
             TargetType.Self)
     {
@@ -92,7 +92,7 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
         var creature = player.Creature;
 
         // ------------------
-        // HP LOSS (Breakthrough style)
+        // HP LOSS
         // ------------------
         await CreatureCmd.Damage(
             ctx,

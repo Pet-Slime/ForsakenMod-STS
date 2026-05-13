@@ -4,97 +4,90 @@ using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.ValueProps;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
-using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenBoneShieldCard : ForsakenModCard
+public sealed class
+    ForsakenBoneShieldCard
+    : ForsakenModCard
 {
-    private int _multiplier = 2;
+    private const string
+        BlockKey =
+            "Block";
 
-    public ForsakenBoneShieldCard()
+    public
+        ForsakenBoneShieldCard()
         : base(
-            3,
-            CardType.Skill,
-            CardRarity.Rare,
+            2,
+            CardType.Power,
+            CardRarity.Uncommon,
             TargetType.Self)
     {
     }
 
     // -------------------------------------------------
-    // TAGS
+    // VARIABLES
     // -------------------------------------------------
-    protected override HashSet<CardTag> CanonicalTags =>
-        new()
-        {
-            ForsakenTags.Blood
-        };
-
-    // -------------------------------------------------
-    // KEYWORDS
-    // -------------------------------------------------
-    public override IEnumerable<CardKeyword> CanonicalKeywords
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
     {
         get
         {
-            yield return ForsakenKeywords.Empower;
+            yield return
+                new DynamicVar(
+                    BlockKey,
+                    4
+                );
         }
     }
-
-    public override bool GainsBlock => true;
 
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override
+        async Task OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        var player = this.Owner;
-        var creature = player.Creature;
+        var creature =
+            this.Owner
+                ?.Creature;
 
-        // ------------------
-        // EMPOWER (ENTIRE HAND)
-        // ------------------
-        int handCount = PileType.Hand.GetPile(player)?.Cards.Count ?? 0;
-
-        if (handCount <= 0)
+        if (
+            creature == null
+        )
+        {
             return;
+        }
 
-        int empowerValue = await DiscardValueHelper.DiscardAndSum(
-            ctx,
-            player,
-            handCount, // ✔ whole hand
-            this
-        );
-
-        if (empowerValue <= 0)
-            return;
-
-        // ------------------
-        // CALCULATE BLOCK
-        // ------------------
-        decimal block = empowerValue * _multiplier;
-
-        // ------------------
-        // GAIN BLOCK
-        // ------------------
-        await CreatureCmd.GainBlock(
-            creature,
-            block,
-            ValueProp.Move,
-            play);
+        await PowerCmd
+            .Apply<
+                ForsakenBoneShieldPower>(
+                creature,
+                this
+                    .DynamicVars[
+                        BlockKey
+                    ]
+                    .BaseValue,
+                creature,
+                this
+            );
     }
 
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override void OnUpgrade()
+    protected override
+        void OnUpgrade()
     {
-        this.EnergyCost.UpgradeBy(-1);
-        _multiplier = 3;
+        this
+            .EnergyCost
+            .UpgradeBy(
+                -1
+            );
     }
 }

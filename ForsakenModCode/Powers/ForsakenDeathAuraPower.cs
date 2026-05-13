@@ -18,29 +18,56 @@ public sealed class ForsakenDeathAuraPower : CustomPowerModel
     // -------------------------------------------------
     // TURN START
     // -------------------------------------------------
-    public override async Task AfterSideTurnStart(
-        CombatSide side,
-        CombatState combatState)
+    // -------------------------------------------------
+// TURN START
+// -------------------------------------------------
+    public override async Task
+        AfterSideTurnStart(
+            CombatSide side,
+            CombatState combatState)
     {
-        if (side != this.Owner.Side)
+        if (
+            side
+            != this.Owner.Side
+        )
+        {
             return;
+        }
 
         this.Flash();
 
-        var creature = this.Owner;
-        var queue = GhoulComponent.GetOrCreate(creature);
+        var creature =
+            this.Owner;
 
-        int raiseAmount = (int)this.Amount;
+        var queue =
+            GhoulComponent
+                .GetOrCreate(
+                    creature
+                );
 
-        int openSlots = queue.Capacity - queue.Ghouls.Count;
-        if (openSlots <= 0)
-            return;
-
-        for (int i = 0; i < openSlots; i++)
+        // -----------------------------
+        // ONLY IF SPACE EXISTS
+        // -----------------------------
+        if (
+            queue.Ghouls.Count
+            >= queue.Capacity
+        )
         {
-            var ghoul = new GhoulModel(raiseAmount);
-            await queue.Channel(ghoul, new ThrowingPlayerChoiceContext());
+            return;
         }
+
+        int raiseAmount =
+            (int)this.Amount;
+
+        var ghoul =
+            new GhoulModel(
+                raiseAmount
+            );
+
+        await queue.Channel(
+            ghoul,
+            new ThrowingPlayerChoiceContext()
+        );
     }
 
     // -------------------------------------------------

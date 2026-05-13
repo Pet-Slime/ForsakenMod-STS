@@ -11,7 +11,7 @@
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.smartDescription": "On play, Attacks will Generate a Plague Card into your Hand.",
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.title": "Unholy Aura",
 
-  "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.description": "At the start of your turn, Heal 2.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.description": "At the end of your turn, Heal 2.",
   "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.smartDescription": "At the start of your turn, Heal 2.",
   "FORSAKENMOD-FORSAKEN_BLOOD_AURA_POWER.title": "Blood Aura",
 
@@ -48,11 +48,11 @@
   "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_POWER.title": "Foul Bulwark",
 
   "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.description": "",
-  "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.smartDescription": "Next turn, [gold]Raise[/gold] 4.",
+  "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.smartDescription": "Next turn, [gold]Raise:[/gold] X.",
   "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.title": "Restless Dead",
 
-  "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.description": "Whenever a Ghoul Dies, Heal 1.",
-  "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.smartDescription": "Whenever a Ghoul Dies, Heal 1.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.description": "Whenever you are Healed, draw a card.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.smartDescription": "Whenever you are Healed, draw a card.",
   "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.title": "Blood Rite",
 
   "FORSAKENMOD-FORSAKEN_BLOOD_WELL_POWER.description": "+1 Healing received.",
@@ -64,8 +64,12 @@
   "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_POWER.title": "Dark Bargain",
   
   "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_POWER.description": "",
-  "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_POWER.smartDescription": "Whenever you play a Power [gold]Raise[/gold]: 4",
-  "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_POWER.title": "Grave Invocation"
+  "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_POWER.smartDescription": "Whenever you play a Power [gold]Raise:[/gold] 4",
+  "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_POWER.title": "Grave Invocation",
+
+  "FORSAKENMOD-FORSAKEN_BONE_SHIELD_POWER.description": "Whenever you Discard a card, gain 4 [gold]Block[/gold].",
+  "FORSAKENMOD-FORSAKEN_BONE_SHIELD_POWER.smartDescription": "Whenever you Discard a card, gain 4 [gold]Block[/gold].",
+  "FORSAKENMOD-FORSAKEN_BONE_SHIELD_POWER.title": "Bone Shield"
 
   
   

@@ -13,52 +13,49 @@ public static class GhoulAnimationHelper
     // -------------------------------------------------
     // ATTACK
     // -------------------------------------------------
-    public static async Task PlayAttack(
+public static async Task
+    PlayAttack(
         Guid ghoulId,
         Creature owner,
         int damage)
+{
+    var room =
+        NCombatRoom.Instance;
+
+    if (room == null)
+        return;
+
+    // -----------------------------
+    // GHOUL NODE
+    // -----------------------------
+    var ghoulNode =
+        GetGhoulNode(
+            ghoulId,
+            owner
+        );
+
+    if (
+        ghoulNode == null
+        || !GodotObject
+            .IsInstanceValid(
+                ghoulNode
+            )
+    )
     {
-        var room =
-            NCombatRoom.Instance;
+        return;
+    }
 
-        if (room == null)
-            return;
+    // -----------------------------
+    // TARGET
+    // -----------------------------
+    var combat =
+        owner.CombatState;
 
-        // -----------------------------
-        // GHOUL NODE
-        // -----------------------------
-        var ghoulNode =
-            GetGhoulNode(
-                ghoulId,
-                owner
-            );
+    if (combat == null)
+        return;
 
-        if (
-            ghoulNode == null
-            || !GodotObject
-                .IsInstanceValid(
-                    ghoulNode
-                )
-        )
-        {
-            return;
-        }
-
-        var startPos =
-            ghoulNode
-            .GlobalPosition;
-
-        // -----------------------------
-        // TARGET
-        // -----------------------------
-        var combat =
-            owner.CombatState;
-
-        if (combat == null)
-            return;
-
-        var target =
-            combat
+    var target =
+        combat
             .GetOpponentsOf(
                 owner
             )
@@ -66,136 +63,145 @@ public static class GhoulAnimationHelper
                 e => e.IsHittable
             );
 
-        Vector2 targetPos =
-            startPos;
+    var startPos =
+        ghoulNode
+            .GlobalPosition;
 
-        if (target != null)
-        {
-            var targetNode =
-                room.GetCreatureNode(
-                    target
-                );
+    Vector2 targetPos =
+        startPos;
 
-            if (targetNode != null)
-            {
-                targetPos =
-                    targetNode
-                        .GlobalPosition
-                    + new Vector2(
-                        0,
-                        -60
-                    );
-            }
-        }
-
-        // -----------------------------
-        // LEAP ARC
-        // -----------------------------
-        var leapTarget =
-            targetPos
-            + new Vector2(
-                0,
-                -40
+    if (target != null)
+    {
+        var targetNode =
+            room.GetCreatureNode(
+                target
             );
 
-        var dash =
-            ghoulNode
+        if (targetNode != null)
+        {
+            targetPos =
+                targetNode
+                    .GlobalPosition
+                + new Vector2(
+                    0,
+                    -60
+                );
+        }
+    }
+
+    // -----------------------------
+    // LEAP
+    // -----------------------------
+    var leapTween =
+        ghoulNode
             .CreateTween();
 
-        dash
-            .TweenProperty(
-                ghoulNode,
-                "global_position",
-                leapTarget,
-                0.22f
-            )
-            .SetTrans(
-                Tween
+    leapTween
+        .TweenProperty(
+            ghoulNode,
+            "global_position",
+            targetPos,
+            0.22f
+        )
+        .SetTrans(
+            Tween
                 .TransitionType
                 .Back
-            )
-            .SetEase(
-                Tween
+        )
+        .SetEase(
+            Tween
                 .EaseType
                 .Out
-            );
+        );
 
-        await ghoulNode
-            .ToSignal(
-                dash,
-                "finished"
-            );
+    if (
+        !GodotObject
+            .IsInstanceValid(
+                ghoulNode
+            )
+    )
+    {
+        return;
+    }
 
-        // -----------------------------
-        // IMPACT POP
-        // -----------------------------
-        var hit =
-            ghoulNode
+    await ghoulNode
+        .ToSignal(
+            leapTween,
+            "finished"
+        );
+
+    // -----------------------------
+    // EXPLOSION
+    // -----------------------------
+    var explodeTween =
+        ghoulNode
             .CreateTween();
 
-        hit.TweenProperty(
+    explodeTween
+        .SetParallel(
+            true
+        );
+
+    // flash bright
+    explodeTween
+        .TweenProperty(
+            ghoulNode,
+            "modulate",
+            Colors.White,
+            0.04f
+        );
+
+    // expand
+    explodeTween
+        .TweenProperty(
             ghoulNode,
             "scale",
             new Vector2(
-                1.2f,
-                1.2f
+                1.6f,
+                1.6f
             ),
-            0.05f
+            0.12f
         );
 
-        hit.TweenProperty(
+    // fade out
+    explodeTween
+        .TweenProperty(
             ghoulNode,
-            "scale",
-            Vector2.One,
-            0.08f
+            "modulate:a",
+            0f,
+            0.12f
         );
 
-        await ghoulNode
-            .ToSignal(
-                hit,
-                "finished"
-            );
-
-        // -----------------------------
-        // RETURN
-        // -----------------------------
-        var returnPos =
-            GhoulUiHelper
-            .GetSlotGlobalPosition(
-                ghoulId
-            );
-
-        if (returnPos == null)
-            return;
-
-        var back =
-            ghoulNode
-            .CreateTween();
-
-        back
-            .TweenProperty(
-                ghoulNode,
-                "global_position",
-                returnPos.Value,
-                0.18f
+    if (
+        !GodotObject
+            .IsInstanceValid(
+                ghoulNode
             )
-            .SetTrans(
-                Tween
-                .TransitionType
-                .Cubic
-            )
-            .SetEase(
-                Tween
-                .EaseType
-                .In
-            );
-
-        await ghoulNode
-            .ToSignal(
-                back,
-                "finished"
-            );
+    )
+    {
+        return;
     }
+
+    await ghoulNode
+        .ToSignal(
+            explodeTween,
+            "finished"
+        );
+
+    // -----------------------------
+    // REMOVE NODE
+    // -----------------------------
+    if (
+        GodotObject
+            .IsInstanceValid(
+                ghoulNode
+            )
+    )
+    {
+        ghoulNode
+            .QueueFree();
+    }
+}
 
     // -------------------------------------------------
     // CONSUME
@@ -277,7 +283,11 @@ public static class GhoulAnimationHelper
                 ),
                 0.25f
             );
-
+        if (!GodotObject.IsInstanceValid(
+                ghoulNode))
+        {
+            return;
+        }
         await ghoulNode
             .ToSignal(
                 tween,

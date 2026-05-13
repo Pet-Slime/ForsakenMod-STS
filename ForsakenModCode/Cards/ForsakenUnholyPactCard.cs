@@ -47,6 +47,15 @@ public sealed class ForsakenUnholyPactCard : ForsakenModCard
         // DRAW 2
         // ------------------
         await CardPileCmd.Draw(ctx, 2, player);
+        
+        // ------------------
+        // LET VIRULENT / DRAW
+        // CHAIN RESOLVE
+        // ------------------
+        await Cmd.CustomScaledWait(
+            0.2f,
+            0.35f
+        );
 
         // ------------------
         // EMPOWER (discard + sum)

@@ -51,5 +51,7 @@ public sealed class ForsakenFoulBulwarkPower
         }
     }
     
+    
+    
 
 }

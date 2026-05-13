@@ -15,8 +15,8 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 public sealed class ForsakenSummonGhoulCard
     : ForsakenModCard
 {
-    private const int BaseRaise = 4;
-    private const int UpgradeRaise = 2;
+    private const int BaseRaise = 5;
+    private const int UpgradeRaise = 3;
 
     public ForsakenSummonGhoulCard()
         : base(
@@ -92,13 +92,7 @@ public sealed class ForsakenSummonGhoulCard
                 ctx
             );
         }
-
-        // -------------------------------------------------
-        // BUFF ALL ACTIVE GHOULS
-        // -------------------------------------------------
-        queue.AddStacksToAll(
-            raiseAmount
-        );
+        
     }
 
     // -------------------------------------------------

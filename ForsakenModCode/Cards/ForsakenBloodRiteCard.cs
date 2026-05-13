@@ -1,20 +1,21 @@
-﻿using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Character;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
+using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenBloodRiteCard
+public sealed class
+    ForsakenBloodRiteCard
     : ForsakenModCard
 {
-    private const int BaseHeal = 1;
-    private const int UpgradeHeal = 1;
-
-    public ForsakenBloodRiteCard()
+    public
+        ForsakenBloodRiteCard()
         : base(
             cost: 1,
             type: CardType.Power,
@@ -24,35 +25,72 @@ public sealed class ForsakenBloodRiteCard
     }
 
     // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
-    {
-        var creature = this.Owner?.Creature;
-        if (creature == null)
-            return;
-
-        await PowerCmd.Apply<
-            ForsakenBloodRitePower>(
-            creature,
-            BaseHeal + (
-                this.IsUpgraded
-                    ? UpgradeHeal
-                    : 0
-            ),
-            creature,
-            this
-        );
-    }
-    
-    // -------------------------------------------------
     // TAGS
     // -------------------------------------------------
-    protected override HashSet<CardTag> CanonicalTags =>
-        new()
+    protected override
+        HashSet<CardTag>
+        CanonicalTags =>
+            new()
+            {
+                ForsakenTags
+                    .Blood
+            };
+
+    // -------------------------------------------------
+    // KEYWORDS
+    // -------------------------------------------------
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
+    {
+        get
         {
-            ForsakenTags.Blood
-        };
+            if (
+                this.IsUpgraded
+            )
+            {
+                yield return
+                    CardKeyword
+                        .Innate;
+            }
+        }
+    }
+
+    // -------------------------------------------------
+    // PLAY
+    // -------------------------------------------------
+    protected override
+        async Task OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
+    {
+        var creature =
+            this.Owner
+                ?.Creature;
+
+        if (
+            creature == null
+        )
+        {
+            return;
+        }
+
+        await PowerCmd
+            .Apply<
+                ForsakenBloodRitePower>(
+                creature,
+                1,
+                creature,
+                this
+            );
+    }
+
+    // -------------------------------------------------
+    // UPGRADE
+    // -------------------------------------------------
+    protected override
+        void OnUpgrade()
+    {
+        // Innate handled dynamically
+    }
 }

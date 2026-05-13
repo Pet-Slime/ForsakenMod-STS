@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using ForsakenMod.ForsakenModCode.Ghouls;
 using HarmonyLib;
 using Godot;
 
@@ -47,6 +48,16 @@ public static class ForsakenUiAttachPatch
 
         if (player == null)
             return;
+        
+        // =====================================================
+// RESET GHOULS FOR NEW COMBAT
+// =====================================================
+        var queue =
+            GhoulComponent.GetOrCreate(
+                player.Creature
+            );
+
+        queue.ResetForCombatEnd();
 
         // -----------------------------
         // FORSAKEN ONLY

@@ -1,17 +1,23 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
-using ForsakenMod.ForsakenModCode.Character;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
-public sealed class ForsakenPurgatoryCard : ForsakenModCard
+public sealed class
+    ForsakenPurgatoryCard
+    : ForsakenModCard
 {
-    public ForsakenPurgatoryCard()
+    private const int
+        DiscardThreshold =
+            15;
+
+    public
+        ForsakenPurgatoryCard()
         : base(
             3,
             CardType.Skill,
@@ -23,32 +29,66 @@ public sealed class ForsakenPurgatoryCard : ForsakenModCard
     // ------------------
     // KEYWORDS
     // ------------------
-    public override IEnumerable<CardKeyword> CanonicalKeywords
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
     {
         get
         {
-            yield return CardKeyword.Exhaust;
+            // Always Exhaust
+            yield return
+                CardKeyword
+                    .Exhaust;
+
+            // Upgrade gains Retain
+            if (
+                this.IsUpgraded
+            )
+            {
+                yield return
+                    CardKeyword
+                        .Retain;
+            }
         }
     }
 
     // ------------------
     // COST MODIFIER
     // ------------------
-    public override bool TryModifyEnergyCostInCombat(
-        CardModel card,
-        decimal currentCost,
-        out decimal modifiedCost)
+    public override bool
+        TryModifyEnergyCostInCombat(
+            CardModel card,
+            decimal currentCost,
+            out decimal modifiedCost)
     {
-        modifiedCost = currentCost;
+        modifiedCost =
+            currentCost;
 
-        if (card != this)
-            return false;
-
-        var discard = PileType.Discard.GetPile(this.Owner);
-
-        if (discard.Cards.Count >= 15)
+        if (
+            card != this
+        )
         {
-            modifiedCost = 0;
+            return false;
+        }
+
+        var discard =
+            PileType
+                .Discard
+                .GetPile(
+                    this.Owner
+                );
+
+        if (
+            discard
+                .Cards
+                .Count
+            >=
+            DiscardThreshold
+        )
+        {
+            modifiedCost =
+                0;
+
             return true;
         }
 
@@ -58,35 +98,67 @@ public sealed class ForsakenPurgatoryCard : ForsakenModCard
     // ------------------
     // EFFECT
     // ------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override
+        async Task OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        var drawPile = PileType.Draw.GetPile(this.Owner);
+        var drawPile =
+            PileType
+                .Draw
+                .GetPile(
+                    this.Owner
+                );
 
-        int amount = drawPile.Cards.Count;
+        int amount =
+            drawPile
+                .Cards
+                .Count;
 
-        if (amount <= 0)
+        if (
+            amount <= 0
+        )
+        {
             return;
+        }
 
-        await CardPileCmd.Draw(
-            ctx,
-            amount,
-            this.Owner
-        );
+        await CardPileCmd
+            .Draw(
+                ctx,
+                amount,
+                this.Owner
+            );
     }
-    
-    public bool ShouldApplyGoldGlow(CardModel card)
+
+    // ------------------
+    // GOLD GLOW
+    // ------------------
+    public bool
+        ShouldApplyGoldGlow(
+            CardModel card)
     {
-        var discard = PileType.Discard.GetPile(this.Owner);
-        return discard.Cards.Count >= 15;
+        var discard =
+            PileType
+                .Discard
+                .GetPile(
+                    this.Owner
+                );
+
+        return
+            discard
+                .Cards
+                .Count
+            >=
+            DiscardThreshold;
     }
 
     // ------------------
     // UPGRADE
     // ------------------
-    protected override void OnUpgrade()
+    protected override
+        void OnUpgrade()
     {
-        this.RemoveKeyword(CardKeyword.Exhaust);
+        // handled dynamically
+        // through CanonicalKeywords
     }
 }

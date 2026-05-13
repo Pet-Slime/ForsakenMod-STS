@@ -1,29 +1,71 @@
 ﻿using System.Threading.Tasks;
+
 using BaseLib.Abstracts;
+
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
 
-public sealed class ForsakenBloodAuraPower : CustomPowerModel
+public sealed class
+    ForsakenBloodAuraPower
+    : CustomPowerModel
 {
-    public override PowerType Type => PowerType.Buff;
+    public override PowerType
+        Type =>
+        PowerType.Buff;
 
-    public override PowerStackType StackType => PowerStackType.Single;
+    public override
+        PowerStackType
+        StackType =>
+        PowerStackType.Counter;
 
-    public override async Task AfterSideTurnStart(
-        CombatSide side,
-        CombatState combatState)
+    public override bool
+        ShouldScaleInMultiplayer =>
+        true;
+
+    // -------------------------------------------------
+    // TURN END
+    // -------------------------------------------------
+    public override async Task
+        AfterTurnEnd(
+            PlayerChoiceContext ctx,
+            CombatSide side)
     {
-        if (side != this.Owner.Side)
+        // -----------------------------
+        // ONLY OWNER TURN
+        // -----------------------------
+        if (
+            side
+            != this.Owner.Side
+            || this.Owner.IsDead
+        )
+        {
             return;
+        }
 
-        await CreatureCmd.Heal(
-            this.Owner,
-            this.Amount
-        );
+        // -----------------------------
+        // VFX FLASH
+        // -----------------------------
+        this.Flash();
+
+        // -----------------------------
+        // HEAL
+        // -----------------------------
+        await CreatureCmd
+            .Heal(
+                this.Owner,
+                this.Amount
+            );
+
+        // -----------------------------
+        // TICK DOWN
+        // -----------------------------
+        await PowerCmd
+            .Decrement(
+                this
+            );
     }
 }

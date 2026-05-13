@@ -14,12 +14,7 @@ public static class RaiseHelper
             return baseValue;
 
         int value = baseValue;
-
-        var aura = creature.GetPower<ForsakenDeathAuraPower>();
-        if (aura != null)
-        {
-            value += (int)aura.Amount;
-        }
+        
 
         return value < 0 ? 0 : value;
     }

@@ -15,8 +15,8 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenCorpseWallCard : ForsakenModCard
 {
-    private const int BaseBlock = 10;
-    private const int UpgradeBlock = 2;
+    private const int BaseBlock = 11;
+    private const int UpgradeBlock = 4;
 
     private const int RaiseAmount = 4;
 

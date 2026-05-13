@@ -18,10 +18,7 @@ public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
         : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
-
-    // -------------------------------------------------
-    // RED GLOW (like BoneShards)
-    // -------------------------------------------------
+    
     protected override bool ShouldGlowRedInternal
     {
         get
@@ -33,7 +30,7 @@ public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
     }
 
     // -------------------------------------------------
-    // HOVER PREVIEW (like CloakAndDagger, but dynamic)
+    // HOVER PREVIEW 
     // -------------------------------------------------
     protected override IEnumerable<IHoverTip> ExtraHoverTips
     {

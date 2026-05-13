@@ -46,15 +46,7 @@ public static class GhoulTurnPatch
                     new ThrowingPlayerChoiceContext()
                 )
             );
-
-            // ------------------
-            // PASSIVES
-            // ------------------
-            TaskHelper.RunSafely(
-                queue.AfterTurnStart(
-                    new ThrowingPlayerChoiceContext()
-                )
-            );
+            
         }
     }
 

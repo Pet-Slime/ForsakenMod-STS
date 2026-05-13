@@ -71,12 +71,21 @@ public sealed class ForsakenPlagueStrikeCard : ForsakenModCard
         // ------------------
         if (play.Target != null)
         {
-            await CreatureCmd.Damage(
-                ctx,
-                play.Target,
-                this.DynamicVars.Damage,
-                this.Owner.Creature,
-                this);
+            await DamageCmd
+                .Attack(
+                    this.DynamicVars
+                        .Damage
+                        .BaseValue
+                )
+                .FromCard(
+                    this
+                )
+                .Targeting(
+                    play.Target
+                )
+                .Execute(
+                    ctx
+                );
         }
 
         // ------------------

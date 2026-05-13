@@ -49,32 +49,58 @@ public sealed class ForsakenBloodPactCard : ForsakenModCard
         CardPlay play)
     {
         // ------------------
+        // DRAW FIRST
+        // ------------------
+        await CardPileCmd.Draw(
+            ctx,
+            1,
+            this.Owner
+        );
+
+        // ------------------
+        // LET VIRULENT / DRAW
+        // CHAIN RESOLVE
+        // ------------------
+        await Cmd.CustomScaledWait(
+            0.2f,
+            0.35f
+        );
+
+        // ------------------
         // BASE BLOCK
         // ------------------
-        decimal totalBlock = 7M;
+        decimal totalBlock =
+            5M;
 
         // ------------------
         // EMPOWER
         // ------------------
-        int empowerValue = await DiscardValueHelper.DiscardAndSum(
-            ctx,
-            this.Owner,
-            _empowerCount,
-            this);
+        int empowerValue =
+            await DiscardValueHelper
+                .DiscardAndSum(
+                    ctx,
+                    this.Owner,
+                    _empowerCount,
+                    this
+                );
 
         if (empowerValue > 0)
         {
-            totalBlock += empowerValue * _multiplier;
+            totalBlock +=
+                empowerValue
+                * _multiplier;
         }
 
         // ------------------
-        // SINGLE BLOCK INSTANCE
+        // BLOCK
         // ------------------
-        await CreatureCmd.GainBlock(
-            this.Owner.Creature,
-            totalBlock,
-            ValueProp.Move,
-            play);
+        await CreatureCmd
+            .GainBlock(
+                this.Owner.Creature,
+                totalBlock,
+                ValueProp.Move,
+                play
+            );
     }
 
     protected override void OnUpgrade()

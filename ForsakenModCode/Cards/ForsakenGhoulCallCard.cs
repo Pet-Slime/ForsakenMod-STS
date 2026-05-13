@@ -19,7 +19,7 @@ public sealed class ForsakenGhoulCallCard
     public ForsakenGhoulCallCard()
         : base(
             cost: 1,
-            type: CardType.Skill,
+            type: CardType.Power,
             rarity: CardRarity.Uncommon,
             target: TargetType.Self)
     {
@@ -58,7 +58,9 @@ public sealed class ForsakenGhoulCallCard
             creature,
             this
         );
+        
     }
+    
 
     // -------------------------------------------------
     // UPGRADE

@@ -20,7 +20,7 @@ public sealed class ForsakenMassGraveCard
 
     public ForsakenMassGraveCard()
         : base(
-            1,
+            2,
             CardType.Skill,
             CardRarity.Common,
             TargetType.Self)
@@ -39,21 +39,7 @@ public sealed class ForsakenMassGraveCard
             yield return CardKeyword.Exhaust;
         }
     }
-
-    // -------------------------------------------------
-    // TAGS
-    // -------------------------------------------------
-    protected override HashSet<CardTag>
-        CanonicalTags
-    {
-        get
-        {
-            return new()
-            {
-                ForsakenTags.Blood
-            };
-        }
-    }
+    
 
     // -------------------------------------------------
     // VARIABLES

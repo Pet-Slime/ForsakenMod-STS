@@ -10,16 +10,30 @@ using ForsakenMod.ForsakenModCode.Ghouls;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
-public sealed class ForsakenSoulHarvestCard
+public sealed class
+    ForsakenSoulHarvestCard
     : ForsakenModCard
 {
-    private const int BaseEnergy = 5;
-    private const int UpgradeEnergy = 1;
+    private const int
+        BaseEnergy =
+            4;
 
-    public ForsakenSoulHarvestCard()
+    private const int
+        UpgradeEnergy =
+            1;
+
+    private const int
+        BaseDraw =
+            2;
+
+    private const int
+        UpgradeDraw =
+            1;
+
+    public
+        ForsakenSoulHarvestCard()
         : base(
-            3,
+            1,
             CardType.Skill,
             CardRarity.Rare,
             TargetType.Self)
@@ -29,14 +43,21 @@ public sealed class ForsakenSoulHarvestCard
     // -------------------------------------------------
     // VARIABLES
     // -------------------------------------------------
-    protected override IEnumerable<DynamicVar>
+    protected override
+        IEnumerable<DynamicVar>
         CanonicalVars
     {
         get
         {
-            yield return new EnergyVar(
-                BaseEnergy
-            );
+            yield return
+                new EnergyVar(
+                    BaseEnergy
+                );
+
+            yield return
+                new CardsVar(
+                    BaseDraw
+                );
         }
     }
 
@@ -49,42 +70,64 @@ public sealed class ForsakenSoulHarvestCard
         get
         {
             var creature =
-                this.Owner?.Creature;
+                this.Owner
+                    ?.Creature;
 
-            if (creature == null)
+            if (
+                creature == null
+            )
+            {
                 return false;
+            }
 
             var queue =
-                GhoulComponent.Get(
-                    creature
-                );
+                GhoulComponent
+                    .Get(
+                        creature
+                    );
 
-            return queue == null
-                || queue.Ghouls.Count == 0;
+            return
+                queue == null
+                ||
+                queue
+                    .Ghouls
+                    .Count
+                == 0;
         }
     }
 
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override
+        async Task OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
         var creature =
-            this.Owner?.Creature;
+            this.Owner
+                ?.Creature;
 
-        if (creature == null)
+        if (
+            creature == null
+        )
+        {
             return;
+        }
 
         var queue =
-            GhoulComponent.Get(
-                creature
-            );
+            GhoulComponent
+                .Get(
+                    creature
+                );
 
         if (
             queue == null
-            || queue.Ghouls.Count == 0
+            ||
+            queue
+                .Ghouls
+                .Count
+            == 0
         )
         {
             return;
@@ -99,13 +142,27 @@ public sealed class ForsakenSoulHarvestCard
             );
 
         // ------------------
+        // DRAW
+        // ------------------
+        await CardPileCmd
+            .Draw(
+                ctx,
+                this
+                    .DynamicVars
+                    .Cards
+                    .BaseValue,
+                this.Owner
+            );
+
+        // ------------------
         // GAIN ENERGY
         // ------------------
         await PlayerCmd
             .GainEnergy(
-                this.DynamicVars
+                this
+                    .DynamicVars
                     .Energy
-                    .IntValue,
+                    .BaseValue,
                 this.Owner
             );
     }
@@ -113,12 +170,21 @@ public sealed class ForsakenSoulHarvestCard
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override void OnUpgrade()
+    protected override
+        void OnUpgrade()
     {
-        this.DynamicVars
+        this
+            .DynamicVars
             .Energy
             .UpgradeValueBy(
                 UpgradeEnergy
+            );
+
+        this
+            .DynamicVars
+            .Cards
+            .UpgradeValueBy(
+                UpgradeDraw
             );
     }
 }
