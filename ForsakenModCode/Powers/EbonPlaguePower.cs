@@ -18,7 +18,7 @@ public sealed class EbonPlaguePower : PlaguePower
     public EbonPlaguePower() : base()
     {
     }
-    
+
 
     public override async Task BeforeDamageReceived(
         PlayerChoiceContext ctx,
@@ -103,3 +103,4 @@ public sealed class EbonPlaguePower : PlaguePower
                 );
         }
     }
+}

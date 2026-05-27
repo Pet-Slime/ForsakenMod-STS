@@ -27,8 +27,7 @@ public sealed class
             2;
 
     public
-        ForsakenTheBlightCard
-        ()
+        ForsakenTheBlightCard()
         : base(
             4,
             CardType.Attack,
@@ -63,12 +62,17 @@ public sealed class
     {
         get
         {
-            yield return CardKeyword.Exhaust;
+            yield return
+                CardKeyword
+                    .Exhaust;
+
             if (
                 this.IsUpgraded
             )
             {
-                yield return CardKeyword.Retain;
+                yield return
+                    CardKeyword
+                        .Retain;
             }
         }
     }
@@ -76,20 +80,17 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
+    protected override async Task
+        OnPlay(
             PlayerChoiceContext ctx,
             CardPlay play)
     {
-        var owner =
-            this.Owner;
-
-        var target =
-            play.Target;
-
         if (
-            owner == null
-            || target == null
+            play.Target
+            is not
+            {
+                IsAlive: true
+            } target
         )
         {
             return;
@@ -102,7 +103,7 @@ public sealed class
             PileType
                 .Exhaust
                 .GetPile(
-                    owner
+                    this.Owner
                 )
                 .Cards
                 .Where(
@@ -133,13 +134,11 @@ public sealed class
 
         // -----------------------------
         // VIRULENT COUNT
-        // THIS COMBAT
         // -----------------------------
         int triggerCount =
             VirulentTrackerHelper
                 .GetTriggers();
 
-        // safety cap
         triggerCount =
             System.Math
                 .Min(
@@ -148,17 +147,14 @@ public sealed class
                 );
 
         if (
-            triggerCount
-            <= 0
+            triggerCount <= 0
         )
         {
             return;
         }
 
         // -----------------------------
-        // TARGET MAY HAVE
-        // DIED DURING
-        // VIRULENT CHAIN
+        // TARGET MAY HAVE DIED
         // -----------------------------
         if (
             !target
@@ -198,8 +194,8 @@ public sealed class
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
         this
             .DynamicVars

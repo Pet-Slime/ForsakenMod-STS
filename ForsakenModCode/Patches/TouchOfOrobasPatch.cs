@@ -17,33 +17,28 @@ namespace ForsakenMod.ForsakenModCode.Patches;
 public static class
     ForsakenOrobasPatch
 {
-    [HarmonyPrefix]
-    public static bool
-        Prefix(
+    [HarmonyPostfix]
+    public static void
+        Postfix(
             RelicModel starterRelic,
-            ref RelicModel
-                __result)
+            ref RelicModel result)
     {
         // ------------------
         // FORSAKEN RELIC
         // ------------------
         if (
             starterRelic
-            is ForsakenPlagueRelic
+            is not
+            ForsakenPlagueRelic
         )
         {
-            __result =
-                ModelDb
-                    .Relic<
-                        ForsakenPlagueRelicUpgraded>()
-                    .ToMutable();
-
-            return false;
+            return;
         }
 
-        // ------------------
-        // VANILLA
-        // ------------------
-        return true;
+        result =
+            ModelDb
+                .Relic<
+                    ForsakenPlagueRelicUpgraded>()
+                .ToMutable();
     }
 }

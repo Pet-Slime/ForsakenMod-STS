@@ -1,51 +1,69 @@
 ﻿using System.Threading.Tasks;
 
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
-using ForsakenMod.ForsakenModCode.Ghouls;
-using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Cards;
+using MegaCrit.Sts2.Core.Models;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
 
-
-public sealed class ForsakenGraveInvocationPower
+public sealed class
+    ForsakenGraveInvocationPower
     : ForsakenModPower
 {
     // -------------------------------------------------
     // POWER TYPE
     // -------------------------------------------------
-    public override PowerType Type
+    public override PowerType
+        Type
         => PowerType.Buff;
 
-    public override PowerStackType StackType
+    public override PowerStackType
+        StackType
         => PowerStackType.Counter;
 
     // -------------------------------------------------
-    // AFTER CARD PLAYED
+    // AFTER CARD DISCARDED
     // -------------------------------------------------
-    public override async Task AfterCardPlayed(
-        PlayerChoiceContext ctx,
-        CardPlay cardPlay)
+    public override async Task
+        AfterCardDiscarded(
+            PlayerChoiceContext ctx,
+            CardModel card)
     {
         // ------------------
         // OWNER CHECK
         // ------------------
         if (
-            cardPlay.Card.Owner?.Creature
-            != this.Owner
+            card.Owner
+            != this.Owner.Player
         )
         {
             return;
         }
 
         // ------------------
-        // POWER CHECK
+        // TURN CHECK
+        // (matches Tingsha)
         // ------------------
         if (
-            cardPlay.Card.Type
-            != CardType.Power
+            this.Owner.Side
+            != this.Owner
+                .CombatState
+                .CurrentSide
+        )
+        {
+            return;
+        }
+
+        var combat =
+            this.CombatState;
+
+        if (
+            combat
+            == null
         )
         {
             return;
@@ -54,24 +72,36 @@ public sealed class ForsakenGraveInvocationPower
         this.Flash();
 
         // ------------------
-        // RAISE
+        // CREATE PLAGUE
         // ------------------
-        int raiseAmount =
-            RaiseHelper.GetModifiedRaise(
-                this.Owner,
-                this.Amount
-            );
+        var plague =
+            combat.CreateCard<
+                ForsakenUndeathPlagueCard>(
+                this.Owner.Player
+            ); 
+        // ------------------
+        // UPGRADE VERSION
+        // ------------------
+        if (
+            this.Amount
+            >= 2
+        )
+        {
+            plague
+                .UpgradeInternal();
 
-        var queue =
-            GhoulComponent.GetOrCreate(
-                this.Owner
-            );
+            plague
+                .FinalizeUpgradeInternal();
+        }
 
-        await queue.Channel(
-            new GhoulModel(
-                raiseAmount
-            ),
-            ctx
-        );
+        CardCmd
+            .PreviewCardPileAdd(
+                await CardPileCmd
+                    .AddGeneratedCardToCombat(
+                        plague,
+                        PileType.Hand,
+                        true
+                    )
+            );
     }
 }

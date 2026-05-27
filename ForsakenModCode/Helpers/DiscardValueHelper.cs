@@ -4,154 +4,395 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+
+using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
 /// <summary>
 /// Helper methods for effects that discard cards
 /// and use their total cost as a value.
-/// 
-/// Empower cards will commonly use this.
 /// </summary>
-public static class DiscardValueHelper
+public static class
+    DiscardValueHelper
 {
-    /// <summary>
-    /// Returns the discard value of a card.
-    ///
-    /// Rules:
-    /// - X cost cards = 0
-    /// - Negative/unplayable costs = 0
-    /// - Uses TRUE resolved cost in combat (includes TryModifyEnergyCostInCombat)
-    /// </summary>
-    public static int GetDiscardValue(CardModel card)
+    // -------------------------------------------------
+    // DISCARD VALUE
+    // -------------------------------------------------
+    public static int
+        GetDiscardValue(
+            CardModel card)
     {
         // X-cost cards contribute 0
-        if (card.EnergyCost.CostsX)
+        if (
+            card
+                .EnergyCost
+                .CostsX
+        )
+        {
             return 0;
+        }
 
         int cost;
 
-        // ✅ If in combat → use TRUE final cost (includes all modifiers)
-        if (card.CombatState != null)
+        // Use TRUE resolved cost in combat
+        if (
+            card.CombatState
+            != null
+        )
         {
-            cost = card.EnergyCost.GetResolved();
+            cost =
+                card
+                    .EnergyCost
+                    .GetResolved();
         }
         else
         {
-            // ⚠️ Fallback (preview / non-combat safety)
-            cost = card.EnergyCost.GetWithModifiers(CostModifiers.All);
+            cost =
+                card
+                    .EnergyCost
+                    .GetWithModifiers(
+                        CostModifiers.All
+                    );
         }
 
-        // Prevent negatives
-        return cost < 0 ? 0 : cost;
+        return
+            cost < 0
+                ? 0
+                : cost;
     }
 
-    /// <summary>
-    /// Player may discard UP TO maxCards from hand.
-    /// Returns the total summed discard value.
-    ///
-    /// Example:
-    /// maxCards = 2
-    /// Player discards a 2-cost and 1-cost card
-    /// Returns 3
-    /// </summary>
-    public static async Task<int> DiscardAndSum(
-        PlayerChoiceContext ctx,
-        Player owner,
-        int maxCards,
-        AbstractModel? source = null)
+    // -------------------------------------------------
+    // DISCARD + SUM
+    // -------------------------------------------------
+    public static async Task<int>
+        DiscardAndSum(
+            PlayerChoiceContext ctx,
+            Player owner,
+            int maxCards,
+            AbstractModel? source =
+                null)
     {
-        // Find hand pile
-        var hand = owner.Piles.First(p => p.Type == PileType.Hand);
+        var hand =
+            owner
+                .Piles
+                .First(
+                    p =>
+                        p.Type
+                        ==
+                        PileType.Hand
+                );
 
-        // No cards in hand = no effect
-        if (hand.Cards.Count == 0)
-            return 0;
-
-        // Cannot discard more than hand size
-        int allowed = maxCards;
-
-        if (allowed > hand.Cards.Count)
-            allowed = hand.Cards.Count;
-
-        // Safety check
-        if (allowed <= 0)
-            return 0;
-
-        // Select 0 to allowed cards
-        var selected = await CardSelectCmd.FromHandForDiscard(
-            ctx,
-            owner,
-            new CardSelectorPrefs(
-                CardSelectorPrefs.DiscardSelectionPrompt,
-                0,          // minimum picks
-                allowed),   // maximum picks
-            null!,
-            source!);
-
-        int total = 0;
-
-        // Sum values, then discard each selected card
-        foreach (var card in selected)
+        if (
+            hand.Cards.Count
+            == 0
+        )
         {
-            total += GetDiscardValue(card);
-            await CardCmd.Discard(ctx, card);
+            return 0;
+        }
+
+        int allowed =
+            System.Math.Min(
+                maxCards,
+                hand.Cards.Count
+            );
+
+        if (
+            allowed <= 0
+        )
+        {
+            return 0;
+        }
+
+        var selected =
+            await CardSelectCmd
+                .FromHandForDiscard(
+                    ctx,
+                    owner,
+                    new CardSelectorPrefs(
+                        CardSelectorPrefs
+                            .DiscardSelectionPrompt,
+                        0,
+                        allowed
+                    ),
+                    null!,
+                    source!
+                );
+
+        int total =
+            0;
+
+        foreach (
+            var card
+            in selected
+        )
+        {
+            total +=
+                GetDiscardValue(
+                    card
+                );
+
+            await CardCmd
+                .Discard(
+                    ctx,
+                    card
+                );
+
+            // ------------------
+            // DARK WHISPERS
+            // ------------------
+            var creature =
+                owner
+                    ?.Creature;
+
+            if (
+                creature
+                != null
+            )
+            {
+                var darkWhispers =
+                    creature
+                        .GetPower<
+                            ForsakenDarkWhispersPower>();
+
+                if (
+                    darkWhispers
+                    != null
+                )
+                {
+                    await darkWhispers
+                        .OnCardDiscarded(
+                            ctx,
+                            card
+                        );
+                }
+            }
         }
 
         return total;
     }
 
-    /// <summary>
-    /// Player repeatedly discards until total cost
-    /// reaches at least minimumTotal.
-    ///
-    /// Returns final total.
-    ///
-    /// Example:
-    /// Need 4 total
-    /// Discard 2, then 1, then 2
-    /// Returns 5
-    /// </summary>
-    public static async Task<int> DiscardUntilTotal(
-        PlayerChoiceContext ctx,
-        Player owner,
-        int minimumTotal,
-        AbstractModel? source = null)
+    // -------------------------------------------------
+    // DISCARD UNTIL TOTAL
+    // -------------------------------------------------
+    public static async Task<int>
+        DiscardUntilTotal(
+            PlayerChoiceContext ctx,
+            Player owner,
+            int minimumTotal,
+            AbstractModel? source =
+                null)
     {
-        var hand = owner.Piles.First(p => p.Type == PileType.Hand);
+        var hand =
+            owner
+                .Piles
+                .First(
+                    p =>
+                        p.Type
+                        ==
+                        PileType.Hand
+                );
 
-        if (hand.Cards.Count == 0)
-            return 0;
-
-        int runningTotal = 0;
-
-        while (runningTotal < minimumTotal &&
-               hand.Cards.Count > 0)
+        if (
+            hand.Cards.Count
+            == 0
+        )
         {
-            // Choose exactly 1 each loop
-            var selected = await CardSelectCmd.FromHandForDiscard(
-                ctx,
-                owner,
-                new CardSelectorPrefs(
-                    CardSelectorPrefs.DiscardSelectionPrompt,
-                    1,
-                    1),
-                null!,
-                source!);
+            return 0;
+        }
 
-            var card = selected.FirstOrDefault();
+        int runningTotal =
+            0;
 
-            // If cancelled somehow, stop
-            if (card == null)
+        while (
+            runningTotal
+            <
+            minimumTotal
+            &&
+            hand.Cards.Count
+            > 0
+        )
+        {
+            var selected =
+                await CardSelectCmd
+                    .FromHandForDiscard(
+                        ctx,
+                        owner,
+                        new CardSelectorPrefs(
+                            CardSelectorPrefs
+                                .DiscardSelectionPrompt,
+                            1,
+                            1
+                        ),
+                        null!,
+                        source!
+                    );
+
+            var card =
+                selected
+                    .FirstOrDefault();
+
+            if (
+                card == null
+            )
+            {
                 break;
+            }
 
-            runningTotal += GetDiscardValue(card);
+            runningTotal +=
+                GetDiscardValue(
+                    card
+                );
 
-            await CardCmd.Discard(ctx, card);
+            await CardCmd
+                .Discard(
+                    ctx,
+                    card
+                );
+
+            // ------------------
+            // DARK WHISPERS
+            // ------------------
+            var creature =
+                owner
+                    ?.Creature;
+
+            if (
+                creature
+                != null
+            )
+            {
+                var darkWhispers =
+                    creature
+                        .GetPower<
+                            ForsakenDarkWhispersPower>();
+
+                if (
+                    darkWhispers
+                    != null
+                )
+                {
+                    await darkWhispers
+                        .OnCardDiscarded(
+                            ctx,
+                            card
+                        );
+                }
+            }
         }
 
         return runningTotal;
+    }
+
+    // -------------------------------------------------
+    // DISCARD CARDS
+    // -------------------------------------------------
+    public static async Task<
+        List<CardModel>>
+        DiscardCards(
+            PlayerChoiceContext ctx,
+            Player owner,
+            int maxCards,
+            AbstractModel? source =
+                null)
+    {
+        var hand =
+            owner
+                .Piles
+                .First(
+                    p =>
+                        p.Type
+                        ==
+                        PileType.Hand
+                );
+
+        if (
+            hand.Cards.Count
+            == 0
+        )
+        {
+            return [];
+        }
+
+        int allowed =
+            System.Math.Min(
+                maxCards,
+                hand.Cards.Count
+            );
+
+        if (
+            allowed <= 0
+        )
+        {
+            return [];
+        }
+
+        var selected =
+            (
+                await CardSelectCmd
+                    .FromHandForDiscard(
+                        ctx,
+                        owner,
+                        new CardSelectorPrefs(
+                            CardSelectorPrefs
+                                .DiscardSelectionPrompt,
+                            0,
+                            allowed
+                        ),
+                        null!,
+                        source!
+                    )
+            )
+            .ToList();
+
+        foreach (
+            var card
+            in selected
+        )
+        {
+            await CardCmd
+                .Discard(
+                    ctx,
+                    card
+                );
+
+            // ------------------
+            // DARK WHISPERS
+            // ------------------
+            var creature =
+                owner
+                    ?.Creature;
+
+            if (
+                creature
+                != null
+            )
+            {
+                var darkWhispers =
+                    creature
+                        .GetPower<
+                            ForsakenDarkWhispersPower>();
+
+                if (
+                    darkWhispers
+                    != null
+                )
+                {
+                    await darkWhispers
+                        .OnCardDiscarded(
+                            ctx,
+                            card
+                        );
+                }
+            }
+        }
+
+        return
+            selected;
+        
     }
 }

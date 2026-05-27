@@ -37,16 +37,12 @@ public sealed class
     protected override
         HashSet<CardTag>
         CanonicalTags
-    {
-        get
+        =>
+        new()
         {
-            return new
-                HashSet<CardTag>
-            {
-                ForsakenTags.Blood
-            };
-        }
-    }
+            ForsakenTags
+                .Blood
+        };
 
     // -------------------------------------------------
     // VARIABLES
@@ -59,7 +55,7 @@ public sealed class
         {
             yield return
                 new DamageVar(
-                    16,
+                    15,
                     ValueProp.Move
                 );
         }
@@ -68,11 +64,23 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
+    protected override async Task
+        OnPlay(
             PlayerChoiceContext ctx,
             CardPlay play)
     {
+        var combat =
+            this.CombatState;
+
+        var owner =
+            this.Owner;
+
+        if (
+            combat == null
+        )
+        {
+            return;
+        }
         // -----------------------------
         // DAMAGE ALL ENEMIES
         // -----------------------------
@@ -87,7 +95,7 @@ public sealed class
                 this
             )
             .TargetingAllOpponents(
-                this.CombatState
+                combat
             )
             .WithHitFx(
                 "vfx/vfx_attack_slash"
@@ -95,16 +103,6 @@ public sealed class
             .Execute(
                 ctx
             );
-
-        var combat =
-            this.CombatState;
-
-        if (
-            combat == null
-        )
-        {
-            return;
-        }
 
         // -----------------------------
         // CREATE BLOOD PLAGUES
@@ -122,7 +120,7 @@ public sealed class
                 combat
                     .CreateCard<
                         ForsakenBloodPlagueCard>(
-                        this.Owner
+                        owner
                     );
 
             if (
@@ -150,7 +148,7 @@ public sealed class
         }
 
         // -----------------------------
-        // SHOW GENERATION PREVIEW
+        // SHOW PREVIEW
         // -----------------------------
         CardCmd
             .PreviewCardPileAdd(
@@ -177,17 +175,13 @@ public sealed class
         get
         {
             var combat =
-                this
-                    .CombatState;
+                this.CombatState;
 
             var owner =
-                this
-                    .Owner;
+                this.Owner;
 
             if (
                 combat == null
-                ||
-                owner == null
             )
             {
                 yield break;
@@ -221,8 +215,8 @@ public sealed class
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
         this
             .DynamicVars
@@ -232,6 +226,6 @@ public sealed class
             );
 
         _bloodPlagues =
-            4;
+            3;
     }
 }

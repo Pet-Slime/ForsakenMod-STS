@@ -1,50 +1,118 @@
-﻿using MegaCrit.Sts2.Core.Commands;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
-namespace ForsakenMod.ForsakenModCode.Cards
+namespace ForsakenMod.ForsakenModCode.Cards;
+
+public sealed class
+    ForsakenStrikeCard
+    : ForsakenModCard
 {
-    public class ForsakenStrikeCard : ForsakenModCard
+    private const int
+        Damage =
+            6;
+
+    private const int
+        UpgradeDamage =
+            3;
+
+    public
+        ForsakenStrikeCard()
+        : base(
+            1,
+            CardType.Attack,
+            CardRarity.Basic,
+            TargetType.AnyEnemy)
     {
-        private const int Damage = 6;
-        private const int UpgradeDamage = 3;
+    }
 
-        public ForsakenStrikeCard()
-            : base(1, CardType.Attack, CardRarity.Basic, TargetType.AnyEnemy)
+    // -------------------------------------------------
+    // TAGS
+    // -------------------------------------------------
+    protected override
+        HashSet<CardTag>
+        CanonicalTags
+        =>
+        new()
         {
-        }
+            CardTag
+                .Strike
+        };
 
-        protected override HashSet<CardTag> CanonicalTags =>
-            new HashSet<CardTag>
+    // -------------------------------------------------
+    // VARIABLES
+    // -------------------------------------------------
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
+    {
+        get
+        {
+            yield return
+                new DamageVar(
+                    Damage,
+                    ValueProp.Move
+                );
+        }
+    }
+
+    // -------------------------------------------------
+    // PLAY
+    // -------------------------------------------------
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
+    {
+        if (
+            play.Target
+            is not
             {
-                CardTag.Strike
-            };
-
-        protected override IEnumerable<DynamicVar> CanonicalVars
+                IsAlive: true
+            } target
+        )
         {
-            get
-            {
-                yield return new DamageVar(Damage, ValueProp.Move);
-            }
+            return;
         }
 
-        protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
-        {
-            await CreatureCmd.Damage(
-                ctx,
-                play.Target,
-                this.DynamicVars.Damage,
-                this);
+        await DamageCmd
+            .Attack(
+                this
+                    .DynamicVars
+                    .Damage
+                    .BaseValue
+            )
+            .FromCard(
+                this
+            )
+            .Targeting(
+                target
+            )
+            .WithHitFx(
+                "vfx/vfx_attack_slash"
+            )
+            .Execute(
+                ctx
+            );
+    }
 
-        }
-
-        protected override void OnUpgrade()
-        {
-            this.DynamicVars.Damage.UpgradeValueBy(UpgradeDamage);
-        }
+    // -------------------------------------------------
+    // UPGRADE
+    // -------------------------------------------------
+    protected override void
+        OnUpgrade()
+    {
+        this
+            .DynamicVars
+            .Damage
+            .UpgradeValueBy(
+                UpgradeDamage
+            );
     }
 }

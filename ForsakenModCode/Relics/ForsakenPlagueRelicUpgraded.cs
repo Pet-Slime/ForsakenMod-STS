@@ -7,6 +7,8 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using ForsakenMod.ForsakenModCode.Ghouls;
 
 namespace ForsakenMod.ForsakenModCode.Relics;
 
@@ -67,5 +69,49 @@ public class ForsakenPlagueRelicUpgraded : ForsakenModRelic
             null,
             false
         );
+    }
+    // -------------------------------------------------
+// BEFORE TURN END
+// GHOUL ATTACKS
+// -------------------------------------------------
+    public override async Task
+        BeforeTurnEnd(
+            PlayerChoiceContext ctx,
+            CombatSide side)
+    {
+        // -----------------------------
+        // ONLY PLAYER TURN
+        // -----------------------------
+        if (
+            this.Owner
+                ?.Creature
+            == null
+        )
+        {
+            return;
+        }
+
+        if (
+            side
+            !=
+            this.Owner
+                .Creature
+                .Side
+        )
+        {
+            return;
+        }
+
+        var queue =
+            GhoulComponent
+                .GetOrCreate(
+                    this.Owner
+                        .Creature
+                );
+
+        await queue
+            .BeforeTurnEnd(
+                ctx
+            );
     }
 }

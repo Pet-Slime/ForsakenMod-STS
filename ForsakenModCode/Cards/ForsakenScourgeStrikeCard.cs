@@ -1,17 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
-
 
 public sealed class
     ForsakenScourgeStrikeCard
@@ -30,13 +27,18 @@ public sealed class
             TargetType.AnyEnemy)
     {
     }
+
     // ------------------
     // TAGS
     // ------------------
-    protected override HashSet<CardTag> CanonicalTags =>
+    protected override
+        HashSet<CardTag>
+        CanonicalTags
+        =>
         new()
         {
-            CardTag.Strike
+            CardTag
+                .Strike
         };
 
     // -------------------------------------------------
@@ -85,7 +87,8 @@ public sealed class
                             .Count(
                                 c =>
                                     c.Type
-                                    == CardType
+                                    ==
+                                    CardType
                                         .Skill
                             )
                 );
@@ -95,15 +98,21 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
+    protected override async Task
+        OnPlay(
             PlayerChoiceContext ctx,
             CardPlay play)
     {
-        ArgumentNullException
-            .ThrowIfNull(
-                play.Target
-            );
+        if (
+            play.Target
+            is not
+            {
+                IsAlive: true
+            } target
+        )
+        {
+            return;
+        }
 
         int hitCount =
             (int)(
@@ -115,7 +124,7 @@ public sealed class
                 ]
             )
             .Calculate(
-                play.Target
+                target
             );
 
         if (
@@ -139,7 +148,7 @@ public sealed class
                 this
             )
             .Targeting(
-                play.Target
+                target
             )
             .WithHitFx(
                 "vfx/vfx_attack_slash",
@@ -154,8 +163,8 @@ public sealed class
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
         this
             .DynamicVars

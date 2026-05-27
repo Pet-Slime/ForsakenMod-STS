@@ -1,12 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -15,7 +13,6 @@ using MegaCrit.Sts2.Core.ValueProps;
 using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
-
 
 public sealed class
     ForsakenPlagueBurstCard
@@ -28,7 +25,7 @@ public sealed class
     public
         ForsakenPlagueBurstCard()
         : base(
-            1,
+            2,
             CardType.Attack,
             CardRarity.Uncommon,
             TargetType.AnyEnemy)
@@ -64,18 +61,31 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
+    protected override async Task
+        OnPlay(
             PlayerChoiceContext ctx,
             CardPlay play)
     {
-        ArgumentNullException
-            .ThrowIfNull(
-                play.Target
-            );
+        if (
+            play.Target
+            is not
+            {
+                IsAlive: true
+            } target
+        )
+        {
+            return;
+        }
 
-        var target =
-            play.Target;
+        var combat =
+            this.CombatState;
+
+        if (
+            combat == null
+        )
+        {
+            return;
+        }
 
         // -----------------------------
         // PRIMARY HIT
@@ -116,50 +126,45 @@ public sealed class
                 );
 
         if (
-            plagueStacks
-            <= 0
+            plagueStacks <= 0
         )
         {
             return;
         }
 
-        int splashHits =
+        // -----------------------------
+// SPLASH DAMAGE
+// UNPOWERED
+// -----------------------------
+        decimal splashDamage =
+            this
+                .DynamicVars[
+                    SplashDamageKey
+                ]
+                .BaseValue
+            *
             plagueStacks;
 
-        // -----------------------------
-        // SPLASH DAMAGE
-        // -----------------------------
-        await DamageCmd
-            .Attack(
+        await CreatureCmd
+            .Damage(
+                ctx,
+                combat
+                    .HittableEnemies,
+                splashDamage,
+                ValueProp.Move
+                |
+                ValueProp.Unpowered,
+                this.Owner
+                    ?.Creature,
                 this
-                    .DynamicVars[
-                        SplashDamageKey
-                    ]
-                    .BaseValue
-            )
-            .WithHitCount(
-                splashHits
-            )
-            .FromCard(
-                this
-            )
-            .TargetingAllOpponents(
-                this
-                    .CombatState
-            )
-            .WithHitFx(
-                "vfx/vfx_bloody_impact"
-            )
-            .Execute(
-                ctx
             );
     }
 
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
         this
             .DynamicVars

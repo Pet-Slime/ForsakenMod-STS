@@ -71,8 +71,12 @@ public static class PlaguedHelper
         // ------------------
         // ADD TO HAND
         // ------------------
-        var handPile = PileType.Hand.GetPile(owner);
-        await CardPileCmd.Add(newCard, handPile);
+        await CardPileCmd
+            .AddGeneratedCardToCombat(
+                newCard,
+                PileType.Hand,
+                true
+            );
 
         GD.Print($"[Plagued] Source upgraded: {card.IsUpgraded}");
         GD.Print($"[Plagued] Created: {newCard.GetType().Name} (Upgraded: {newCard.IsUpgraded})");

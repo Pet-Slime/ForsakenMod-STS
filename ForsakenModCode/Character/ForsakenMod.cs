@@ -38,7 +38,7 @@ public class ForsakenMod : PlaceholderCharacterModel
 
     public override CharacterGender Gender => CharacterGender.Neutral;
 
-    public override int StartingHp => 70;
+    public override int StartingHp => 76;
 
     public override IEnumerable<CardModel> StartingDeck =>
     [

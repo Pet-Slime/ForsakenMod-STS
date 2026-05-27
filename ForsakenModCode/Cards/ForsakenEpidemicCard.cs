@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Powers;
+using MegaCrit.Sts2.Core.CardSelection;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -26,14 +27,14 @@ public sealed class
 
     private const int
         UpgradeAmount =
-            2;
+            1;
 
     public
         ForsakenEpidemicCard()
         : base(
             0,
             CardType.Skill,
-            CardRarity.Uncommon,
+            CardRarity.Common,
             TargetType.AllEnemies)
     {
     }
@@ -50,13 +51,13 @@ public sealed class
             yield return
                 new DynamicVar(
                     NecroticKey,
-                    4
+                    3
                 );
 
             yield return
                 new DynamicVar(
                     EbonKey,
-                    2
+                    1
                 );
         }
     }
@@ -105,70 +106,116 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
+   protected override
+    async Task OnPlay(
+        PlayerChoiceContext ctx,
+        CardPlay play)
+{
+    var owner =
+        this.Owner;
+
+    var creature =
+        owner
+            ?.Creature;
+
+    var combat =
+        this.CombatState;
+
+    if (
+        owner == null
+        ||
+        creature == null
+        ||
+        combat == null
+    )
     {
-        var combat =
-            this.CombatState;
-
-        if (
-            combat == null
-        )
-        {
-            return;
-        }
-
-        var enemies =
-            combat
-                .GetOpponentsOf(
-                    this.Owner
-                        .Creature
-                );
-
-        foreach (
-            var enemy
-            in enemies
-        )
-        {
-            if (
-                enemy is not
-                { IsAlive: true }
-            )
-            {
-                continue;
-            }
-
-            await PowerCmd
-                .Apply<
-                    NecroticPlaguePower>(
-                    enemy,
-                    this
-                        .DynamicVars[
-                            NecroticKey
-                        ]
-                        .IntValue,
-                    this.Owner
-                        .Creature,
-                    this
-                );
-
-            await PowerCmd
-                .Apply<
-                    EbonPlaguePower>(
-                    enemy,
-                    this
-                        .DynamicVars[
-                            EbonKey
-                        ]
-                        .IntValue,
-                    this.Owner
-                        .Creature,
-                    this
-                );
-        }
+        return;
     }
+
+    // ------------------
+    // DISCARD A CARD
+    // ------------------
+    var discarded =
+        (
+            await CardSelectCmd
+                .FromHandForDiscard(
+                    ctx,
+                    owner,
+                    new CardSelectorPrefs(
+                        CardSelectorPrefs
+                            .DiscardSelectionPrompt,
+                        1,
+                        1
+                    ),
+                    c =>
+                        c != this,
+                    this
+                )
+        )
+        .FirstOrDefault();
+
+    if (
+        discarded != null
+    )
+    {
+        await CardCmd
+            .Discard(
+                ctx,
+                discarded
+            );
+    }
+
+    // ------------------
+    // APPLY PLAGUES
+    // ------------------
+    var enemies =
+        combat
+            .GetOpponentsOf(
+                creature
+            );
+
+    foreach (
+        var enemy
+        in enemies
+    )
+    {
+        if (
+            enemy is not
+            {
+                IsAlive: true
+            }
+        )
+        {
+            continue;
+        }
+
+        await PowerCmd
+            .Apply<
+                NecroticPlaguePower>(
+                enemy,
+                this
+                    .DynamicVars[
+                        NecroticKey
+                    ]
+                    .IntValue,
+                creature,
+                this
+            );
+
+        await PowerCmd
+            .Apply<
+                EbonPlaguePower>(
+                enemy,
+                this
+                    .DynamicVars[
+                        EbonKey
+                    ]
+                    .IntValue,
+                creature,
+                this
+            );
+    }
+}
 
     // -------------------------------------------------
     // UPGRADE

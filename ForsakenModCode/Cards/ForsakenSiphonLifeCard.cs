@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -15,7 +16,6 @@ using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Interfaces;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
-
 
 public sealed class
     ForsakenSiphonLifeCard
@@ -77,12 +77,9 @@ public sealed class
     {
         get
         {
-            var owner =
-                this.Owner;
-
-            return owner == null
-                || !HasValidTarget(
-                    owner
+            return
+                !HasValidTarget(
+                    this.Owner
                 );
         }
     }
@@ -94,32 +91,14 @@ public sealed class
         ShouldApplyGoldGlow(
             CardModel card)
     {
-        var owner =
-            this.Owner;
-
-        if (
-            owner == null
-        )
-        {
-            return false;
-        }
-
         var best =
             GetBestBloodCard(
-                owner
+                this.Owner
             );
 
-        if (
-            best == null
-        )
-        {
-            return false;
-        }
-
-        // Gold for premium hits
         return
             best
-                .EnergyCost
+                ?.EnergyCost
                 .GetResolved()
             >= 2;
     }
@@ -133,19 +112,9 @@ public sealed class
     {
         get
         {
-            var owner =
-                this.Owner;
-
-            if (
-                owner == null
-            )
-            {
-                yield break;
-            }
-
             var preview =
                 GetPreviewBloodCard(
-                    owner
+                    this.Owner
                 );
 
             if (
@@ -166,51 +135,51 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
+    protected override async Task
+        OnPlay(
             PlayerChoiceContext ctx,
             CardPlay play)
     {
-        // -----------------------------
-        // DAMAGE
-        // -----------------------------
         if (
             play.Target
-            is
+            is not
             {
                 IsAlive: true
             } target
-        )
-        {
-            await CreatureCmd
-                .Damage(
-                    ctx,
-                    target,
-                    this
-                        .DynamicVars
-                        .Damage,
-                    this.Owner
-                        .Creature,
-                    this
-                );
-        }
-
-        var owner =
-            this.Owner;
-
-        if (
-            owner == null
         )
         {
             return;
         }
 
         // -----------------------------
+        // DAMAGE
+        // -----------------------------
+        await DamageCmd
+            .Attack(
+                this
+                    .DynamicVars
+                    .Damage
+                    .BaseValue
+            )
+            .FromCard(
+                this
+            )
+            .Targeting(
+                target
+            )
+            .WithHitFx(
+                "vfx/vfx_attack_slash"
+            )
+            .Execute(
+                ctx
+            );
+
+        // -----------------------------
         // FIND TARGET CARD
         // -----------------------------
         var targetCard =
             GetBestBloodCard(
-                owner
+                this.Owner
             );
 
         if (
@@ -242,19 +211,9 @@ public sealed class
         CanPlay(
             PlayerChoiceContext ctx)
     {
-        var owner =
-            this.Owner;
-
-        if (
-            owner == null
-        )
-        {
-            return false;
-        }
-
         return
             HasValidTarget(
-                owner
+                this.Owner
             );
     }
 
@@ -282,13 +241,16 @@ public sealed class
                 );
     }
 
-    // Actual gameplay target
+    // -------------------------------------------------
+    // ACTUAL GAMEPLAY TARGET
+    // -------------------------------------------------
     private static CardModel?
         GetBestBloodCard(
             Player owner)
     {
         var bloodCards =
-            PileType.Draw
+            PileType
+                .Draw
                 .GetPile(
                     owner
                 )
@@ -347,9 +309,20 @@ public sealed class
                 ? upgraded
                 : highest;
 
-        return owner
-            .Creature
-            .CombatState
+        var combatState =
+            owner
+                .Creature
+                .CombatState;
+
+        if (
+            combatState == null
+        )
+        {
+            return pool
+                .FirstOrDefault();
+        }
+
+        return combatState
             .RunState
             .Rng
             .CombatTargets
@@ -358,7 +331,9 @@ public sealed class
             );
     }
 
-    // Stable preview for hover
+    // -------------------------------------------------
+    // STABLE PREVIEW FOR HOVER
+    // -------------------------------------------------
     private static CardModel?
         GetPreviewBloodCard(
             Player owner)
@@ -395,8 +370,8 @@ public sealed class
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
         this
             .DynamicVars

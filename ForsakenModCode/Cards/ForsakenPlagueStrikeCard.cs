@@ -1,23 +1,32 @@
-﻿using MegaCrit.Sts2.Core.Commands;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
-using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenPlagueStrikeCard : ForsakenModCard
+public sealed class
+    ForsakenPlagueStrikeCard
+    : ForsakenModCard
 {
-    private const int Damage = 10;
-    private const int UpgradeDamage = 2;
+    private const int
+        Damage =
+            10;
 
-    public ForsakenPlagueStrikeCard()
+    private const int
+        UpgradeDamage =
+            2;
+
+    public
+        ForsakenPlagueStrikeCard()
         : base(
             1,
             CardType.Attack,
@@ -29,99 +38,111 @@ public sealed class ForsakenPlagueStrikeCard : ForsakenModCard
     // ------------------
     // KEYWORDS
     // ------------------
-    public override IEnumerable<CardKeyword> CanonicalKeywords
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
     {
         get
         {
-            yield return ForsakenKeywords.Plagued;
+            yield return
+                ForsakenKeywords
+                    .Plagued;
         }
     }
 
     // ------------------
     // VARIABLES
     // ------------------
-    protected override IEnumerable<DynamicVar> CanonicalVars
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
     {
         get
         {
-            yield return new DamageVar(Damage, ValueProp.Move);
+            yield return
+                new DamageVar(
+                    Damage,
+                    ValueProp.Move
+                );
         }
     }
 
     // ------------------
     // TAGS
     // ------------------
-    protected override HashSet<CardTag> CanonicalTags
-    {
-        get => new HashSet<CardTag>()
+    protected override
+        HashSet<CardTag>
+        CanonicalTags
+        =>
+        new()
         {
-            CardTag.Strike
+            CardTag
+                .Strike
         };
-    }
 
     // ------------------
     // PLAY
     // ------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        // ------------------
-        // DAMAGE
-        // ------------------
-        if (play.Target != null)
+        if (
+            play.Target
+            is not
+            {
+                IsAlive: true
+            } target
+        )
         {
-            await DamageCmd
-                .Attack(
-                    this.DynamicVars
-                        .Damage
-                        .BaseValue
-                )
-                .FromCard(
-                    this
-                )
-                .Targeting(
-                    play.Target
-                )
-                .Execute(
-                    ctx
-                );
+            return;
         }
 
         // ------------------
-        // PLAGUED TRIGGER
+        // DAMAGE
         // ------------------
-        if (HasKeyword(this, ForsakenKeywords.Plagued))
-        {
-            await PlaguedHelper.TriggerIfPlagued(ctx, this);
-        }
+        await DamageCmd
+            .Attack(
+                this
+                    .DynamicVars
+                    .Damage
+                    .BaseValue
+            )
+            .FromCard(
+                this
+            )
+            .Targeting(
+                target
+            )
+            .WithHitFx(
+                "vfx/vfx_attack_slash"
+            )
+            .Execute(
+                ctx
+            );
+
+        // ------------------
+        // PLAGUED
+        // ------------------
+        await PlaguedHelper
+            .TriggerIfPlagued(
+                ctx,
+                this
+            );
     }
 
     // ------------------
     // UPGRADE
     // ------------------
-    protected override void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
-        this.DynamicVars.Damage.UpgradeValueBy(UpgradeDamage);
-    }
-
-    // ------------------
-    // KEYWORD HELPER
-    // ------------------
-    private static bool HasKeyword(CardModel card, CardKeyword keyword)
-    {
-        if (card.Keywords != null && card.Keywords.Contains(keyword))
-            return true;
-
-        if (card.CanonicalKeywords != null)
-        {
-            foreach (var kw in card.CanonicalKeywords)
-            {
-                if (kw == keyword)
-                    return true;
-            }
-        }
-
-        return false;
+        this
+            .DynamicVars
+            .Damage
+            .UpgradeValueBy(
+                UpgradeDamage
+            );
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -9,7 +10,6 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Ghouls;
-using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -56,8 +56,8 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
+    protected override async Task
+        OnPlay(
             PlayerChoiceContext ctx,
             CardPlay play)
     {
@@ -107,7 +107,7 @@ public sealed class
             );
 
         // -----------------------------
-        // GET GHOUL QUEUE
+        // GHOUL QUEUE
         // -----------------------------
         var queue =
             GhoulComponent
@@ -117,7 +117,8 @@ public sealed class
 
         if (
             queue == null
-            || queue.Ghouls.Count == 0
+            ||
+            queue.Ghouls.Count == 0
         )
         {
             return;
@@ -139,7 +140,7 @@ public sealed class
             );
 
         // -----------------------------
-        // TARGET DIED
+        // TARGET SURVIVED
         // -----------------------------
         if (
             !target
@@ -162,8 +163,8 @@ public sealed class
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
         this
             .DynamicVars

@@ -1,53 +1,94 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 
-using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-
-using ForsakenMod.ForsakenModCode.Ghouls;
-using ForsakenMod.ForsakenModCode.Powers;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Models.Powers;
+using ForsakenMod.ForsakenModCode.DynamicVars;
+using ForsakenMod.ForsakenModCode.Ghouls;
+using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
-public sealed class ForsakenGhoulCallCard
+public sealed class
+    ForsakenGhoulCallCard
     : ForsakenModCard
 {
-    private int SlotGain => this.IsUpgraded ? 2 : 1;
+    private const int
+        BaseRaise =
+            4;
 
-    public ForsakenGhoulCallCard()
+    private const int
+        UpgradeRaise =
+            3;
+
+    public
+        ForsakenGhoulCallCard()
         : base(
             cost: 2,
-            type: CardType.Power,
+            type: CardType.Skill,
             rarity: CardRarity.Uncommon,
-            target: TargetType.Self)
+            target: TargetType.None)
     {
+    }
+
+    // -------------------------------------------------
+    // VARIABLES
+    // -------------------------------------------------
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
+    {
+        get
+        {
+            yield return
+                new RaiseDynamicVar(
+                    BaseRaise
+                );
+        }
     }
 
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        var creature = this.Owner?.Creature;
-        if (creature == null)
+        var creature =
+            this.Owner
+                ?.Creature;
+
+        if (
+            creature
+            == null
+        )
+        {
             return;
+        }
 
-        // ------------------
-        // GAIN SLOT(S)
-        // ------------------
         var queue =
-            GhoulComponent.GetOrCreate(
-                creature
+            GhoulComponent
+                .GetOrCreate(
+                    creature
+                );
+
+        int baseRaise =
+            this
+                .DynamicVars[
+                    "Raise"
+                ]
+                .IntValue;
+
+        await RaiseHelper
+            .Raise(
+                creature,
+                ctx,
+                baseRaise
             );
-
-        queue.AddCapacity(
-            SlotGain
-        );
-
         // ------------------
         // NEXT SKILL COSTS 0
         // ------------------
@@ -58,22 +99,22 @@ public sealed class ForsakenGhoulCallCard
             creature,
             this
         );
-        
-    }
-    public override IEnumerable<CardKeyword> CanonicalKeywords
-    {
-        get
-        {
-            yield return CardKeyword.Exhaust;
-        }
+
     }
     
 
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
-        // handled dynamically via SlotGain
+        this
+            .DynamicVars[
+                "Raise"
+            ]
+            .UpgradeValueBy(
+                UpgradeRaise
+            );
     }
 }

@@ -1,21 +1,161 @@
-﻿using MegaCrit.Sts2.Core.Entities.Creatures;
+﻿using System.Threading.Tasks;
+
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+
+using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
-public static class RaiseHelper
+public static class
+    RaiseHelper
 {
     // -------------------------------------------------
-    // ENTRY POINT
+    // MODIFIED RAISE
     // -------------------------------------------------
-    public static int GetModifiedRaise(Creature creature, int baseValue)
+    public static int
+        GetModifiedRaise(
+            Creature? creature,
+            int baseValue)
     {
-        if (creature == null)
+        if (
+            creature == null
+        )
+        {
             return baseValue;
+        }
 
-        int value = baseValue;
-        
+        int value =
+            baseValue;
 
-        return value < 0 ? 0 : value;
+        // ------------------
+        // DARK RITUAL
+        // FLAT RAISE
+        // ------------------
+        var raisePower =
+            creature
+                .GetPower<
+                    ForsakenRaisePower>();
+
+        if (
+            raisePower
+            != null
+        )
+        {
+            value +=
+                raisePower
+                    .Amount;
+        }
+
+        // ------------------
+        // ALL WILL SERVE
+        // DEATH SCALING
+        // ------------------
+        var allWillServe =
+            creature
+                .GetPower<
+                    ForsakenAllWillServePower>();
+
+        if (
+            allWillServe
+            != null
+        )
+        {
+            value +=
+                allWillServe
+                    .Amount;
+        }
+
+        return
+            value < 0
+                ? 0
+                : value;
+    }
+
+    // -------------------------------------------------
+    // RAISE
+    // -------------------------------------------------
+    public static async Task
+        Raise(
+            Creature? creature,
+            PlayerChoiceContext ctx,
+            int baseValue)
+    {
+        if (
+            creature == null
+        )
+        {
+            return;
+        }
+
+        int raiseAmount =
+            GetModifiedRaise(
+                creature,
+                baseValue
+            );
+
+        var queue =
+            GhoulComponent
+                .GetOrCreate(
+                    creature
+                );
+
+        await queue
+            .Channel(
+                new GhoulModel(
+                    raiseAmount
+                ),
+                ctx
+            );
+    }
+
+    // -------------------------------------------------
+    // RAISE MULTIPLE
+    // Used for:
+    // "Raise into all slots"
+    // -------------------------------------------------
+    public static async Task
+        RaiseMultiple(
+            Creature? creature,
+            PlayerChoiceContext ctx,
+            int baseValue,
+            int times)
+    {
+        if (
+            creature == null
+            ||
+            times <= 0
+        )
+        {
+            return;
+        }
+
+        int raiseAmount =
+            GetModifiedRaise(
+                creature,
+                baseValue
+            );
+
+        var queue =
+            GhoulComponent
+                .GetOrCreate(
+                    creature
+                );
+
+        for (
+            int i = 0;
+            i < times;
+            i++
+        )
+        {
+            await queue
+                .Channel(
+                    new GhoulModel(
+                        raiseAmount
+                    ),
+                    ctx
+                );
+        }
     }
 }

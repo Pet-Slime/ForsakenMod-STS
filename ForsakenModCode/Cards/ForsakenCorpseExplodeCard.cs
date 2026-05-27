@@ -6,10 +6,10 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.DynamicVars;
-using ForsakenMod.ForsakenModCode.Ghouls;
+using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -17,18 +17,30 @@ public sealed class
     ForsakenCorpseExplodeCard
     : ForsakenModCard
 {
+    private const int
+        BaseRaise =
+            7;
+
+    private const int
+        BaseDamage =
+            4;
+
+    private const int
+        UpgradeDamage =
+            2;
+
     public
         ForsakenCorpseExplodeCard()
         : base(
-            1,
-            CardType.Skill,
-            CardRarity.Common,
-            TargetType.AllEnemies)
+            cost: 2,
+            type: CardType.Power,
+            rarity: CardRarity.Uncommon,
+            target: TargetType.Self)
     {
     }
 
     // -------------------------------------------------
-    // RAISE
+    // VARIABLES
     // -------------------------------------------------
     protected override
         IEnumerable<DynamicVar>
@@ -38,7 +50,13 @@ public sealed class
         {
             yield return
                 new RaiseDynamicVar(
-                    4
+                    BaseRaise
+                );
+
+            yield return
+                new DynamicVar(
+                    "Damage",
+                    BaseDamage
                 );
         }
     }
@@ -46,16 +64,13 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
+    protected override async Task
+        OnPlay(
             PlayerChoiceContext ctx,
             CardPlay play)
     {
-        var player =
-            this.Owner;
-
         var creature =
-            player
+            this.Owner
                 ?.Creature;
 
         if (
@@ -65,98 +80,68 @@ public sealed class
             return;
         }
 
-        var queue =
-            GhoulComponent
-                .GetOrCreate(
-                    creature
-                );
-
-        int raise =
-            (int)this
-                .DynamicVars[
-                    "Raise"
-                ]
-                .BaseValue;
-
-        // -----------------------------
-        // SUMMON GHOUL
-        // -----------------------------
-        await queue
-            .Channel(
-                new GhoulModel(
-                    raise
-                ),
-                ctx
+        // ------------------
+        // CAST ANIMATION
+        // ------------------
+        await CreatureCmd
+            .TriggerAnim(
+                creature,
+                "Cast",
+                this.Owner
+                    .Character
+                    .CastAnimDelay
+            );
+        
+        // ------------------
+        // APPLY POWER
+        // ------------------
+        await PowerCmd
+            .Apply<
+                ForsakenCorpseExplodePower>(
+                creature,
+                this
+                    .DynamicVars[
+                        "Damage"
+                    ]
+                    .IntValue,
+                creature,
+                this
             );
 
-        // -----------------------------
-        // LET SUMMON FINISH
-        // -----------------------------
-        await Cmd
-            .CustomScaledWait(
-                0.25f,
-                0.40f
+        // ------------------
+        // RAISE
+        // ------------------
+        int baseRaise =
+            this
+                .DynamicVars
+                .Values
+                .OfType<
+                    RaiseDynamicVar>()
+                .First()
+                .IntValue;
+
+        await RaiseHelper
+            .Raise(
+                creature,
+                ctx,
+                baseRaise
             );
 
-        // -----------------------------
-        // CONSUME GHOULS
-        // -----------------------------
-        int total =
-            await queue
-                .ConsumeAllGhouls(
-                    ctx
-                );
-
-        if (
-            total <= 0
-        )
-        {
-            return;
-        }
-
-        // -----------------------------
-        // DAMAGE ALL
-        // -----------------------------
-        var enemies =
-            creature
-                .CombatState
-                .GetOpponentsOf(
-                    creature
-                )
-                .Where(
-                    e =>
-                        e.IsHittable
-                )
-                .ToList();
-
-        foreach (
-            var enemy
-            in enemies
-        )
-        {
-            await CreatureCmd
-                .Damage(
-                    ctx,
-                    enemy,
-                    total,
-                    ValueProp.Unpowered,
-                    creature
-                );
-        }
+  
     }
 
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
         this
             .DynamicVars[
-                "Raise"
+                "Damage"
             ]
             .UpgradeValueBy(
-                3
+                UpgradeDamage
             );
     }
 }

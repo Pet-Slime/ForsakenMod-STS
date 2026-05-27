@@ -14,7 +14,6 @@ using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 public sealed class
     ForsakenWitheringBreathCard
     : ForsakenModCard
@@ -30,7 +29,7 @@ public sealed class
     public
         ForsakenWitheringBreathCard()
         : base(
-            1,
+            2,
             CardType.Attack,
             CardRarity.Uncommon,
             TargetType.AllEnemies)
@@ -93,11 +92,21 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
+    protected override async Task
+        OnPlay(
             PlayerChoiceContext ctx,
             CardPlay play)
     {
+        var combat =
+            this.CombatState;
+
+        if (
+            combat == null
+        )
+        {
+            return;
+        }
+
         // -----------------------------
         // DAMAGE ALL
         // -----------------------------
@@ -112,7 +121,7 @@ public sealed class
                 this
             )
             .TargetingAllOpponents(
-                this.CombatState
+                combat
             )
             .WithHitFx(
                 "vfx/vfx_attack_slash"
@@ -126,8 +135,7 @@ public sealed class
         // -----------------------------
         foreach (
             var enemy
-            in this
-                .CombatState
+            in combat
                 .HittableEnemies
         )
         {
@@ -169,11 +177,11 @@ public sealed class
         }
     }
 
-// -------------------------------------------------
-// UPGRADE
-// -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    // -------------------------------------------------
+    // UPGRADE
+    // -------------------------------------------------
+    protected override void
+        OnUpgrade()
     {
         this
             .DynamicVars

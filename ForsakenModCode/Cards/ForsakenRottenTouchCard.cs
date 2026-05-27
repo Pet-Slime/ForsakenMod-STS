@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
 
 using ForsakenMod.ForsakenModCode.Character;
@@ -14,13 +15,13 @@ using ForsakenMod.ForsakenModCode.Interfaces;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenRottenTouchCard
+public sealed class
+    ForsakenRottenTouchCard
     : ForsakenModCard,
       IGoldGlowProvider
 {
-    private int _selectCount = 1;
-
-    public ForsakenRottenTouchCard()
+    public
+        ForsakenRottenTouchCard()
         : base(
             0,
             CardType.Skill,
@@ -31,214 +32,254 @@ public sealed class ForsakenRottenTouchCard
 
     // -------------------------------------------------
     // KEYWORDS
+    // Exhaust only if NOT upgraded
     // -------------------------------------------------
-    public override IEnumerable<CardKeyword>
+    public override
+        IEnumerable<CardKeyword>
         CanonicalKeywords
     {
         get
         {
-            yield return CardKeyword.Exhaust;
+            if (
+                !this.IsUpgraded
+            )
+            {
+                yield return
+                    CardKeyword
+                        .Exhaust;
+            }
+        }
+    }
+
+    // -------------------------------------------------
+    // HOVER TIPS
+    // -------------------------------------------------
+    protected override
+        IEnumerable<IHoverTip>
+        ExtraHoverTips
+    {
+        get
+        {
+            yield return
+                HoverTipFactory
+                    .FromKeyword(
+                        ForsakenKeywords
+                            .Virulent
+                    );
+
+            yield return
+                HoverTipFactory
+                    .FromKeyword(
+                        ForsakenKeywords
+                            .Plagued
+                    );
         }
     }
 
     // -------------------------------------------------
     // RED GLOW
+    // NO VALID TARGETS
     // -------------------------------------------------
-    protected override bool ShouldGlowRedInternal
+    protected override bool
+        ShouldGlowRedInternal
     {
         get
         {
-            var owner = this.Owner;
-            if (owner == null)
-                return false;
-
-            return !HasValidTargets(owner);
+            return
+                !HasValidTargets(
+                    this.Owner
+                );
         }
     }
 
     // -------------------------------------------------
     // GOLD GLOW
+    // HAS VALID TARGETS
     // -------------------------------------------------
-    public bool ShouldApplyGoldGlow(
-        CardModel card)
+    public bool
+        ShouldApplyGoldGlow(
+            CardModel card)
     {
-        var owner = this.Owner;
-        if (owner == null)
-            return false;
-
-        var hand =
-            PileType.Hand.GetPile(owner);
-
-        if (hand == null)
-            return false;
-
-        // Gold if 2+ valid targets
-        return hand.Cards.Count(
-            IsValidTarget
-        ) >= 2;
+        return
+            HasValidTargets(
+                this.Owner
+            );
     }
 
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        var hand =
-            PileType.Hand.GetPile(this.Owner);
-
-        if (hand == null)
-            return;
-
         // -------------------------------------------------
         // VALID TARGET CHECK
         // -------------------------------------------------
-        bool hasValid =
-            hand.Cards.Any(
-                IsValidTarget
-            );
-
-        if (!hasValid)
+        if (
+            !HasValidTargets(
+                this.Owner
+            )
+        )
+        {
             return;
+        }
 
         // -------------------------------------------------
-        // SELECT
+        // SELECT 1 CARD
         // -------------------------------------------------
         var selected =
             (
-                await CardSelectCmd.FromHand(
-                    ctx,
-                    this.Owner,
-                    new CardSelectorPrefs(
-                        this.SelectionScreenPrompt,
-                        _selectCount
-                    ),
-                    IsValidTarget,
-                    this
-                )
+                await CardSelectCmd
+                    .FromHand(
+                        ctx,
+                        this.Owner,
+                        new CardSelectorPrefs(
+                            this
+                                .SelectionScreenPrompt,
+                            1,
+                            1
+                        ),
+                        IsValidTarget,
+                        this
+                    )
             )
-            .ToList();
+            .FirstOrDefault();
 
-        if (selected.Count == 0)
-            return;
-
-        // -------------------------------------------------
-        // APPLY + DISCARD
-        // -------------------------------------------------
-        foreach (var card in selected)
+        if (
+            selected == null
+        )
         {
-            // ------------------
-            // ADD VIRULENT
-            // ------------------
-            if (
-                !HasKeyword(
-                    card,
-                    ForsakenKeywords.Virulent
-                )
-            )
-            {
-                card.AddKeyword(
-                    ForsakenKeywords.Virulent
-                );
-            }
-
-            // ------------------
-            // ADD PLAGUED
-            // ------------------
-            if (
-                !HasKeyword(
-                    card,
-                    ForsakenKeywords.Plagued
-                )
-            )
-            {
-                card.AddKeyword(
-                    ForsakenKeywords.Plagued
-                );
-            }
-
-            // ------------------
-            // DISCARD
-            // ------------------
-            await CardCmd.Discard(
-                ctx,
-                card
-            );
+            return;
         }
+
+        // -------------------------------------------------
+        // ADD VIRULENT
+        // -------------------------------------------------
+        if (
+            !HasKeyword(
+                selected,
+                ForsakenKeywords
+                    .Virulent
+            )
+        )
+        {
+            selected
+                .AddKeyword(
+                    ForsakenKeywords
+                        .Virulent
+                );
+        }
+
+        // -------------------------------------------------
+        // ADD PLAGUED
+        // -------------------------------------------------
+        if (
+            !HasKeyword(
+                selected,
+                ForsakenKeywords
+                    .Plagued
+            )
+        )
+        {
+            selected
+                .AddKeyword(
+                    ForsakenKeywords
+                        .Plagued
+                );
+        }
+
+        // -------------------------------------------------
+        // DISCARD
+        // -------------------------------------------------
+        await CardCmd
+            .Discard(
+                ctx,
+                selected
+            );
     }
 
     // -------------------------------------------------
     // UPGRADE
+    // Remove Exhaust
     // -------------------------------------------------
-    protected override void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
-        _selectCount = 2;
     }
 
     // -------------------------------------------------
     // HELPERS
     // -------------------------------------------------
-    private static bool HasValidTargets(
-        Player owner)
+    private static bool
+        HasValidTargets(
+            Player owner)
     {
-        var hand =
-            PileType.Hand.GetPile(owner);
-
-        if (hand == null)
-            return false;
-
-        return hand.Cards.Any(
-            IsValidTarget
-        );
+        return
+            PileType
+                .Hand
+                .GetPile(
+                    owner
+                )
+                .Cards
+                .Any(
+                    IsValidTarget
+                );
     }
 
-    private static bool IsValidTarget(
-        CardModel card)
+    private static bool
+        IsValidTarget(
+            CardModel card)
     {
-        if (card.Type != CardType.Attack)
+        // Must be an Attack
+        if (
+            card.Type
+            != CardType
+                .Attack
+        )
+        {
             return false;
+        }
 
         bool hasVirulent =
             HasKeyword(
                 card,
-                ForsakenKeywords.Virulent
+                ForsakenKeywords
+                    .Virulent
             );
 
         bool hasPlagued =
             HasKeyword(
                 card,
-                ForsakenKeywords.Plagued
+                ForsakenKeywords
+                    .Plagued
             );
 
-        // valid if missing either keyword
-        return !hasVirulent || !hasPlagued;
+        // Valid if missing
+        // either keyword
+        return
+            !hasVirulent
+            ||
+            !hasPlagued;
     }
 
-    private static bool HasKeyword(
-        CardModel card,
-        CardKeyword keyword)
+    private static bool
+        HasKeyword(
+            CardModel card,
+            CardKeyword keyword)
     {
-        if (
-            card.Keywords != null
-            && card.Keywords.Contains(keyword)
-        )
-        {
-            return true;
-        }
-
-        if (card.CanonicalKeywords != null)
-        {
-            foreach (
-                var kw
-                in card.CanonicalKeywords
-            )
-            {
-                if (kw == keyword)
-                    return true;
-            }
-        }
-
-        return false;
+        return
+            card
+                .Keywords
+                .Contains(
+                    keyword
+                )
+            ||
+            card
+                .CanonicalKeywords
+                .Contains(
+                    keyword
+                );
     }
 }

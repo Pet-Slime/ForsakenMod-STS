@@ -18,7 +18,7 @@ public sealed class
 {
     public ForsakenBloodAuraCard()
         : base(
-            1,
+            2,
             CardType.Power,
             CardRarity.Rare,
             TargetType.Self)

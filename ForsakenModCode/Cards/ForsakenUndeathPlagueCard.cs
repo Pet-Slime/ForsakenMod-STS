@@ -1,24 +1,34 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 
+using BaseLib.Utils;
+
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-
-using BaseLib.Utils;
-
-using ForsakenMod.ForsakenModCode.Ghouls;
-using ForsakenMod.ForsakenModCode.DynamicVars;
-using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Models.CardPools;
+
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.DynamicVars;
+using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 [Pool(typeof(TokenCardPool))]
-public sealed class ForsakenUndeathPlagueCard : PlagueCard
+public sealed class
+    ForsakenUndeathPlagueCard
+    : PlagueCard
 {
-    public ForsakenUndeathPlagueCard()
+    private const int
+        BaseRaise =
+            4;
+
+    private const int
+        UpgradeRaise =
+            2;
+
+    public
+        ForsakenUndeathPlagueCard()
         : base(
             cost: 3,
             type: CardType.Skill,
@@ -30,46 +40,80 @@ public sealed class ForsakenUndeathPlagueCard : PlagueCard
     // -------------------------------------------------
     // KEYWORDS
     // -------------------------------------------------
-    public override IEnumerable<CardKeyword> CanonicalKeywords
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
     {
         get
         {
-            yield return ForsakenKeywords.Virulent;
+            yield return
+                ForsakenKeywords
+                    .Virulent;
         }
     }
 
     // -------------------------------------------------
-    // DYNAMIC VARS
+    // VARIABLES
     // -------------------------------------------------
-    protected override IEnumerable<DynamicVar> CanonicalVars
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
     {
         get
         {
-            yield return new RaiseDynamicVar(4);
+            yield return
+                new RaiseDynamicVar(
+                    BaseRaise
+                );
         }
     }
 
     // -------------------------------------------------
-    // PLAY (auto via Virulent)
+    // PLAY
     // -------------------------------------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        var creature = this.Owner!.Creature;
+        var creature =
+            this.Owner
+                ?.Creature;
 
-        var queue = GhoulComponent.GetOrCreate(creature);
+        if (
+            creature == null
+        )
+        {
+            return;
+        }
 
-        int raise = (int)this.DynamicVars["Raise"].BaseValue;
+        int baseRaise =
+            this
+                .DynamicVars[
+                    "Raise"
+                ]
+                .IntValue;
 
-        await queue.Channel(new GhoulModel(raise), ctx);
+        await RaiseHelper
+            .Raise(
+                creature,
+                ctx,
+                baseRaise
+            );
     }
 
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
-        this.DynamicVars["Raise"].UpgradeValueBy(2); // 4 → 6
+        this
+            .DynamicVars[
+                "Raise"
+            ]
+            .UpgradeValueBy(
+                UpgradeRaise
+            );
     }
 }

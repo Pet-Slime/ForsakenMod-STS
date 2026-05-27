@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -25,8 +26,10 @@ public class GhoulQueue
     public const int
         DefaultBaseCapacity =
             1;
-
-    private const int
+    
+    private int _temporaryCapacity;
+    
+    public const int
         MaxCapacity =
             6;
 
@@ -41,6 +44,9 @@ public class GhoulQueue
         BaseCapacity
         =>
             _baseCapacity;
+    private int
+        _bonusCapacity =
+            0;
 
     public int
         Capacity
@@ -133,7 +139,42 @@ public class GhoulQueue
         {
             return;
         }
+// -----------------------------
+// ALL WILL SERVE
+// -----------------------------
+        var allWillServe =
+            _owner
+                .GetPower<
+                    ForsakenAllWillServePower>();
 
+        if (
+            allWillServe
+            != null
+        )
+        {
+            await allWillServe
+                .OnGhoulDeath(
+                    new ThrowingPlayerChoiceContext()
+                );
+        }
+        // -----------------------------
+// CORPSE EXPLODE
+// -----------------------------
+        var corpseExplode =
+            _owner
+                .GetPower<
+                    ForsakenCorpseExplodePower>();
+
+        if (
+            corpseExplode
+            != null
+        )
+        {
+            await corpseExplode
+                .OnGhoulDeath(
+                    new ThrowingPlayerChoiceContext()
+                );
+        }
         // -----------------------------
         // PLAGUED GHOUL
         // -----------------------------
@@ -206,7 +247,11 @@ public class GhoulQueue
     {
         Capacity =
             Math.Clamp(
-                _baseCapacity,
+                _baseCapacity
+                +
+                _bonusCapacity
+                +
+                _temporaryCapacity,
                 0,
                 MaxCapacity
             );
@@ -245,18 +290,10 @@ public class GhoulQueue
             return;
         }
 
-        Capacity =
-            Math.Clamp(
-                Capacity
-                + amount,
-                0,
-                MaxCapacity
-            );
+        _bonusCapacity +=
+            amount;
 
-        TrimExcessGhouls();
-
-        OnGhoulsChanged
-            ?.Invoke();
+        RecalculateCapacity();
     }
 
     public void
@@ -270,18 +307,55 @@ public class GhoulQueue
             return;
         }
 
-        Capacity =
-            Math.Clamp(
-                Capacity
-                - amount,
-                0,
-                MaxCapacity
-            );
+        _bonusCapacity -=
+            amount;
 
-        TrimExcessGhouls();
+        RecalculateCapacity();
+    }
+    // -------------------------------------------------
+// TEMP CAPACITY
+// -------------------------------------------------
+    public void
+        AddTemporaryCapacity(
+            int amount)
+    {
+        if (
+            amount <= 0
+        )
+        {
+            return;
+        }
 
-        OnGhoulsChanged
-            ?.Invoke();
+        _temporaryCapacity +=
+            amount;
+
+        RecalculateCapacity();
+    }
+
+    public void
+        RemoveTemporaryCapacity(
+            int amount)
+    {
+        if (
+            amount <= 0
+        )
+        {
+            return;
+        }
+
+        _temporaryCapacity -=
+            amount;
+
+        if (
+            _temporaryCapacity
+            < 0
+        )
+        {
+            _temporaryCapacity =
+                0;
+        }
+
+        RecalculateCapacity();
     }
 
     private void
@@ -432,21 +506,40 @@ public class GhoulQueue
                     _owner
                 );
 
+// -----------------------------
+// COMBAT ENDED
+// STOP IMMEDIATELY
+// -----------------------------
+            if (
+                _owner
+                    .CombatState
+                == null
+            )
+            {
+                return;
+            }
+
             await HandleGhoulDeath(
                 ghoul
             );
 
-            // poison-style settle
+// -----------------------------
+// COMBAT ENDED
+// AFTER DEATH EFFECT
+// -----------------------------
+            if (
+                _owner
+                    .CombatState
+                == null
+            )
+            {
+                return;
+            }
+
             if (
                 !CanContinueCombat()
             )
             {
-                await Cmd
-                    .CustomScaledWait(
-                        0.10f,
-                        0.25f
-                    );
-
                 break;
             }
 
@@ -495,6 +588,10 @@ public class GhoulQueue
 
         _baseCapacity =
             DefaultBaseCapacity;
+        _bonusCapacity =
+            0;
+        _temporaryCapacity =
+            0;
 
         RecalculateCapacity();
     }
@@ -603,6 +700,51 @@ public class GhoulQueue
                 .Stacks;
     }
 
+    
+    // -------------------------------------------------
+// CONSUME SMALLEST
+// -------------------------------------------------
+    public async Task<int>
+        ConsumeSmallestGhoul(
+            PlayerChoiceContext ctx)
+    {
+        if (
+            _ghouls.Count
+            == 0
+        )
+        {
+            return 0;
+        }
+
+        var smallest =
+            _ghouls
+                .OrderBy(
+                    g =>
+                        g.Stacks
+                )
+                .First();
+
+        _ghouls.Remove(
+            smallest
+        );
+
+        await HandleGhoulDeath(
+            smallest
+        );
+
+        await GhoulAnimationHelper
+            .PlayConsume(
+                smallest.Id,
+                _owner
+            );
+
+        OnGhoulsChanged
+            ?.Invoke();
+
+        return
+            smallest
+                .Stacks;
+    }
     // -------------------------------------------------
     // CONSUME ALL
     // -------------------------------------------------
@@ -781,7 +923,8 @@ public class GhoulQueue
             await ghoul
                 .AttackTarget(
                     ctx,
-                    target
+                    target,
+                    _owner
                 );
 
             await HandleGhoulDeath(

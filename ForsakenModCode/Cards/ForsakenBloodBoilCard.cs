@@ -12,12 +12,24 @@ using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenBloodBoilCard : ForsakenModCard
+public sealed class
+    ForsakenBloodBoilCard
+    : ForsakenModCard
 {
-    private const int BaseDamage = 6;
-    private const int UpgradeDamage = 3;
+    private const int
+        BaseDamage =
+            6;
 
-    public ForsakenBloodBoilCard()
+    private const int
+        UpgradeDamage =
+            3;
+
+    private const ValueProp
+        DamageProps =
+            ValueProp.Move;
+
+    public
+        ForsakenBloodBoilCard()
         : base(
             1,
             CardType.Attack,
@@ -26,39 +38,76 @@ public sealed class ForsakenBloodBoilCard : ForsakenModCard
     {
     }
 
-    protected override HashSet<CardTag> CanonicalTags =>
+    // -------------------------------------------------
+    // TAGS
+    // -------------------------------------------------
+    protected override
+        HashSet<CardTag>
+        CanonicalTags
+        =>
         new()
         {
-            ForsakenTags.Blood
+            ForsakenTags
+                .Blood
         };
 
     // -------------------------------------------------
     // VARIABLES
     // -------------------------------------------------
-    protected override IEnumerable<DynamicVar> CanonicalVars
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
     {
         get
         {
-            yield return new DamageVar(BaseDamage, ValueProp.Move);
+            foreach (
+                var variable
+                in base
+                    .CanonicalVars
+            )
+            {
+                yield return
+                    variable;
+            }
+
+            yield return
+                new DamageVar(
+                    BaseDamage,
+                    DamageProps
+                );
         }
     }
 
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
+        var owner =
+            this.Owner;
+
+        if (
+            owner == null
+        )
+        {
+            return;
+        }
+
         // ------------------
         // INITIAL HIT
         // ------------------
-        await HitAllEnemies(ctx);
+        await HitAllEnemies(
+            ctx
+        );
 
         // ------------------
-        // RESET TRACKER ONCE
+        // RESET TRACKER
         // ------------------
-        VirulentTrackerHelper.Reset();
+        VirulentTrackerHelper
+            .Reset();
 
         // ------------------
         // CHAIN LOOP
@@ -66,53 +115,112 @@ public sealed class ForsakenBloodBoilCard : ForsakenModCard
         while (true)
         {
             // DRAW
-            await CardPileCmd.Draw(ctx, 1, this.Owner);
+            await CardPileCmd
+                .Draw(
+                    ctx,
+                    1,
+                    owner
+                );
 
-            // allow virulent autoplay to resolve
-            await Cmd.CustomScaledWait(0.15f, 0.25f);
+            // ------------------
+            // LET VIRULENT
+            // RESOLVE
+            // ------------------
+            await Cmd
+                .CustomScaledWait(
+                    0.15f,
+                    0.25f
+                );
 
-            int triggers = VirulentTrackerHelper.GetTriggers();
+            int triggers =
+                VirulentTrackerHelper
+                    .GetTriggers();
 
-            if (triggers <= 0)
-                break;
-
-            // reset BEFORE processing
-            VirulentTrackerHelper.Reset();
-
-            // DAMAGE PER TRIGGER
-            for (int i = 0; i < triggers; i++)
+            if (
+                triggers <= 0
+            )
             {
-                await HitAllEnemies(ctx);
+                break;
             }
 
-            await Cmd.CustomScaledWait(0.1f, 0.2f);
+            // ------------------
+            // RESET BEFORE LOOP
+            // ------------------
+            VirulentTrackerHelper
+                .Reset();
+
+            // ------------------
+            // DAMAGE PER TRIGGER
+            // ------------------
+            for (
+                int i = 0;
+                i < triggers;
+                i++
+            )
+            {
+                await HitAllEnemies(
+                    ctx
+                );
+            }
+
+            await Cmd
+                .CustomScaledWait(
+                    0.1f,
+                    0.2f
+                );
         }
     }
 
     // -------------------------------------------------
-    // DAMAGE HELPER
+    // DAMAGE
+    // SIMULTANEOUS AOE
     // -------------------------------------------------
-    private async Task HitAllEnemies(PlayerChoiceContext ctx)
+    private async Task
+        HitAllEnemies(
+            PlayerChoiceContext ctx)
     {
-        if (this.CombatState == null)
-            return;
+        var combat =
+            this.CombatState;
 
-        foreach (var enemy in this.CombatState.HittableEnemies)
+        var creature =
+            this.Owner
+                ?.Creature;
+
+        if (
+            combat == null
+            ||
+            creature == null
+        )
         {
-            await CreatureCmd.Damage(
-                ctx,
-                enemy,
-                this.DynamicVars.Damage,
-                this.Owner.Creature,
-                this);
+            return;
         }
+
+        await CreatureCmd
+            .Damage(
+                new BlockingPlayerChoiceContext(),
+                combat
+                    .HittableEnemies,
+                this
+                    .DynamicVars
+                    .Damage
+                    .BaseValue,
+                DamageProps,
+                creature,
+                null
+            );
     }
 
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
-        this.DynamicVars.Damage.UpgradeValueBy(UpgradeDamage);
+        this
+            .DynamicVars
+            .Damage
+            .UpgradeValueBy(
+                UpgradeDamage
+            );
     }
 }

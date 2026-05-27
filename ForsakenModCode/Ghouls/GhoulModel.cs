@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
-
+using ForsakenMod.ForsakenModCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -93,7 +93,8 @@ public class GhoulModel
     public virtual async Task
         AttackTarget(
             PlayerChoiceContext ctx,
-            Creature target)
+            Creature target,
+            Creature owner)
     {
         if (
             target is not
@@ -117,12 +118,13 @@ public class GhoulModel
                     PoisonPower>(
                     target,
                     Stacks,
-                    null,
+                    owner,
                     null
                 );
 
             return;
         }
+
 
         // -----------------------------
         // NORMAL DAMAGE
@@ -133,11 +135,8 @@ public class GhoulModel
                 target,
                 Stacks,
                 ValueProp
-                    .Unblockable
-                |
-                ValueProp
                     .Unpowered,
-                null,
+                owner,
                 null
             );
     }
@@ -171,7 +170,8 @@ public class GhoulModel
                 )
                 .Where(
                     e =>
-                        e.IsHittable
+                        e
+                            .IsHittable
                 )
                 .ToList();
 
@@ -220,12 +220,13 @@ public class GhoulModel
         // -----------------------------
         await AttackTarget(
             ctx,
-            target
+            target,
+            owner
         );
+        
 
         // -----------------------------
-        // IF COMBAT ENDED,
-        // LET ENGINE SETTLE
+        // COMBAT ENDED
         // -----------------------------
         if (
             owner
@@ -233,11 +234,7 @@ public class GhoulModel
             == null
         )
         {
-            await Cmd
-                .CustomScaledWait(
-                    0.10f,
-                    0.25f
-                );
+            return;
         }
     }
 }

@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 
-using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -12,6 +12,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.Interfaces;
+using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -75,16 +76,6 @@ public sealed class
         ShouldApplyGoldGlow(
             CardModel card)
     {
-        var owner =
-            this.Owner;
-
-        if (
-            owner == null
-        )
-        {
-            return false;
-        }
-
         return
             GetDiscardCount()
             >=
@@ -94,8 +85,8 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
+    protected override async Task
+        OnPlay(
             PlayerChoiceContext ctx,
             CardPlay play)
     {
@@ -113,42 +104,36 @@ public sealed class
         // -----------------------------
         // DAMAGE
         // -----------------------------
-        await CreatureCmd
-            .Damage(
-                ctx,
-                target,
+        await DamageCmd
+            .Attack(
                 this
                     .DynamicVars
-                    .Damage,
-                this.Owner
-                    .Creature,
+                    .Damage
+                    .BaseValue
+            )
+            .FromCard(
                 this
+            )
+            .Targeting(
+                target
+            )
+            .WithHitFx(
+                "vfx/vfx_attack_slash"
+            )
+            .Execute(
+                ctx
             );
 
         // -----------------------------
         // DETERMINE RAISE
         // -----------------------------
-        int raiseAmount;
-
-        if (
+        int raiseAmount =
             this.IsUpgraded
-        )
-        {
-            raiseAmount =
-                UpgradeRaise;
-        }
-        else
-        {
-            bool bonusRaise =
-                GetDiscardCount()
-                >=
-                DiscardThreshold;
-
-            raiseAmount =
-                bonusRaise
+                ? UpgradeRaise
+                : GetDiscardCount()
+                    >= DiscardThreshold
                     ? BonusRaise
                     : BaseRaise;
-        }
 
         // -----------------------------
         // CHANNEL GHOUL
@@ -193,8 +178,8 @@ public sealed class
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
         this
             .DynamicVars

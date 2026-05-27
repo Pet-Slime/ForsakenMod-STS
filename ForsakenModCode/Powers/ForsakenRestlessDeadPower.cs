@@ -36,30 +36,29 @@ public sealed class ForsakenRestlessDeadPower
         var owner = this.Owner;
         if (owner == null)
             return;
-
-        // ------------------
-        // MODIFIED RAISE
-        // ------------------
+        
         int raiseAmount =
-            RaiseHelper.GetModifiedRaise(
-                owner,
-                this.Amount
-            );
+            this.Amount;
 
         // ------------------
         // CHANNEL
         // ------------------
+// ------------------
+// CHANNEL
+// ------------------
         var queue =
-            GhoulComponent.GetOrCreate(
-                owner
-            );
+            GhoulComponent
+                .GetOrCreate(
+                    owner
+                );
 
-        await queue.Channel(
-            new GhoulModel(
-                raiseAmount
-            ),
-            new ThrowingPlayerChoiceContext()
-        );
+        await queue
+            .Channel(
+                new GhoulModel(
+                    raiseAmount
+                ),
+                new ThrowingPlayerChoiceContext()
+            );
 
         // ------------------
         // REMOVE

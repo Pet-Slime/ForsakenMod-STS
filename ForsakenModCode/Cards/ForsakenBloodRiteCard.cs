@@ -35,26 +35,7 @@ public sealed class
                 ForsakenTags
                     .Blood
             };
-
-    // -------------------------------------------------
-    // KEYWORDS
-    // -------------------------------------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
-    {
-        get
-        {
-            if (
-                this.IsUpgraded
-            )
-            {
-                yield return
-                    CardKeyword
-                        .Innate;
-            }
-        }
-    }
+    
 
     // -------------------------------------------------
     // PLAY

@@ -1,31 +1,45 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Extensions;
 using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.Helpers;
-using ForsakenMod.ForsakenModCode.Powers;
+using ForsakenMod.ForsakenModCode.Interfaces;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenFoulBulwarkCard
-    : ForsakenModCard
+public sealed class
+    ForsakenFoulBulwarkCard
+    : ForsakenModCard,
+      IGoldGlowProvider
 {
-    private const int BaseRaise = 8;
-    private const int UpgradeRaise = 4;
+    private const int
+        BaseRaise =
+            4;
 
-    public ForsakenFoulBulwarkCard()
+    private const int
+        UpgradeRaise =
+            2;
+
+    public override bool
+        GainsBlock
+        => true;
+
+    public
+        ForsakenFoulBulwarkCard()
         : base(
             cost: 1,
             type: CardType.Skill,
-            rarity: CardRarity.Rare,
+            rarity: CardRarity.Common,
             target: TargetType.Self)
     {
     }
@@ -33,91 +47,157 @@ public sealed class ForsakenFoulBulwarkCard
     // -------------------------------------------------
     // VARIABLES
     // -------------------------------------------------
-    protected override IEnumerable<DynamicVar>
+    protected override
+        IEnumerable<DynamicVar>
         CanonicalVars
     {
         get
         {
-            yield return new RaiseDynamicVar(
-                BaseRaise
-            );
+            yield return
+                new RaiseDynamicVar(
+                    BaseRaise
+                );
         }
     }
 
     // -------------------------------------------------
-    // HOVER
+    // GOLD GLOW
+    // BETTER THAN BASELINE
     // -------------------------------------------------
-    protected override IEnumerable<IHoverTip>
-        ExtraHoverTips
+    public bool
+        ShouldApplyGoldGlow(
+            CardModel card)
     {
-        get
+        var creature =
+            this.Owner
+                ?.Creature;
+
+        if (
+            creature == null
+        )
         {
-            yield return HoverTipFactory
-                .FromPower<ForsakenFoulBulwarkPower>();
+            return false;
         }
+
+        var queue =
+            GhoulComponent
+                .Get(
+                    creature
+                );
+
+        if (
+            queue == null
+            ||
+            queue.Ghouls.Count
+            == 0
+        )
+        {
+            return false;
+        }
+
+        int raise =
+            RaiseHelper
+                .GetModifiedRaise(
+                    creature,
+                    this
+                        .DynamicVars
+                        .Raise()
+                        .IntValue
+                );
+
+        int largest =
+            queue
+                .Ghouls
+                .Max(
+                    g =>
+                        g.Stacks
+                );
+
+        return
+            largest
+            >
+            raise;
     }
 
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        var creature = this.Owner?.Creature;
-        if (creature == null)
+        var creature =
+            this.Owner
+                ?.Creature;
+
+        if (
+            creature == null
+        )
+        {
             return;
+        }
 
-        // ------------------
-        // QUEUE
-        // ------------------
         var queue =
-            GhoulComponent.GetOrCreate(
-                creature
-            );
+            GhoulComponent
+                .GetOrCreate(
+                    creature
+                );
 
         // ------------------
-        // RAISE VALUE
+        // CONSUME LARGEST
         // ------------------
-        int baseRaise =
-            this.DynamicVars
-                .Raise()
-                .IntValue;
+        int stacks =
+            await queue
+                .ConsumeLargestGhoul(
+                    ctx
+                );
 
-        int raiseAmount =
-            RaiseHelper.GetModifiedRaise(
+        if (
+            stacks <= 0
+        )
+        {
+            return;
+        }
+
+        // ------------------
+        // CREATE
+        // REPLACEMENT GHOUL
+        // ------------------
+        await RaiseHelper
+            .Raise(
                 creature,
-                baseRaise
+                ctx,
+                this
+                    .DynamicVars
+                    .Raise()
+                    .IntValue
             );
 
         // ------------------
-        // CHANNEL GHOUL
+        // DOUBLE BLOCK
         // ------------------
-        await queue.Channel(
-            new GhoulModel(
-                raiseAmount
-            ),
-            ctx
-        );
+        decimal block =
+            stacks
+            * 2;
 
-        // ------------------
-        // APPLY POWER
-        // ------------------
-        await PowerCmd.Apply<
-            ForsakenFoulBulwarkPower>(
-            creature,
-            1,
-            creature,
-            this
-        );
+        await CreatureCmd
+            .GainBlock(
+                creature,
+                block,
+                ValueProp.Move,
+                play
+            );
     }
 
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
-        this.DynamicVars
+        this
+            .DynamicVars
             .Raise()
             .UpgradeValueBy(
                 UpgradeRaise

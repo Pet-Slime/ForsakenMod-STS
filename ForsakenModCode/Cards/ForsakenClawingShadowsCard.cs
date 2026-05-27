@@ -1,11 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-
-using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
+using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -24,11 +23,11 @@ public sealed class
 
     private const int
         BaseDamage =
-            18;
+            26;
 
     private const int
         UpgradeDamage =
-            4;
+            7;
 
     public
         ForsakenClawingShadowsCard()
@@ -78,6 +77,16 @@ public sealed class
             return false;
         }
 
+        var combatState =
+            this.CombatState;
+
+        if (
+            combatState == null
+        )
+        {
+            return false;
+        }
+
         int discardedThisTurn =
             CombatManager
                 .Instance
@@ -89,7 +98,7 @@ public sealed class
                     e =>
                         e
                             .HappenedThisTurn(
-                                this.CombatState
+                                combatState
                             )
                         &&
                         e.Card
@@ -98,19 +107,12 @@ public sealed class
                         this.Owner
                 );
 
-        decimal newCost =
-            currentCost
-            - discardedThisTurn;
-
-        if (
-            newCost < 0
-        )
-        {
-            newCost = 0;
-        }
-
         modifiedCost =
-            newCost;
+            decimal.Max(
+                0,
+                currentCost
+                - discardedThisTurn
+            );
 
         return true;
     }
@@ -118,8 +120,8 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
+    protected override async Task
+        OnPlay(
             PlayerChoiceContext ctx,
             CardPlay play)
     {
@@ -128,7 +130,7 @@ public sealed class
             is not
             {
                 IsAlive: true
-            }
+            } target
         )
         {
             return;
@@ -145,7 +147,7 @@ public sealed class
                 this
             )
             .Targeting(
-                play.Target
+                target
             )
             .WithHitFx(
                 "vfx/vfx_attack_slash"
@@ -158,8 +160,8 @@ public sealed class
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
         this
             .DynamicVars

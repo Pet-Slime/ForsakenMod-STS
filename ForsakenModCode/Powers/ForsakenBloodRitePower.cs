@@ -20,44 +20,66 @@ public sealed class
         PowerStackType StackType
         => PowerStackType.Counter;
 
-    // -------------------------------------------------
-    // WHEN HEALED
-    // -------------------------------------------------
+
     public override async Task
         AfterCurrentHpChanged(
             Creature creature,
             decimal delta)
     {
-        // Not us
-        if (creature != this.Owner)
+        if (
+            creature
+            != this.Owner
+        )
+        {
             return;
-
-        // Only healing
-        if (delta <= 0)
+        }
+        
+        if (
+            delta <= 0
+        )
+        {
             return;
-
-        // Need player owner
+        }
+        
         var player =
-            this.Owner.Player;
+            this.Owner
+                .Player;
 
-        if (player == null)
+        if (
+            player == null
+        )
+        {
             return;
+        }
 
         this.Flash();
+        
+        var combatState =
+            creature
+                .CombatState;
 
-        // Hook context needed for draw
+        if (
+            combatState == null
+        )
+        {
+            return;
+        }
+        
         var ctx =
             new HookPlayerChoiceContext(
                 this,
-                player.NetId,
-                creature.CombatState,
-                GameActionType.Combat
+                player
+                    .NetId,
+                combatState,
+                GameActionType
+                    .Combat
             );
 
-        await CardPileCmd.Draw(
-            ctx,
-            1,
-            player
-        );
+        await CardPileCmd
+            .Draw(
+                ctx,
+                this.Amount,
+                player
+            );
     }
 }

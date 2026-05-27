@@ -8,30 +8,31 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
+
+using ForsakenMod.ForsakenModCode.Interfaces;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class
     ForsakenBoneLashCard
-    : ForsakenModCard
+    : ForsakenModCard,
+      IGoldGlowProvider
 {
+    public override bool
+        GainsBlock
+        => true;
+
     public
         ForsakenBoneLashCard()
         : base(
-            0,
+            1,
             CardType.Attack,
             CardRarity.Common,
             TargetType.AnyEnemy)
     {
     }
-
-    // -------------------------------------------------
-    // BLOCK SUPPORT
-    // -------------------------------------------------
-    public override bool
-        GainsBlock
-        => true;
 
     // -------------------------------------------------
     // VARIABLES
@@ -42,27 +43,105 @@ public sealed class
     {
         get
         {
-            // Damage
             yield return
                 new DamageVar(
-                    6,
+                    9,
                     ValueProp.Move
                 );
 
-            // Block
             yield return
                 new BlockVar(
-                    8,
+                    6,
                     ValueProp.Move
                 );
         }
     }
 
     // -------------------------------------------------
+    // RED GLOW
+    // ANY VALID TARGET
+    // -------------------------------------------------
+    protected override bool
+        ShouldGlowRedInternal
+    {
+        get
+        {
+            var combat =
+                this
+                    .CombatState;
+
+            if (
+                combat == null
+            )
+            {
+                return false;
+            }
+
+            return
+                combat
+                    .HittableEnemies
+                    .Any(
+                        enemy =>
+                            enemy.IsAlive
+                            &&
+                            enemy
+                                .Powers
+                                .Any(
+                                    p =>
+                                        p.Type
+                                        ==
+                                        PowerType
+                                            .Debuff
+                                )
+                    );
+        }
+    }
+
+    // -------------------------------------------------
+    // GOLD GLOW
+    // TARGET HAS MULTIPLE
+    // DEBUFFS
+    // -------------------------------------------------
+    public bool
+        ShouldApplyGoldGlow(
+            CardModel card)
+    {
+        var combat =
+            this
+                .CombatState;
+
+        if (
+            combat == null
+        )
+        {
+            return false;
+        }
+
+        return
+            combat
+                .HittableEnemies
+                .Any(
+                    enemy =>
+                        enemy.IsAlive
+                        &&
+                        enemy
+                            .Powers
+                            .Count(
+                                p =>
+                                    p.Type
+                                    ==
+                                    PowerType
+                                        .Debuff
+                            )
+                        >= 2
+                );
+    }
+
+    // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override
-        async Task OnPlay(
+    protected override async Task
+        OnPlay(
             PlayerChoiceContext ctx,
             CardPlay play)
     {
@@ -77,8 +156,19 @@ public sealed class
             return;
         }
 
+        var creature =
+            this.Owner
+                ?.Creature;
+
+        if (
+            creature == null
+        )
+        {
+            return;
+        }
+
         // -----------------------------
-        // CHECK DEBUFF FIRST
+        // CHECK ANY DEBUFF
         // -----------------------------
         bool hasDebuff =
             target
@@ -86,7 +176,8 @@ public sealed class
                 .Any(
                     p =>
                         p.Type
-                        == PowerType
+                        ==
+                        PowerType
                             .Debuff
                 );
 
@@ -125,8 +216,7 @@ public sealed class
 
         await CreatureCmd
             .GainBlock(
-                this.Owner
-                    .Creature,
+                creature,
                 this
                     .DynamicVars
                     .Block,
@@ -137,8 +227,8 @@ public sealed class
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
         this
             .DynamicVars

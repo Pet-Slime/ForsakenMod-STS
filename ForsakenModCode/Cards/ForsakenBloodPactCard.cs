@@ -1,76 +1,152 @@
-﻿using BaseLib.Abstracts;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenBloodPactCard : ForsakenModCard
+public sealed class
+    ForsakenBloodPactCard
+    : ForsakenModCard
 {
-    private int _empowerCount = 1;
-    private int _multiplier = 2;
+    private const int
+        BaseBlock =
+            5;
 
-    public ForsakenBloodPactCard()
+    private const int
+        UpgradeBlock =
+            3;
+
+    private const int
+        EmpowerCount =
+            1;
+
+    private const int
+        Multiplier =
+            2;
+
+    public override bool
+        GainsBlock
+        => true;
+
+    public
+        ForsakenBloodPactCard()
         : base(
-            0,
+            1,
             CardType.Skill,
             CardRarity.Basic,
             TargetType.Self)
     {
     }
-    protected override HashSet<CardTag> CanonicalTags
+
+    // -------------------------------------------------
+    // TAGS
+    // -------------------------------------------------
+    protected override
+        HashSet<CardTag>
+        CanonicalTags
     {
         get
         {
-            return new HashSet<CardTag>
+            return new()
             {
-                ForsakenTags.Blood
+                ForsakenTags
+                    .Blood
             };
         }
     }
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords
+    // -------------------------------------------------
+    // VARIABLES
+    // -------------------------------------------------
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
     {
         get
         {
-            yield return ForsakenKeywords.Empower;
+            yield return
+                new BlockVar(
+                    BaseBlock,
+                    ValueProp.Move
+                );
         }
     }
 
-    public override bool GainsBlock => true;
-
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    // -------------------------------------------------
+    // KEYWORDS
+    // -------------------------------------------------
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
     {
+        get
+        {
+            yield return
+                ForsakenKeywords
+                    .Empower;
+        }
+    }
+
+    // -------------------------------------------------
+    // PLAY
+    // -------------------------------------------------
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
+    {
+        var owner =
+            this.Owner;
+
+        var creature =
+            owner
+                ?.Creature;
+
+        if (
+            owner == null
+            ||
+            creature == null
+        )
+        {
+            return;
+        }
+
         // ------------------
         // DRAW FIRST
         // ------------------
-        await CardPileCmd.Draw(
-            ctx,
-            1,
-            this.Owner
-        );
+        await CardPileCmd
+            .Draw(
+                ctx,
+                1,
+                owner
+            );
 
         // ------------------
-        // LET VIRULENT / DRAW
-        // CHAIN RESOLVE
+        // LET VIRULENT
+        // RESOLVE
         // ------------------
-        await Cmd.CustomScaledWait(
-            0.2f,
-            0.35f
-        );
+        await Cmd
+            .CustomScaledWait(
+                0.2f,
+                0.35f
+            );
 
         // ------------------
         // BASE BLOCK
         // ------------------
         decimal totalBlock =
-            5M;
+            this
+                .DynamicVars
+                .Block
+                .BaseValue;
 
         // ------------------
         // EMPOWER
@@ -79,32 +155,50 @@ public sealed class ForsakenBloodPactCard : ForsakenModCard
             await DiscardValueHelper
                 .DiscardAndSum(
                     ctx,
-                    this.Owner,
-                    _empowerCount,
+                    owner,
+                    EmpowerCount,
                     this
                 );
 
-        if (empowerValue > 0)
+        if (
+            empowerValue > 0
+        )
         {
             totalBlock +=
                 empowerValue
-                * _multiplier;
+                *
+                Multiplier;
         }
 
         // ------------------
-        // BLOCK
+        // GAIN BLOCK
         // ------------------
         await CreatureCmd
             .GainBlock(
-                this.Owner.Creature,
+                creature,
                 totalBlock,
                 ValueProp.Move,
                 play
             );
     }
 
-    protected override void OnUpgrade()
+    // -------------------------------------------------
+    // UPGRADE
+    // -------------------------------------------------
+    protected override void
+        OnUpgrade()
     {
-        _multiplier = 3;
+        this
+            .EnergyCost
+            .UpgradeBy(
+                -1
+            );
+
+        this
+            .DynamicVars
+            .Block
+            .UpgradeValueBy(
+                UpgradeBlock
+            );
     }
 }

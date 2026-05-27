@@ -18,20 +18,11 @@ public sealed class ForsakenScarletRotCard : ForsakenModCard
         : base(
             2,
             CardType.Skill,
-            CardRarity.Uncommon,
+            CardRarity.Rare,
             TargetType.None)
     {
     }
-    protected override HashSet<CardTag> CanonicalTags
-    {
-        get
-        {
-            return new HashSet<CardTag>
-            {
-                ForsakenTags.Blood
-            };
-        }
-    }
+
 
     public override IEnumerable<CardKeyword> CanonicalKeywords
     {

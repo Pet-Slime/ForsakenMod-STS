@@ -119,15 +119,36 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
         if (bloodCards.Count == 0)
             return;
 
-        // ------------------
-        // MOVE TO HAND
-        // ------------------
+// ------------------
+// MOVE TO HAND
+// ------------------
         foreach (var card in bloodCards)
         {
             await CardPileCmd.Add(
                 card,
                 PileType.Hand.GetPile(player)
             );
+
+            // ------------------
+            // VIRULENT AUTO-PLAY
+            // ------------------
+            if (
+                card.Keywords.Contains(
+                    ForsakenKeywords.Virulent
+                )
+            )
+            {
+                await Cmd.CustomScaledWait(
+                    0.05f,
+                    0.10f
+                );
+
+                await CardCmd.AutoPlay(
+                    ctx,
+                    card,
+                    null
+                );
+            }
         }
     }
 
@@ -149,7 +170,5 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
     {
         this.RemoveKeyword(CardKeyword.Exhaust);
 
-        // optional: reduce HP loss
-        this.DynamicVars.HpLoss.UpgradeValueBy(-1);
     }
 }

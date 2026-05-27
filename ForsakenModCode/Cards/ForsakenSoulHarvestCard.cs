@@ -16,7 +16,7 @@ public sealed class
 {
     private const int
         BaseEnergy =
-            4;
+            2;
 
     private const int
         UpgradeEnergy =
@@ -24,7 +24,7 @@ public sealed class
 
     private const int
         BaseDraw =
-            2;
+            1;
 
     private const int
         UpgradeDraw =
@@ -33,9 +33,9 @@ public sealed class
     public
         ForsakenSoulHarvestCard()
         : base(
-            1,
+            0,
             CardType.Skill,
-            CardRarity.Rare,
+            CardRarity.Common,
             TargetType.Self)
     {
     }
@@ -137,7 +137,7 @@ public sealed class
         // CONSUME GHOUL
         // ------------------
         await queue
-            .ConsumeLargestGhoul(
+            .ConsumeSmallestGhoul(
                 ctx
             );
 

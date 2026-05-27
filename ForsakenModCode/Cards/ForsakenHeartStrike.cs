@@ -10,64 +10,133 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenHeartStrikeCard : ForsakenModCard
+public sealed class
+    ForsakenHeartStrikeCard
+    : ForsakenModCard
 {
-    public ForsakenHeartStrikeCard()
-        : base(2, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
+    public
+        ForsakenHeartStrikeCard()
+        : base(
+            3,
+            CardType.Attack,
+            CardRarity.Common,
+            TargetType.AnyEnemy)
     {
     }
 
     // ------------------
     // TAGS
     // ------------------
-    protected override HashSet<CardTag> CanonicalTags =>
+    protected override
+        HashSet<CardTag>
+        CanonicalTags
+        =>
         new()
         {
-            CardTag.Strike,
+            CardTag
+                .Strike,
+            ForsakenTags
+            .Blood
         };
-
+  
+    
     // ------------------
-    // VARS
+    // VARIABLES
     // ------------------
-    protected override IEnumerable<DynamicVar> CanonicalVars
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
     {
         get
         {
-            yield return new DamageVar(12, ValueProp.Move);
-            yield return new HealVar(3);
+            yield return
+                new DamageVar(
+                    22,
+                    ValueProp.Move
+                );
+
+            yield return
+                new HealVar(
+                    4
+                );
         }
     }
+
 
     // ------------------
     // PLAY
     // ------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        var target = play.Target;
-        if (target == null)
+        if (
+            play.Target
+            is not
+            {
+                IsAlive: true
+            } target
+        )
+        {
             return;
+        }
 
+        // ------------------
         // DAMAGE
-        await DamageCmd.Attack(this.DynamicVars.Damage.BaseValue)
-            .FromCard(this)
-            .Targeting(target)
-            .Execute(ctx);
+        // ------------------
+        await DamageCmd
+            .Attack(
+                this
+                    .DynamicVars
+                    .Damage
+                    .BaseValue
+            )
+            .FromCard(
+                this
+            )
+            .Targeting(
+                target
+            )
+            .WithHitFx(
+                "vfx/vfx_attack_slash"
+            )
+            .Execute(
+                ctx
+            );
 
+        // ------------------
         // HEAL
-        await CreatureCmd.Heal(
-            this.Owner.Creature,
-            this.DynamicVars.Heal.IntValue
-        );
+        // ------------------
+        await CreatureCmd
+            .Heal(
+                this.Owner
+                    .Creature,
+                this
+                    .DynamicVars
+                    .Heal
+                    .IntValue
+            );
     }
 
     // ------------------
     // UPGRADE
     // ------------------
-    protected override void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
-        this.DynamicVars.Damage.UpgradeValueBy(3);
-        this.DynamicVars.Heal.UpgradeValueBy(1);
+        this
+            .DynamicVars
+            .Damage
+            .UpgradeValueBy(
+                6
+            );
+
+        this
+            .DynamicVars
+            .Heal
+            .UpgradeValueBy(
+                1
+            );
     }
 }

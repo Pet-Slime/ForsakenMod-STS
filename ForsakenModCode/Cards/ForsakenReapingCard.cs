@@ -32,19 +32,47 @@ public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
     // -------------------------------------------------
     // HOVER PREVIEW 
     // -------------------------------------------------
-    protected override IEnumerable<IHoverTip> ExtraHoverTips
+    protected override
+        IEnumerable<IHoverTip>
+        ExtraHoverTips
     {
         get
         {
-            var owner = this.Owner;
-            if (owner == null)
+            // Canonical cards do not have owners
+            if (
+                !this.IsMutable
+            )
+            {
                 yield break;
+            }
 
-            var best = GetBestVirulentFromDiscard(owner);
-            if (best == null)
+            var owner =
+                this.Owner;
+
+            if (
+                owner == null
+            )
+            {
                 yield break;
+            }
 
-            yield return HoverTipFactory.FromCard(best);
+            var best =
+                GetBestVirulentFromDiscard(
+                    owner
+                );
+
+            if (
+                best == null
+            )
+            {
+                yield break;
+            }
+
+            yield return
+                HoverTipFactory
+                    .FromCard(
+                        best
+                    );
         }
     }
 
