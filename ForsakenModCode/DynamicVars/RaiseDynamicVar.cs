@@ -1,35 +1,119 @@
-﻿using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Entities.Cards;
+﻿using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
 
 using ForsakenMod.ForsakenModCode.Helpers;
-using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 
 namespace ForsakenMod.ForsakenModCode.DynamicVars;
 
-public sealed class RaiseDynamicVar : DynamicVar
+public sealed class
+    RaiseDynamicVar
+    : DynamicVar
 {
-    public const string Key = "Raise";
+    public const string
+        Key =
+            "Raise";
 
-    public RaiseDynamicVar(decimal amount)
-        : base(Key, amount)
+    public
+        RaiseDynamicVar(
+            decimal amount)
+        : base(
+            Key,
+            amount
+        )
     {
     }
 
-    public decimal GetValue(CardModel card)
+    // -------------------------------------------------
+    // PREVIEW UPDATE
+    // -------------------------------------------------
+    public override void
+        UpdateCardPreview(
+            CardModel card,
+            CardPreviewMode previewMode,
+            Creature? target,
+            bool runGlobalHooks)
     {
-        var creature = card.Owner?.Creature;
+        this.PreviewValue =
+            GetModifiedValue(
+                card
+            );
 
-        if (creature == null)
+        this.BaseValue =
+            this.PreviewValue;
+    }
+
+    // -------------------------------------------------
+    // LIVE VALUE
+    // -------------------------------------------------
+    protected override decimal
+        GetBaseValueForIConvertible()
+    {
+        if (
+            this._owner
+            is not
+            CardModel card
+        )
+        {
             return BaseValue;
+        }
 
-        int baseValue = (int)BaseValue;
-        int modified = RaiseHelper.GetModifiedRaise(creature, baseValue);
-
-        return modified;
+        return
+            GetModifiedValue(
+                card
+            );
     }
 
-    public bool IsModified(CardModel card)
+    // -------------------------------------------------
+    // STRING DISPLAY
+    // -------------------------------------------------
+    public override string
+        ToString()
     {
-        return GetValue(card) != BaseValue;
+        if (
+            this._owner
+            is not
+            CardModel card
+        )
+        {
+            return
+                BaseValue
+                    .ToString();
+        }
+
+        return
+            GetModifiedValue(
+                    card
+                )
+                .ToString();
+    }
+
+    // -------------------------------------------------
+    // HELPERS
+    // -------------------------------------------------
+    private decimal
+        GetModifiedValue(
+            CardModel card)
+    {
+        var creature =
+            card
+                .Owner
+                ?.Creature;
+
+        if (
+            creature == null
+        )
+        {
+            return BaseValue;
+        }
+
+        return
+            RaiseHelper
+                .GetModifiedRaise(
+                    creature,
+                    (int)
+                    BaseValue
+                );
     }
 }

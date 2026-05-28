@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://8tnepobbaoqw"
-path="res://.godot/imported/plague_ward_power.png-8f8815a320da0d328aa79036253cd5b6.ctex"
+uid="uid://ce2uwy68h7ykl"
+path="res://.godot/imported/blight_burst_card.png-825a22b795a98a454a8528788dad2b1e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ForsakenMod/images/powers/plague_ward_power.png"
-dest_files=["res://.godot/imported/plague_ward_power.png-8f8815a320da0d328aa79036253cd5b6.ctex"]
+source_file="res://ForsakenMod/images/card_portraits/big/blight_burst_card.png"
+dest_files=["res://.godot/imported/blight_burst_card.png-825a22b795a98a454a8528788dad2b1e.ctex"]
 
 [params]
 

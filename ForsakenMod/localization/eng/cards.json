@@ -139,7 +139,7 @@
   "FORSAKENMOD-FORSAKEN_RUNIC_EMPOWERMENT_CARD.description": "Select up to {IfUpgraded:show:3|2} cards.\n They gain [gold]Corrupted[/gold], [gold]Replay[/gold] and [gold]Ethereal[/gold].",
 
   "FORSAKENMOD-FORSAKEN_WOTF_CARD.title": "Will Of The Forsaken",
-  "FORSAKENMOD-FORSAKEN_WOTF_CARD.description": "Select a card in your Discard Pile and put it into your hand.\nIt gains [gold]Corrupted[/gold] [gold]Ethereal[/gold].",
+  "FORSAKENMOD-FORSAKEN_WOTF_CARD.description": "Select a card in your Discard Pile and put it into your hand.\nIt gains [gold]Corrupted[/gold].",
   "FORSAKENMOD-FORSAKEN_WOTF_CARD.selectionScreenPrompt": "Choose a card to put in your hand.",
 
   "FORSAKENMOD-FORSAKEN_SUMMON_GHOUL_CARD.description": "Raise: {Raise:diff()} into all available Ghoul Slots.",
@@ -181,7 +181,7 @@
   "FORSAKENMOD-FORSAKEN_MASS_GRAVE_CARD.description": "[gold]Empower:[/gold] 1.\nCreate X Ghoul Slot(s).\n*Maximum of 6*",
   "FORSAKENMOD-FORSAKEN_MASS_GRAVE_CARD.title": "Mass Grave",
 
-  "FORSAKENMOD-FORSAKEN_SOUL_HARVEST_CARD.description": "Consume your Smallest Ghoul to Draw {IfUpgraded:show:2|1} Cards and Gain {IfUpgraded:show:3|2} Energy.",
+  "FORSAKENMOD-FORSAKEN_SOUL_HARVEST_CARD.description": "Consume your Smallest Ghoul to Draw {IfUpgraded:show:3|2} Cards and Gain {IfUpgraded:show:3|2} Energy.",
   "FORSAKENMOD-FORSAKEN_SOUL_HARVEST_CARD.title": "Soul Harvest",
 
   "FORSAKENMOD-FORSAKEN_BLOOD_STRIKE_CARD.description": "Deal {Damage:diff()} Damage.\n Create {IfUpgraded:show:4|2} Blood Plague into your Discard Pile.",
@@ -199,7 +199,7 @@
   "FORSAKENMOD-FORSAKEN_DEATH_SPIRAL_CARD.description": "[gold]Empower:[/gold] 2.\nDeal {Damage:diff()} Damage X Times",
   "FORSAKENMOD-FORSAKEN_DEATH_SPIRAL_CARD.title": "Death Spiral",
 
-  "FORSAKENMOD-FORSAKEN_SHALLOW_GRAVE_CARD.description": "Deal {Damage:diff()} Damage.\n[gold]Raise[/gold] {Raise:diff()}\n{IfUpgraded:show:|If you have 5 or more cards in Discard} [gold]Raise[/gold] {Raise:diff()}.",
+  "FORSAKENMOD-FORSAKEN_SHALLOW_GRAVE_CARD.description": "Deal {Damage:diff()} Damage.\nIf you have 5 or more cards in Discard, [gold]Raise[/gold] {Raise:diff()}.",
   "FORSAKENMOD-FORSAKEN_SHALLOW_GRAVE_CARD.title": "Shallow Grave",
 
   "FORSAKENMOD-FORSAKEN_WITHERING_BREATH_CARD.description": "Deal {Damage:diff()} Damage and Apply {Weak:diff()} [gold]Weak[/gold] and {Plague:diff()} [gold]Necrotic Plague[/gold] to ALL enemies.",
@@ -225,7 +225,7 @@
   "FORSAKENMOD-FORSAKEN_DARK_RITUAL_CARD.description": "Gain 1 Ghoul Slot. Increase all [gold]Raise[/gold] by {IfUpgraded:show:6|4}",
   "FORSAKENMOD-FORSAKEN_DARK_RITUAL_CARD.title": "Dark Ritual",
 
-  "FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_CARD.description": "Whenever a Ghoul Dies, increase all [gold]Raise[/gold] by 1 this Combat.",
+  "FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_CARD.description": "For every 3 Ghouls that die, increase all [gold]Raise[/gold] by 1 this Combat.",
   "FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_CARD.title": "All Will Serve",
 
   "FORSAKENMOD-FORSAKEN_MARCH_OF_THE_DAMNED_CARD.description": "Gain 3 Ghoul Slots this turn.\n [gold]Raise[/gold] {Raise:diff()} to all open slots.",

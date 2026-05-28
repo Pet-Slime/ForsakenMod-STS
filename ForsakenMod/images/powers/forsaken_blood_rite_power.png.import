@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5k1atk74upuo"
-path="res://.godot/imported/death_aura_power.png-df6394e0896b8c4a76c33689f7135f41.ctex"
+uid="uid://cugpw605u8pkj"
+path="res://.godot/imported/forsaken_blood_rite_power.png-80a2b44d03d03e322e4f0bd7093175ff.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ForsakenMod/images/powers/death_aura_power.png"
-dest_files=["res://.godot/imported/death_aura_power.png-df6394e0896b8c4a76c33689f7135f41.ctex"]
+source_file="res://ForsakenMod/images/powers/forsaken_blood_rite_power.png"
+dest_files=["res://.godot/imported/forsaken_blood_rite_power.png-80a2b44d03d03e322e4f0bd7093175ff.ctex"]
 
 [params]
 

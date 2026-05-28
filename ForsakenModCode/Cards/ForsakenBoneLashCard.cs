@@ -58,9 +58,9 @@ public sealed class
     }
 
     // -------------------------------------------------
-    // RED GLOW
-    // ANY VALID TARGET
-    // -------------------------------------------------
+// RED GLOW
+// NO VALID TARGET
+// -------------------------------------------------
     protected override bool
         ShouldGlowRedInternal
     {
@@ -77,8 +77,10 @@ public sealed class
                 return false;
             }
 
+            // Red if NO enemy
+            // has a debuff
             return
-                combat
+                !combat
                     .HittableEnemies
                     .Any(
                         enemy =>
@@ -97,11 +99,10 @@ public sealed class
         }
     }
 
-    // -------------------------------------------------
-    // GOLD GLOW
-    // TARGET HAS MULTIPLE
-    // DEBUFFS
-    // -------------------------------------------------
+// -------------------------------------------------
+// GOLD GLOW
+// ANY VALID TARGET
+// -------------------------------------------------
     public bool
         ShouldApplyGoldGlow(
             CardModel card)
@@ -126,14 +127,13 @@ public sealed class
                         &&
                         enemy
                             .Powers
-                            .Count(
+                            .Any(
                                 p =>
                                     p.Type
                                     ==
                                     PowerType
                                         .Debuff
                             )
-                        >= 2
                 );
     }
 

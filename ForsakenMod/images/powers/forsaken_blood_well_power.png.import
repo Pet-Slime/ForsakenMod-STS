@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yqmgx4vmjpdk"
-path="res://.godot/imported/forsaken_pandemic_power.png-dd8d21a3143e42566a1dcf92c2e00fb1.ctex"
+uid="uid://dmdloyfl0y4jq"
+path="res://.godot/imported/forsaken_blood_well_power.png-e9ec0778f96b672c684f37854963cb35.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ForsakenMod/images/powers/big/forsaken_pandemic_power.png"
-dest_files=["res://.godot/imported/forsaken_pandemic_power.png-dd8d21a3143e42566a1dcf92c2e00fb1.ctex"]
+source_file="res://ForsakenMod/images/powers/forsaken_blood_well_power.png"
+dest_files=["res://.godot/imported/forsaken_blood_well_power.png-e9ec0778f96b672c684f37854963cb35.ctex"]
 
 [params]
 

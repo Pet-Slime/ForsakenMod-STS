@@ -1,12 +1,14 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Character;
+
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
 
-using ForsakenMod.ForsakenModCode.Powers;
+using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
@@ -19,10 +21,6 @@ public sealed class
         BaseEmpower =
             1;
 
-    private const int
-        UpgradeEmpower =
-            1;
-
     public
         ForsakenDarkWhispersCard()
         : base(
@@ -33,6 +31,9 @@ public sealed class
     {
     }
 
+    private bool
+        IsActive;
+
     // -------------------------------------------------
     // VARIABLES
     // -------------------------------------------------
@@ -42,6 +43,16 @@ public sealed class
     {
         get
         {
+            foreach (
+                var variable
+                in base
+                    .CanonicalVars
+            )
+            {
+                yield return
+                    variable;
+            }
+
             yield return
                 new DynamicVar(
                     "Empower",
@@ -73,16 +84,10 @@ public sealed class
             PlayerChoiceContext ctx,
             CardPlay play)
     {
-        var creature =
-            this.Owner
-                ?.Creature;
-
         var owner =
             this.Owner;
 
         if (
-            creature == null
-            ||
             owner == null
         )
         {
@@ -90,16 +95,11 @@ public sealed class
         }
 
         // ------------------
-        // APPLY POWER
+        // ACTIVATE
+        // THIS TURN
         // ------------------
-        await PowerCmd
-            .Apply<
-                ForsakenDarkWhispersPower>(
-                creature,
-                1,
-                creature,
-                this
-            );
+        IsActive =
+            true;
 
         // ------------------
         // EMPOWER
@@ -134,10 +134,92 @@ public sealed class
     }
 
     // -------------------------------------------------
+    // CARD DISCARDED
+    // VIRULENT ONLY
+    // -------------------------------------------------
+    public override async Task
+        AfterCardDiscarded(
+            PlayerChoiceContext ctx,
+            CardModel card)
+    {
+        if (
+            !IsActive
+        )
+        {
+            return;
+        }
+
+        if (
+            !card
+                .Keywords
+                .Contains(
+                    ForsakenKeywords
+                        .Virulent
+                )
+        )
+        {
+            return;
+        }
+
+        // ------------------
+        // MUST STILL
+        // BE IN DISCARD
+        // ------------------
+        if (
+            card
+                .Pile
+                ?.Type
+            !=
+            PileType
+                .Discard
+        )
+        {
+            return;
+        }
+
+        await CardCmd
+            .AutoPlay(
+                new ThrowingPlayerChoiceContext(),
+                card,
+                null
+            );
+    }
+
+    // -------------------------------------------------
+    // END TURN
+    // REMOVE EFFECT
+    // -------------------------------------------------
+    public override Task
+        AfterTurnEnd(
+            PlayerChoiceContext ctx,
+            CombatSide side)
+    {
+        if (
+            this.Owner
+                ?.Creature
+                ?.Side
+            != side
+        )
+        {
+            return Task.CompletedTask;
+        }
+
+        IsActive =
+            false;
+
+        return Task.CompletedTask;
+    }
+
+    // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
-        this.EnergyCost.UpgradeBy(-1);
+        this
+            .EnergyCost
+            .UpgradeBy(
+                -1
+            );
     }
 }

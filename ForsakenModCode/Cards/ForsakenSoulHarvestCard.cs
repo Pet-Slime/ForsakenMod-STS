@@ -24,7 +24,7 @@ public sealed class
 
     private const int
         BaseDraw =
-            1;
+            2;
 
     private const int
         UpgradeDraw =

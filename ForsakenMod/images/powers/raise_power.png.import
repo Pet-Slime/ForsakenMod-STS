@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnw13bk2qb5xo"
-path="res://.godot/imported/forsaken_raise_power.png-60fdc4cf22b37717dda9a3a2da918e1b.ctex"
+uid="uid://df17gmha42fw8"
+path="res://.godot/imported/raise_power.png-e1014c7fbc13cab7088446e5c5a8bbe3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ForsakenMod/images/powers/big/forsaken_raise_power.png"
-dest_files=["res://.godot/imported/forsaken_raise_power.png-60fdc4cf22b37717dda9a3a2da918e1b.ctex"]
+source_file="res://ForsakenMod/images/powers/raise_power.png"
+dest_files=["res://.godot/imported/raise_power.png-e1014c7fbc13cab7088446e5c5a8bbe3.ctex"]
 
 [params]
 

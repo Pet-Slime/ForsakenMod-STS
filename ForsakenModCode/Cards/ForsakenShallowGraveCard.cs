@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -12,7 +13,6 @@ using MegaCrit.Sts2.Core.ValueProps;
 using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.Interfaces;
-using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -26,16 +26,20 @@ public sealed class
             5;
 
     private const int
-        BaseRaise =
-            3;
+        BaseDamage =
+            5;
 
     private const int
-        BonusRaise =
-            6;
+        UpgradeDamage =
+            2;
+
+    private const int
+        BaseRaise =
+            2;
 
     private const int
         UpgradeRaise =
-            8;
+            2;
 
     public
         ForsakenShallowGraveCard()
@@ -56,9 +60,19 @@ public sealed class
     {
         get
         {
+            foreach (
+                var variable
+                in base
+                    .CanonicalVars
+            )
+            {
+                yield return
+                    variable;
+            }
+
             yield return
                 new DamageVar(
-                    6,
+                    BaseDamage,
                     ValueProp.Move
                 );
 
@@ -125,19 +139,28 @@ public sealed class
             );
 
         // -----------------------------
-        // DETERMINE RAISE
+        // REQUIRE THRESHOLD
         // -----------------------------
-        int raiseAmount =
-            this.IsUpgraded
-                ? UpgradeRaise
-                : GetDiscardCount()
-                    >= DiscardThreshold
-                    ? BonusRaise
-                    : BaseRaise;
+        if (
+            GetDiscardCount()
+            <
+            DiscardThreshold
+        )
+        {
+            return;
+        }
 
         // -----------------------------
-        // CHANNEL GHOUL
+        // RAISE
         // -----------------------------
+        int raiseAmount =
+            this
+                .DynamicVars[
+                    RaiseDynamicVar
+                        .Key
+                ]
+                .IntValue;
+
         var queue =
             GhoulComponent
                 .GetOrCreate(
@@ -156,8 +179,8 @@ public sealed class
 
     // -------------------------------------------------
     // HELPERS
-    // Count discard pile WITHOUT
-    // this card during resolution
+    // COUNT DISCARD
+    // WITHOUT THIS CARD
     // -------------------------------------------------
     private int
         GetDiscardCount()
@@ -185,7 +208,16 @@ public sealed class
             .DynamicVars
             .Damage
             .UpgradeValueBy(
-                2
+                UpgradeDamage
+            );
+
+        this
+            .DynamicVars[
+                RaiseDynamicVar
+                    .Key
+            ]
+            .UpgradeValueBy(
+                UpgradeRaise
             );
     }
 }

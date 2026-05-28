@@ -15,8 +15,8 @@
   "FORSAKENMOD-GHOUL_CONTROLLER_POWER.smartDescription": "Dies at end of turn, dealing its Stack Damage to a Random enemy.",
   "FORSAKENMOD-GHOUL_CONTROLLER_POWER.title": "Ghoul",
 
-  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.description": "Whenever a Ghoul Dies, Deal {IfUpgraded:show:6|4} Damage to ALL Enemies.",
-  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.smartDescription": "Whenever a Ghoul Dies, Deal {IfUpgraded:show:6|4} Damage to ALL Enemies.",
+  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.description": "Whenever a Ghoul Dies, Deal 3 Damage to ALL Enemies.",
+  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.smartDescription": "Whenever a Ghoul Dies, Deal 3 Damage to ALL Enemies.",
   "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.title": "Corpse Explode",
 
   "FORSAKENMOD-RAISE_ENERGY_POWER.description": "Whenever you [gold]Raise[/gold] gain an Energy.",
@@ -31,8 +31,8 @@
   "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.smartDescription": "Whenever you Play a [gold]Virulent[/gold] card, gain 1 Energy (up to 2 times per turn)",
   "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.title": "Vile Contagion",
 
-  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.description": "At the start of your turn, [gold]Raise[/gold] 2.",
-  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.smartDescription": "At the start of your turn, [gold]Raise[/gold] 2.",
+  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.description": "At the start of your turn, [gold]Raise[/gold].",
+  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.smartDescription": "At the start of your turn, [gold]Raise[/gold].",
   "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.title": "Aura of Death",
 
   "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_POWER.description": "Take 50% less damage from [gold]Plagued[/gold] enemies this turn.",
@@ -73,8 +73,8 @@
 
 
 
-"FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_POWER.description": "Whenever a Ghoul Dies, increase all Raise by 1 this Combat.",
-"FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_POWER.smartDescription": "Whenever a Ghoul Dies, increase all Raise by 1 this Combat.",
+"FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_POWER.description": "For every 3 Ghouls that die, increase all Raise by 1 this Combat.",
+"FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_POWER.smartDescription": "For every 3 Ghouls that die, increase all Raise by 1 this Combat.",
 "FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_POWER.title": "All Will Serve",
 
   "FORSAKENMOD-FORSAKEN_TEMPORARY_GHOUL_SLOTS_POWER.description": "Remove Temp Slots at end of turn.",
@@ -82,7 +82,7 @@
   "FORSAKENMOD-FORSAKEN_TEMPORARY_GHOUL_SLOTS_POWER.title": "Temp Ghoul Slots",
 
   "FORSAKENMOD-FORSAKEN_WRITTEN_IN_BLOOD_POWER.description": "Whenever you apply a Debuff, Gain 1 [gold]Vigor[/gold]",
-  "FORSAKENMOD-FORSAKEN_WRITTEN_IN_BLOOD_POWER.smartDescription": "WWhenever you apply a Debuff, Gain 1 [gold]Vigor[/gold]",
+  "FORSAKENMOD-FORSAKEN_WRITTEN_IN_BLOOD_POWER.smartDescription": "Whenever you apply a Debuff, Gain 1 [gold]Vigor[/gold]",
   "FORSAKENMOD-FORSAKEN_WRITTEN_IN_BLOOD_POWER.title": "Written In Blood",
 
   "FORSAKENMOD-FORSAKEN_PANDEMIC_POWER.description": "Whenever you play a Virulent Card, Gain 3 Block",

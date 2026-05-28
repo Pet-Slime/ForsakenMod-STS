@@ -22,7 +22,7 @@ public sealed class
 
     public override
         PowerStackType StackType
-        => PowerStackType.Counter;
+        => PowerStackType.Single;
 
     // -------------------------------------------------
     // CARD DISCARDED

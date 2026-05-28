@@ -19,11 +19,11 @@ public sealed class
 {
     private const int
         BaseRaise =
-            7;
+           4;
 
     private const int
         BaseDamage =
-            4;
+            3;
 
     private const int
         UpgradeDamage =

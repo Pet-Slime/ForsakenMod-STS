@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cvudfe45kbrpm"
-path="res://.godot/imported/forsaken_vile_contagion_power.png-86486cce3e492ecdf6afa807fe24b0d8.ctex"
+uid="uid://be6jm3rsdop7h"
+path="res://.godot/imported/pandemic_power.png-154fc508bee6602e8898409be385c299.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ForsakenMod/images/powers/big/forsaken_vile_contagion_power.png"
-dest_files=["res://.godot/imported/forsaken_vile_contagion_power.png-86486cce3e492ecdf6afa807fe24b0d8.ctex"]
+source_file="res://ForsakenMod/images/powers/big/pandemic_power.png"
+dest_files=["res://.godot/imported/pandemic_power.png-154fc508bee6602e8898409be385c299.ctex"]
 
 [params]
 
