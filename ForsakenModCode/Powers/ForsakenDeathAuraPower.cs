@@ -21,7 +21,7 @@ public sealed class ForsakenDeathAuraPower : CustomPowerModel
     // -------------------------------------------------
 // TURN START
 // -------------------------------------------------
-    public override async Task
+    public async Task
         AfterSideTurnStart(
             CombatSide side,
             CombatState combatState)

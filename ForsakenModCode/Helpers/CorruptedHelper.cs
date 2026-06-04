@@ -5,6 +5,8 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Models;
 
 using ForsakenMod.ForsakenModCode.Character;
+using Godot;
+using MegaCrit.Sts2.Core.Nodes.Cards;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
@@ -120,28 +122,69 @@ public static class
                 );
         }
     }
+    // -------------------------------------------------
+// RESOLVE ON PLAY
+// -------------------------------------------------
+    public static void
+        ResolveOnPlay(
+            CardModel card)
+    {
+        if (
+            GetAmount(
+                card
+            )
+            <= 0
+        )
+        {
+            return;
+        }
 
-    // -------------------------------------------------
-    // REMOVE ALL
-    // KEYWORD + STATE
-    // COST CLEANS ITSELF
-    // AFTER PLAY
-    // -------------------------------------------------
+        RemoveAll(
+            card
+        );
+    }
+// -------------------------------------------------
+// REMOVE ALL
+// KEYWORD + STATE
+// -------------------------------------------------
     public static void
         RemoveAll(
             CardModel card)
     {
-        card
+        // ------------------
+        // REMOVE KEYWORD
+        // ------------------
+        CardCmd
             .RemoveKeyword(
+                card,
                 ForsakenKeywords
                     .Corrupted
             );
 
+        // ------------------
+        // CLEAR STATE
+        // ------------------
         Remove(
             card
         );
-    }
 
+// ------------------
+// REFRESH VISUALS
+// ------------------
+        if (
+            card.Pile != null
+        )
+        {
+            NCard
+                .FindOnTable(
+                    card
+                )
+                ?.UpdateVisuals(
+                    card.Pile.Type,
+                    CardPreviewMode.Normal
+                );
+        }
+    }
     // -------------------------------------------------
     // REMOVE
     // -------------------------------------------------

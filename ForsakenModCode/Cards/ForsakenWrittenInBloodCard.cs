@@ -67,6 +67,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 ForsakenWrittenInBloodPower>(
+                ctx,
                 creature,
                 this
                     .DynamicVars[

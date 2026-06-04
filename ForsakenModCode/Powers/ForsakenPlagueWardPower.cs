@@ -71,7 +71,7 @@ public sealed class ForsakenPlagueWardPower : ForsakenModPower
     // -------------------------------------------------
     // TICK DOWN
     // -------------------------------------------------
-    public override async Task AfterTurnEnd(
+    public async Task AfterTurnEnd(
         PlayerChoiceContext ctx,
         CombatSide side)
     {

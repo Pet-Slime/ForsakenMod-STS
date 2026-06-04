@@ -1,9 +1,5 @@
-﻿using System.Threading;
-using System.Threading.Tasks;
-
-using HarmonyLib;
+﻿using HarmonyLib;
 using Godot;
-
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -26,6 +22,7 @@ namespace ForsakenMod.ForsakenModCode.Patches;
     typeof(Hook),
     nameof(Hook.AfterCardDrawn)
 )]
+
 public static class
     ForsakenAfterCardDrawnPatch
 {
@@ -45,20 +42,19 @@ public static class
     [HarmonyPostfix]
     public static void
         Postfix(
-            CombatState? combatState,
+            ICombatState? combatState,
             PlayerChoiceContext choiceContext,
             CardModel card,
             bool fromHandDraw)
     {
+        MainFile.Logger.Info(
+            $"AFTER DRAW: {card.GetType().Name}",
+            1
+        );
+
         var owner =
             card.Owner;
-
-        if (
-            owner == null
-        )
-        {
-            return;
-        }
+        
 
         // ------------------
         // VIRULENT
@@ -66,6 +62,13 @@ public static class
         if (
             card
                 .Keywords
+                .Contains(
+                    ForsakenKeywords
+                        .Virulent
+                )
+            ||
+            card
+                .CanonicalKeywords
                 .Contains(
                     ForsakenKeywords
                         .Virulent
@@ -118,18 +121,7 @@ public static class
         {
             var owner =
                 card.Owner;
-
-            if (
-                owner == null
-            )
-            {
-                return;
-            }
-
-            // ------------------
-            // CARD MAY HAVE
-            // MOVED ALREADY
-            // ------------------
+            
             if (
                 card.Pile?.Type
                 !=
@@ -146,15 +138,37 @@ public static class
                 $"[Virulent] Auto-playing: {card.GetType().Name}"
             );
 
-            // ------------------
-            // AUTO PLAY
-            // ------------------
+            GD.Print(
+                $"[Virulent] Pile Before: {card.Pile?.Type}"
+            );
+
+// ------------------
+// MOVE TO PLAY PILE
+// LIKE VANILLA
+// ------------------
+            await CardPileCmd
+                .Add(
+                    card,
+                    PileType.Play
+                );
+
+            GD.Print(
+                $"[Virulent] Pile After: {card.Pile?.Type}"
+            );
+
+// ------------------
+// AUTO PLAY
+// ------------------
             await CardCmd
                 .AutoPlay(
                     new ThrowingPlayerChoiceContext(),
                     card,
                     null
                 );
+
+            GD.Print(
+                "[Virulent] AutoPlay Returned"
+            );
             // ------------------
 // PANDEMIC
 // VIRULENT PLAYED

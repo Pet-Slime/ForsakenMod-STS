@@ -70,15 +70,13 @@ public sealed class
 
         await PowerCmd.Apply<
             ForsakenAllWillServePower>(
+            ctx,
             creature,
             this.DynamicVars[
-                nameof(
-                    ForsakenAllWillServePower
-                )
+                nameof(ForsakenAllWillServePower)
             ].BaseValue,
             creature,
-            this
-        );
+            this);
     }
 
 // -------------------------------------------------

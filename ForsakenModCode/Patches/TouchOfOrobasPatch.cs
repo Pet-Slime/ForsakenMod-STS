@@ -21,11 +21,8 @@ public static class
     public static void
         Postfix(
             RelicModel starterRelic,
-            ref RelicModel result)
+            ref RelicModel __result)
     {
-        // ------------------
-        // FORSAKEN RELIC
-        // ------------------
         if (
             starterRelic
             is not
@@ -35,7 +32,7 @@ public static class
             return;
         }
 
-        result =
+        __result =
             ModelDb
                 .Relic<
                     ForsakenPlagueRelicUpgraded>()

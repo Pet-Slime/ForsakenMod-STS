@@ -9,7 +9,6 @@ using MegaCrit.Sts2.Core.Models.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
 
-
 public sealed class
     ForsakenWrittenInBloodPower
     : ForsakenModPower
@@ -27,6 +26,7 @@ public sealed class
     // -------------------------------------------------
     public override async Task
         AfterPowerAmountChanged(
+            PlayerChoiceContext ctx,
             PowerModel power,
             decimal amount,
             Creature? applier,
@@ -68,6 +68,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 VigorPower>(
+                ctx,
                 this.Owner,
                 this.Amount,
                 this.Owner,

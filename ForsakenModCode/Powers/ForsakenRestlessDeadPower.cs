@@ -26,7 +26,7 @@ public sealed class ForsakenRestlessDeadPower
     // -------------------------------------------------
     // NEXT TURN
     // -------------------------------------------------
-    public override async Task AfterSideTurnStart(
+    public async Task AfterSideTurnStart(
         CombatSide side,
         CombatState combatState)
     {
@@ -34,8 +34,6 @@ public sealed class ForsakenRestlessDeadPower
             return;
 
         var owner = this.Owner;
-        if (owner == null)
-            return;
         
         int raiseAmount =
             this.Amount;

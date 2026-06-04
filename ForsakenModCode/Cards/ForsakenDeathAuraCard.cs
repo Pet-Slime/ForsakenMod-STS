@@ -20,11 +20,11 @@ public sealed class
 {
     private const int
         BaseRaise =
-            4;
+            2;
 
     private const int
         UpgradeRaise =
-            3;
+            2;
 
     private const int
         SlotGain =
@@ -128,6 +128,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 ForsakenDeathAuraPower>(
+                ctx,
                 creature,
                 raiseAmount,
                 creature,

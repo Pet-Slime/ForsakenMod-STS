@@ -192,9 +192,6 @@ public sealed class
         // -----------------------------
         // PLAY CARD
         // -----------------------------
-        targetCard
-            .ExhaustOnNextPlay =
-                true;
 
         await CardCmd
             .AutoPlay(

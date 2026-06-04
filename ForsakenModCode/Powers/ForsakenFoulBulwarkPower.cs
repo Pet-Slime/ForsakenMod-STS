@@ -24,7 +24,7 @@ public sealed class ForsakenFoulBulwarkPower
     // -------------------------------------------------
     // END TURN
     // -------------------------------------------------
-    public override async Task AfterTurnEnd(
+    public async Task AfterTurnEnd(
         PlayerChoiceContext ctx,
         CombatSide side)
     {
@@ -32,8 +32,6 @@ public sealed class ForsakenFoulBulwarkPower
             return;
 
         var owner = this.Owner;
-        if (owner == null)
-            return;
 
         var queue = GhoulComponent.Get(owner);
         if (queue == null)

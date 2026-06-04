@@ -2,7 +2,6 @@
 using System.Linq;
 using System.Threading.Tasks;
 
-using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -11,8 +10,9 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.DynamicVars;
-using ForsakenMod.ForsakenModCode.Ghouls;
+using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Interfaces;
+using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -152,28 +152,20 @@ public sealed class
 
         // -----------------------------
         // RAISE
+        // MODIFIED BY POWERS
         // -----------------------------
-        int raiseAmount =
-            this
-                .DynamicVars[
-                    RaiseDynamicVar
-                        .Key
-                ]
-                .IntValue;
-
-        var queue =
-            GhoulComponent
-                .GetOrCreate(
-                    this.Owner
-                        .Creature
-                );
-
-        await queue
-            .Channel(
-                new GhoulModel(
-                    raiseAmount
-                ),
-                ctx
+        await RaiseHelper
+            .Raise(
+                this.Owner
+                    ?.Creature,
+                ctx,
+                (int)
+                this
+                    .DynamicVars[
+                        RaiseDynamicVar
+                            .Key
+                    ]
+                    .BaseValue
             );
     }
 
@@ -221,3 +213,4 @@ public sealed class
             );
     }
 }
+

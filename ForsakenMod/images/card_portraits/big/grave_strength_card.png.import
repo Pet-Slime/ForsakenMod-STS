@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ce2uwy68h7ykl"
-path="res://.godot/imported/blight_burst_card.png-825a22b795a98a454a8528788dad2b1e.ctex"
+uid="uid://clthfd5ax8a5c"
+path="res://.godot/imported/grave_strength_card.png-f682490cc1d8fcf3d44c4ec2146dcd1c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ForsakenMod/images/card_portraits/big/blight_burst_card.png"
-dest_files=["res://.godot/imported/blight_burst_card.png-825a22b795a98a454a8528788dad2b1e.ctex"]
+source_file="res://ForsakenMod/images/card_portraits/big/grave_strength_card.png"
+dest_files=["res://.godot/imported/grave_strength_card.png-f682490cc1d8fcf3d44c4ec2146dcd1c.ctex"]
 
 [params]
 

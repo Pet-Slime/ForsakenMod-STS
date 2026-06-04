@@ -65,7 +65,18 @@ public class GhoulQueue
         Ghouls
         =>
             _ghouls;
-
+// -------------------------------------------------
+// TOTAL ACTIVE RAISE
+// -------------------------------------------------
+    public int
+        TotalRaise
+        =>
+            _ghouls
+                .Sum(
+                    g =>
+                        g.Stacks
+                );
+    
     private readonly
         Creature
         _owner;
@@ -102,14 +113,7 @@ public class GhoulQueue
         {
             return false;
         }
-
-        if (
-            !_owner
-                .IsAlive
-        )
-        {
-            return false;
-        }
+        
 
         return combat
             .GetOpponentsOf(

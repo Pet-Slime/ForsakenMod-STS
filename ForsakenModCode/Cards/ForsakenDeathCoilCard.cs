@@ -120,6 +120,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 WeakPower>(
+                ctx,
                 target,
                 this
                     .DynamicVars[

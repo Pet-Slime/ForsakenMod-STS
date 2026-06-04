@@ -49,7 +49,7 @@ public sealed class
     // -------------------------------------------------
     // END OF OWNER TURN
     // -------------------------------------------------
-    public override async Task
+    public async Task
         AfterTurnEnd(
             PlayerChoiceContext ctx,
             CombatSide side)

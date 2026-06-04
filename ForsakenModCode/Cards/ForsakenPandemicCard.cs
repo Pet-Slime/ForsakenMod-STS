@@ -48,6 +48,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 ForsakenPandemicPower>(
+                ctx,
                 creature,
                 BlockGain,
                 creature,

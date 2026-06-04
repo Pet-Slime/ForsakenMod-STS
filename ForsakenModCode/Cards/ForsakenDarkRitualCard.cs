@@ -84,20 +84,25 @@ public sealed class
             SlotGain
         );
 
-        // ------------------
-        // APPLY RAISE
-        // ------------------
-        await PowerCmd.Apply<
-            ForsakenRaisePower>(
-            creature,
-            this.DynamicVars[
-                nameof(
-                    ForsakenRaisePower
-                )
-            ].BaseValue,
-            creature,
+        int raiseAmount =
             this
-        );
+                .DynamicVars
+                .Values
+                .OfType<
+                    PowerVar<
+                        ForsakenRaisePower>>()
+                .First()
+                .IntValue;
+
+        await PowerCmd
+            .Apply<
+                ForsakenRaisePower>(
+                ctx,
+                creature,
+                raiseAmount,
+                creature,
+                this
+            );
     }
 
     // -------------------------------------------------
@@ -107,11 +112,12 @@ public sealed class
         OnUpgrade()
     {
         this
-            .DynamicVars[
-                nameof(
-                    ForsakenRaisePower
-                )
-            ]
+            .DynamicVars
+            .Values
+            .OfType<
+                PowerVar<
+                    ForsakenRaisePower>>()
+            .First()
             .UpgradeValueBy(
                 2
             );

@@ -12,7 +12,6 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
 public sealed class
     ForsakenAntiMagicShellCard
     : ForsakenModCard
@@ -74,6 +73,11 @@ public sealed class
                 HoverTipFactory
                     .FromPower<
                         VulnerablePower>();
+
+            yield return
+                HoverTipFactory
+                    .FromPower<
+                        FrailPower>();
         }
     }
 
@@ -129,6 +133,22 @@ public sealed class
         }
 
         // ------------------
+        // REMOVE FRAIL
+        // ------------------
+        if (
+            creature
+                .HasPower<
+                    FrailPower>()
+        )
+        {
+            await PowerCmd
+                .Remove<
+                    FrailPower>(
+                    creature
+                );
+        }
+
+        // ------------------
         // GAIN BLOCK
         // ------------------
         await CreatureCmd
@@ -140,10 +160,11 @@ public sealed class
                 play
             );
     }
-// -------------------------------------------------
-// RED GLOW
-// HAS A DEBUFF TO CLEANSE
-// -------------------------------------------------
+
+    // -------------------------------------------------
+    // RED GLOW
+    // HAS DEBUFF TO CLEANSE
+    // -------------------------------------------------
     protected override bool
         ShouldGlowRedInternal
     {
@@ -167,14 +188,18 @@ public sealed class
                 ||
                 creature
                     .HasPower<
-                        VulnerablePower>();
+                        VulnerablePower>()
+                ||
+                creature
+                    .HasPower<
+                        FrailPower>();
         }
     }
 
-// -------------------------------------------------
-// GOLD GLOW
-// BOTH DEBUFFS ACTIVE
-// -------------------------------------------------
+    // -------------------------------------------------
+    // GOLD GLOW
+    // 2+ DEBUFFS ACTIVE
+    // -------------------------------------------------
     public bool
         ShouldApplyGoldGlow(
             CardModel card)
@@ -190,15 +215,41 @@ public sealed class
             return false;
         }
 
-        return
+        int debuffCount =
+            0;
+
+        if (
             creature
                 .HasPower<
                     WeakPower>()
-            &&
+        )
+        {
+            debuffCount++;
+        }
+
+        if (
             creature
                 .HasPower<
-                    VulnerablePower>();
+                    VulnerablePower>()
+        )
+        {
+            debuffCount++;
+        }
+
+        if (
+            creature
+                .HasPower<
+                    FrailPower>()
+        )
+        {
+            debuffCount++;
+        }
+
+        return
+            debuffCount
+            >= 2;
     }
+
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
@@ -213,3 +264,4 @@ public sealed class
             );
     }
 }
+

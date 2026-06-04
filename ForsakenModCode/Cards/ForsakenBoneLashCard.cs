@@ -45,7 +45,7 @@ public sealed class
         {
             yield return
                 new DamageVar(
-                    9,
+                    6,
                     ValueProp.Move
                 );
 

@@ -48,6 +48,7 @@ public sealed class ForsakenGraveStrengthCard : ForsakenModCard
             return;
 
         await PowerCmd.Apply(
+            ctx,
             ModelDb.Power<StrengthPower>().ToMutable(),
             this.Owner.Creature,
             strength,

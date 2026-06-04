@@ -21,7 +21,7 @@ public class ForsakenPlagueRelicUpgraded : ForsakenModRelic
     // ------------------
     // TURN START TRIGGER
     // ------------------
-    public override Task AfterSideTurnStart(
+    public Task AfterSideTurnStart(
         CombatSide side,
         CombatState combatState)
     {
@@ -74,7 +74,7 @@ public class ForsakenPlagueRelicUpgraded : ForsakenModRelic
 // BEFORE TURN END
 // GHOUL ATTACKS
 // -------------------------------------------------
-    public override async Task
+    public async Task
         BeforeTurnEnd(
             PlayerChoiceContext ctx,
             CombatSide side)

@@ -29,7 +29,7 @@ public sealed class
     public
         ForsakenWitheringBreathCard()
         : base(
-            2,
+            1,
             CardType.Attack,
             CardRarity.Uncommon,
             TargetType.AllEnemies)
@@ -150,6 +150,7 @@ public sealed class
             await PowerCmd
                 .Apply<
                     WeakPower>(
+                    ctx,
                     enemy,
                     this
                         .DynamicVars[
@@ -164,6 +165,7 @@ public sealed class
             await PowerCmd
                 .Apply<
                     NecroticPlaguePower>(
+                    ctx,
                     enemy,
                     this
                         .DynamicVars[

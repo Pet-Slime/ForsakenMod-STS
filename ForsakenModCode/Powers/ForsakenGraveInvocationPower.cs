@@ -60,14 +60,7 @@ public sealed class
 
         var combat =
             this.CombatState;
-
-        if (
-            combat
-            == null
-        )
-        {
-            return;
-        }
+        
 
         this.Flash();
 
@@ -100,7 +93,7 @@ public sealed class
                     .AddGeneratedCardToCombat(
                         plague,
                         PileType.Hand,
-                        true
+                        creator: this.Owner.Player
                     )
             );
     }

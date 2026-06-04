@@ -11,13 +11,12 @@ using MegaCrit.Sts2.Core.Hooks;
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Powers;
-using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
 // =====================================================
 // AFTER CARD PLAYED
-// PLAGUED + PANDEMIC + CORRUPTED + UI
+// PLAGUED + PANDEMIC + UI
 // =====================================================
 [HarmonyPatch(
     typeof(Hook),
@@ -27,15 +26,26 @@ public static class
     ForsakenAfterCardPlayedPatch
 {
     [HarmonyPostfix]
-    public static async Task
+    public static void
         Postfix(
-            CombatState combatState,
-            PlayerChoiceContext ctx,
+            ICombatState combatState,
+            PlayerChoiceContext choiceContext,
+            CardPlay cardPlay)
+    {
+        _ =
+            PostfixImpl(
+                choiceContext,
+                cardPlay
+            );
+    }
+
+    private static async Task
+        PostfixImpl(
+            PlayerChoiceContext choiceContext,
             CardPlay cardPlay)
     {
         var card =
-            cardPlay
-                ?.Card;
+            cardPlay?.Card;
 
         if (
             card == null
@@ -47,57 +57,20 @@ public static class
         var player =
             card.Owner;
 
-        if (
-            player == null
-        )
-        {
-            return;
-        }
-
         var creature =
-            player
-                .Creature;
+            player.Creature;
 
-        if (
-            creature == null
-        )
-        {
-            return;
-        }
-// ------------------
-// CLEAR CORRUPTED
-// ON PLAY
-// ------------------
-        if (
-            CorruptedHelper
-                .GetAmount(
-                    card
-                )
-            > 0
-        )
-        {
-            CorruptedHelper
-                .RemoveAll(
-                    card
-                );
-        }
         // ------------------
         // PLAGUED
         // ------------------
         bool isPlagued =
-            card
-                .Keywords
-                .Contains(
-                    ForsakenKeywords
-                        .Plagued
-                )
+            card.Keywords.Contains(
+                ForsakenKeywords.Plagued
+            )
             ||
-            card
-                .CanonicalKeywords
-                .Contains(
-                    ForsakenKeywords
-                        .Plagued
-                );
+            card.CanonicalKeywords.Contains(
+                ForsakenKeywords.Plagued
+            );
 
         if (
             isPlagued
@@ -105,7 +78,7 @@ public static class
         {
             await PlaguedHelper
                 .TriggerIfPlagued(
-                    ctx,
+                    choiceContext,
                     card
                 );
         }
@@ -115,19 +88,13 @@ public static class
         // ON VIRULENT PLAY
         // ------------------
         bool isVirulent =
-            card
-                .Keywords
-                .Contains(
-                    ForsakenKeywords
-                        .Virulent
-                )
+            card.Keywords.Contains(
+                ForsakenKeywords.Virulent
+            )
             ||
-            card
-                .CanonicalKeywords
-                .Contains(
-                    ForsakenKeywords
-                        .Virulent
-                );
+            card.CanonicalKeywords.Contains(
+                ForsakenKeywords.Virulent
+            );
 
         if (
             isVirulent
@@ -135,15 +102,14 @@ public static class
         {
             foreach (
                 var power
-                in creature
-                    .Powers
+                in creature.Powers
                     .OfType<
                         ForsakenPandemicPower>()
             )
             {
                 await power
                     .OnVirulentPlayed(
-                        ctx,
+                        choiceContext,
                         card
                     );
             }

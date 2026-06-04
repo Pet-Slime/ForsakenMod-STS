@@ -79,11 +79,40 @@ public sealed class ForsakenBlackDeathCard : ForsakenModCard
 
         int amount = this.DynamicVars[VarKey].IntValue;
 
-        await PowerCmd.Apply<WeakPower>(target, amount, source, this);
-        await PowerCmd.Apply<VulnerablePower>(target, amount, source, this);
-        await PowerCmd.Apply<PoisonPower>(target, amount, source, this);
-        await PowerCmd.Apply<NecroticPlaguePower>(target, amount, source, this);
-        await PowerCmd.Apply<EbonPlaguePower>(target, amount, source, this);
+        await PowerCmd.Apply<WeakPower>(
+            ctx,
+            target,
+            amount,
+            source,
+            this);
+
+        await PowerCmd.Apply<VulnerablePower>(
+            ctx,
+            target,
+            amount,
+            source,
+            this);
+
+        await PowerCmd.Apply<PoisonPower>(
+            ctx,
+            target,
+            amount,
+            source,
+            this);
+
+        await PowerCmd.Apply<NecroticPlaguePower>(
+            ctx,
+            target,
+            amount,
+            source,
+            this);
+
+        await PowerCmd.Apply<EbonPlaguePower>(
+            ctx,
+            target,
+            amount,
+            source,
+            this);
         
     }
     

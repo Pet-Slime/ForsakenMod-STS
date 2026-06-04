@@ -138,7 +138,7 @@ public sealed class
                     .AddGeneratedCardToCombat(
                         bloodPlague,
                         PileType.Discard,
-                        true
+                        bloodPlague.Owner
                     );
 
             previews

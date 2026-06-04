@@ -94,6 +94,7 @@ public sealed class
         // ------------------
         await PowerCmd.Apply<
             FreeSkillPower>(
+            ctx,
             creature,
             1,
             creature,

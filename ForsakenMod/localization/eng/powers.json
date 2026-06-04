@@ -8,15 +8,15 @@
   "FORSAKENMOD-EBON_PLAGUE_POWER.title": "Ebon Plague",
 
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.description": "'Strike' Cards are [gold]Plagued[/gold].",
-  "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.smartDescription": "On play, 'Strike' Cards will Generate a Plague Card into your Hand.",
+  "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.smartDescription": "'Strike' Cards will Generate a Plague Card into your Hand.",
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.title": "Unholy Aura",
 
   "FORSAKENMOD-GHOUL_CONTROLLER_POWER.description": "Dies at end of turn, dealing its Stack Damage to a Random enemy.",
   "FORSAKENMOD-GHOUL_CONTROLLER_POWER.smartDescription": "Dies at end of turn, dealing its Stack Damage to a Random enemy.",
   "FORSAKENMOD-GHOUL_CONTROLLER_POWER.title": "Ghoul",
 
-  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.description": "Whenever a Ghoul Dies, Deal 3 Damage to ALL Enemies.",
-  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.smartDescription": "Whenever a Ghoul Dies, Deal 3 Damage to ALL Enemies.",
+  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.description": "Whenever a Ghoul Dies, Deal Damage to ALL Enemies.",
+  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.smartDescription": "Whenever a Ghoul Dies, Deal Damage to ALL Enemies.",
   "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.title": "Corpse Explode",
 
   "FORSAKENMOD-RAISE_ENERGY_POWER.description": "Whenever you [gold]Raise[/gold] gain an Energy.",

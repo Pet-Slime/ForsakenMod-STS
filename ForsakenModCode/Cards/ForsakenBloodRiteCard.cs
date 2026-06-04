@@ -59,6 +59,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 ForsakenBloodRitePower>(
+                ctx,
                 creature,
                 1,
                 creature,

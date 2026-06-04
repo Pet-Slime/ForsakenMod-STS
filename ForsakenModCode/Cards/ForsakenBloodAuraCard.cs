@@ -87,6 +87,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 RegenPower>(
+                ctx,
                 creature,
                 this
                     .DynamicVars

@@ -40,7 +40,7 @@ public sealed class
             ]
             .IntValue;
 
-    public override bool
+    public bool
         IsInstanced
         => true;
 

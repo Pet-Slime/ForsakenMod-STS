@@ -115,7 +115,7 @@ public sealed class
                         clone,
                         PileType
                             .Discard,
-                        true
+                        clone.Owner
                     );
 
             results.Add(

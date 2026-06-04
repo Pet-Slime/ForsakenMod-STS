@@ -1,9 +1,6 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
-using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -11,10 +8,10 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
+using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
-
 
 public sealed class
     ForsakenInevitabilityCard
@@ -47,6 +44,21 @@ public sealed class
     }
 
     // -------------------------------------------------
+    // KEYWORDS
+    // -------------------------------------------------
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
+    {
+        get
+        {
+            yield return
+                CardKeyword
+                    .Exhaust;
+        }
+    }
+
+    // -------------------------------------------------
     // VARIABLES
     // -------------------------------------------------
     protected override
@@ -62,9 +74,8 @@ public sealed class
                 );
 
             yield return
-                new BlockVar(
-                    BaseBlock,
-                    ValueProp.Move
+                new InevitabilityBlockVar(
+                    BaseBlock
                 );
         }
     }
@@ -106,44 +117,20 @@ public sealed class
             return;
         }
 
-        // ------------------
-        // COUNT CREATED
-        // ------------------
-        int createdCards =
-            CombatManager
-                .Instance
-                .History
-                .Entries
-                .OfType<
-                    CardGeneratedEntry>()
-                .Count(
-                    c =>
-                        c.Actor
-                            .Player
-                        ==
-                        this.Owner
-                        &&
-                        c.GeneratedByPlayer
-                );
+        decimal blockAmount =
+            this
+                .DynamicVars[
+                    InevitabilityBlockVar
+                        .Key
+                ]
+                .IntValue;
 
         if (
-            createdCards
-            <= 0
+            blockAmount <= 0
         )
         {
             return;
         }
-
-        // ------------------
-        // BLOCK TOTAL
-        // ------------------
-        decimal blockAmount =
-            createdCards
-            *
-            this
-                .DynamicVars
-                .Block
-                .BaseValue;
 
         // ------------------
         // GAIN BLOCK
@@ -161,22 +148,23 @@ public sealed class
         // NEXT TURN
         // ------------------
         (
-            await PowerCmd
-                .Apply<
-                    ForsakenInevitabilityPower>(
-                    creature,
-                    this
-                        .DynamicVars[
-                            TurnsKey
-                        ]
-                        .BaseValue,
-                    creature,
-                    this
-                )
-        )
-        ?.SetBlock(
-            gained
-        );
+                await PowerCmd
+                    .Apply<
+                        ForsakenInevitabilityPower>(
+                        ctx,
+                        creature,
+                        this
+                            .DynamicVars[
+                                TurnsKey
+                            ]
+                            .BaseValue,
+                        creature,
+                        this
+                    )
+            )
+            ?.SetBlock(
+                gained
+            );
     }
 
     // -------------------------------------------------
@@ -186,8 +174,10 @@ public sealed class
         OnUpgrade()
     {
         this
-            .DynamicVars
-            .Block
+            .DynamicVars[
+                InevitabilityBlockVar
+                    .Key
+            ]
             .UpgradeValueBy(
                 UpgradeBlock
             );

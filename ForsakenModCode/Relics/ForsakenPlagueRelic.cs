@@ -33,12 +33,10 @@ public class ForsakenPlagueRelic : ForsakenModRelic
     private async Task DoEffect()
     {
         var owner = Owner;
-        if (owner == null)
-            return;
+
 
         var runState = owner.RunState;
-        if (runState == null)
-            return;
+
 
         var plagues = PlagueRegistry.GetAllPlagues().ToList();
         if (plagues.Count == 0)
@@ -70,13 +68,13 @@ public class ForsakenPlagueRelic : ForsakenModRelic
             PileType.Hand.GetPile(owner),
             CardPilePosition.Top,
             null,
-            false
+            true
         );
     }// -------------------------------------------------
 // BEFORE TURN END
 // GHOUL ATTACKS
 // -------------------------------------------------
-    public override async Task
+    public async Task
         BeforeTurnEnd(
             PlayerChoiceContext ctx,
             CombatSide side)

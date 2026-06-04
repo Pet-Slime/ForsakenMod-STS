@@ -18,20 +18,14 @@ public sealed class ForsakenUnholyAuraCard : ForsakenModCard
             TargetType.Self)
     {
     }
-
-    public override IEnumerable<CardKeyword> CanonicalKeywords
-    {
-        get
-        {
-            yield return CardKeyword.Exhaust;
-        }
-    }
+    
 
     protected override async Task OnPlay(
         PlayerChoiceContext ctx,
         CardPlay play)
     {
         var power = await PowerCmd.Apply<ForsakenUnholyAuraPower>(
+            ctx,
             this.Owner.Creature,
             1,
             this.Owner.Creature,

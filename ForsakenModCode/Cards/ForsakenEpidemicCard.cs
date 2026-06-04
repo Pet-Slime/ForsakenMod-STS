@@ -192,6 +192,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 NecroticPlaguePower>(
+                ctx,
                 enemy,
                 this
                     .DynamicVars[
@@ -205,6 +206,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 EbonPlaguePower>(
+                ctx,
                 enemy,
                 this
                     .DynamicVars[

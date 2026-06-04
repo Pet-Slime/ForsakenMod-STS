@@ -189,7 +189,7 @@ public sealed class
     // END TURN
     // REMOVE EFFECT
     // -------------------------------------------------
-    public override Task
+    public Task
         AfterTurnEnd(
             PlayerChoiceContext ctx,
             CombatSide side)

@@ -40,6 +40,7 @@ public sealed class ForsakenNecroPlagueCard : PlagueCard
         ArgumentNullException.ThrowIfNull(play.Target);
 
         await PowerCmd.Apply<NecroticPlaguePower>(
+            ctx,
             play.Target,
             this.DynamicVars["Stacks"].IntValue,
             this.Owner.Creature,

@@ -126,6 +126,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 NecroticPlaguePower>(
+                ctx,
                 target,
                 this
                     .DynamicVars[

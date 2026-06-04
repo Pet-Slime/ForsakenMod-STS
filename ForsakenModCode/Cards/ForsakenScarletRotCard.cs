@@ -60,7 +60,7 @@ public sealed class ForsakenScarletRotCard : ForsakenModCard
                 await CardPileCmd.AddGeneratedCardToCombat(
                     combat.CreateCard<ForsakenBloodPlagueCard>(this.Owner),
                     PileType.Discard,
-                    true));
+                    this.Owner));
 
             await Cmd.Wait(0.2f);
         }

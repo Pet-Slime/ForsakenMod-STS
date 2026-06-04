@@ -1,9 +1,9 @@
 ﻿using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
 using ForsakenMod.ForsakenModCode.Helpers;
-using MegaCrit.Sts2.Core.Entities.Creatures;
 
 namespace ForsakenMod.ForsakenModCode.DynamicVars;
 
@@ -39,9 +39,6 @@ public sealed class
             GetModifiedValue(
                 card
             );
-
-        this.BaseValue =
-            this.PreviewValue;
     }
 
     // -------------------------------------------------
@@ -56,7 +53,8 @@ public sealed class
             CardModel card
         )
         {
-            return BaseValue;
+            return
+                BaseValue;
         }
 
         return
@@ -84,9 +82,9 @@ public sealed class
 
         return
             GetModifiedValue(
-                    card
-                )
-                .ToString();
+                card
+            )
+            .ToString();
     }
 
     // -------------------------------------------------
@@ -96,17 +94,12 @@ public sealed class
         GetModifiedValue(
             CardModel card)
     {
-        var creature =
-            card
-                .Owner
-                ?.Creature;
+        var owner =
+            card.Owner;
+        
 
-        if (
-            creature == null
-        )
-        {
-            return BaseValue;
-        }
+        var creature =
+            owner.Creature;
 
         return
             RaiseHelper

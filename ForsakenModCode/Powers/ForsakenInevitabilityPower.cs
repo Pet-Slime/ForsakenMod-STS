@@ -26,7 +26,7 @@ public sealed class
         StackType
         => PowerStackType.Counter;
 
-    public override bool
+    public bool
         IsInstanced
         => true;
 

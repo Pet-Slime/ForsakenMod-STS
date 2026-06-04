@@ -143,12 +143,13 @@ public sealed class
             return;
         }
 
-        // ------------------
-        // TEMP STR DOWN
-        // ------------------
+// ------------------
+// TEMP STR DOWN
+// ------------------
         await PowerCmd
             .Apply<
                 ForsakenTempStrengthLossPower>(
+                ctx,
                 target,
                 value,
                 this.Owner
@@ -156,12 +157,13 @@ public sealed class
                 this
             );
 
-        // ------------------
-        // WEAK
-        // ------------------
+// ------------------
+// WEAK
+// ------------------
         await PowerCmd
             .Apply<
                 WeakPower>(
+                ctx,
                 target,
                 this
                     .DynamicVars[

@@ -104,6 +104,7 @@ public sealed class ForsakenRestlessDeadCard
         // ------------------
         await PowerCmd.Apply<
             ForsakenRestlessDeadPower>(
+            ctx,
             creature,
             raiseAmount,
             creature,

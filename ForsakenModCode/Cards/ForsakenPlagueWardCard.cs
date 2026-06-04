@@ -79,6 +79,7 @@ public sealed class ForsakenPlagueWardCard : ForsakenModCard
         // POWER
         // ------------------
         await PowerCmd.Apply<ForsakenPlagueWardPower>(
+            ctx,
             this.Owner.Creature,
             1,
             this.Owner.Creature,

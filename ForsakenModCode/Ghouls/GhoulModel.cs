@@ -116,6 +116,7 @@ public class GhoulModel
             await PowerCmd
                 .Apply<
                     PoisonPower>(
+                    ctx,
                     target,
                     Stacks,
                     owner,
@@ -186,13 +187,7 @@ public class GhoulModel
         var runState =
             combat
                 .RunState;
-
-        if (
-            runState == null
-        )
-        {
-            return;
-        }
+        
 
         // -----------------------------
         // RANDOM TARGET

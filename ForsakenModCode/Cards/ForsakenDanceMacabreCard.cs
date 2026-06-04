@@ -21,7 +21,7 @@ public sealed class
 {
     private const int
         BaseDamage =
-            16;
+            10;
 
     private const int
         BaseEmpower =

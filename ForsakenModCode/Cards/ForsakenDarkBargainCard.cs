@@ -119,6 +119,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 WeakPower>(
+                ctx,
                 creature,
                 this
                     .DynamicVars[
@@ -143,10 +144,11 @@ public sealed class
 
         // -----------------------------
         // COST INCREASE
-        // -----------------------------
+// -----------------------------
         await PowerCmd
             .Apply<
                 ForsakenDarkBargainPower>(
+                ctx,
                 creature,
                 this
                     .DynamicVars[

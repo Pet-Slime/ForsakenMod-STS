@@ -66,10 +66,11 @@ public sealed class ForsakenDeathPactCard : ForsakenModCard
         if (value <= 0)
             return;
 
-        // -------------------------------
-        // APPLY PLATING
-        // -------------------------------
+// -------------------------------
+// APPLY PLATING
+// -------------------------------
         await PowerCmd.Apply<PlatingPower>(
+            ctx,
             creature,
             value,
             creature,

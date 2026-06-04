@@ -67,6 +67,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 ForsakenBoneShieldPower>(
+                ctx,
                 creature,
                 this
                     .DynamicVars[

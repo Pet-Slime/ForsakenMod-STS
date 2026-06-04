@@ -75,7 +75,7 @@ public static class PlaguedHelper
             .AddGeneratedCardToCombat(
                 newCard,
                 PileType.Hand,
-                true
+                owner
             );
 
         GD.Print($"[Plagued] Source upgraded: {card.IsUpgraded}");
@@ -152,7 +152,7 @@ public static class PlaguedHelper
         source.Owner;
 
     var creature =
-        owner?.Creature;
+        owner.Creature;
 
     var runState =
         creature
@@ -272,23 +272,16 @@ public static class PlaguedHelper
         .AddGeneratedCardToCombat(
             newCard,
             destination,
-            true
+            owner
         );
 }
-    public static bool HasKeyword(CardModel card, CardKeyword keyword)
+    public static bool HasKeyword(
+        CardModel card,
+        CardKeyword keyword)
     {
-        if (card.Keywords != null && card.Keywords.Contains(keyword))
-            return true;
-
-        if (card.CanonicalKeywords != null)
-        {
-            foreach (var kw in card.CanonicalKeywords)
-            {
-                if (kw == keyword)
-                    return true;
-            }
-        }
-
-        return false;
+        return
+            card.Keywords.Contains(keyword)
+            ||
+            card.CanonicalKeywords.Contains(keyword);
     }
 }

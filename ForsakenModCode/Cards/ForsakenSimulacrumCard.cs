@@ -45,6 +45,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 ForsakenSimulacrumPower>(
+                ctx,
                 creature,
                 1,
                 creature,

@@ -19,7 +19,7 @@ public sealed class
 {
     private const int
         BaseBlock =
-            8;
+            6;
 
     private const int
         UpgradeBlock =

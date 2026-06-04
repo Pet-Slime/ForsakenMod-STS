@@ -82,6 +82,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 ForsakenTemporaryGhoulSlotsPower>(
+                ctx,
                 creature,
                 TempSlots,
                 creature,

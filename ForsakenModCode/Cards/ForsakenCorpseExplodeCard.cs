@@ -98,6 +98,7 @@ public sealed class
         await PowerCmd
             .Apply<
                 ForsakenCorpseExplodePower>(
+                ctx,
                 creature,
                 this
                     .DynamicVars[
