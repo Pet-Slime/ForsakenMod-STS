@@ -47,11 +47,6 @@ public static class
             CardModel card,
             bool fromHandDraw)
     {
-        MainFile.Logger.Info(
-            $"AFTER DRAW: {card.GetType().Name}",
-            1
-        );
-
         var owner =
             card.Owner;
         
@@ -75,9 +70,7 @@ public static class
                 )
         )
         {
-            GD.Print(
-                $"[Virulent] Queued: {card.GetType().Name}"
-            );
+
 
             // ------------------
             // TRACK TRIGGER
@@ -95,9 +88,7 @@ public static class
             return;
         }
 
-        // ------------------
-        // NORMAL DRAW
-        // ------------------
+
         ForsakenUIHelper
             .Refresh(
                 owner
@@ -133,46 +124,20 @@ public static class
 
             card.ExhaustOnNextPlay =
                 true;
-
-            GD.Print(
-                $"[Virulent] Auto-playing: {card.GetType().Name}"
-            );
-
-            GD.Print(
-                $"[Virulent] Pile Before: {card.Pile?.Type}"
-            );
-
-// ------------------
-// MOVE TO PLAY PILE
-// LIKE VANILLA
-// ------------------
+            
             await CardPileCmd
                 .Add(
                     card,
                     PileType.Play
                 );
-
-            GD.Print(
-                $"[Virulent] Pile After: {card.Pile?.Type}"
-            );
-
-// ------------------
-// AUTO PLAY
-// ------------------
+            
             await CardCmd
                 .AutoPlay(
                     new ThrowingPlayerChoiceContext(),
                     card,
                     null
                 );
-
-            GD.Print(
-                "[Virulent] AutoPlay Returned"
-            );
-            // ------------------
-// PANDEMIC
-// VIRULENT PLAYED
-// ------------------
+            
             var creature =
                 owner
                     .Creature;
@@ -207,10 +172,7 @@ public static class
             {
                 return;
             }
-
-            // ------------------
-            // REPLACEMENT DRAW
-            // ------------------
+            
             await CardPileCmd
                 .Draw(
                     new ThrowingPlayerChoiceContext(),
@@ -218,9 +180,7 @@ public static class
                     owner
                 );
 
-            // ------------------
-            // FINAL UI REFRESH
-            // ------------------
+
             ForsakenUIHelper
                 .Refresh(
                     owner

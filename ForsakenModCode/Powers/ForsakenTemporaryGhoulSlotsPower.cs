@@ -1,14 +1,15 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Models;
 
 using ForsakenMod.ForsakenModCode.Ghouls;
-using MegaCrit.Sts2.Core.Models;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
 
@@ -43,20 +44,23 @@ public sealed class
                 this.Amount
             );
 
-        return Task.CompletedTask;
+        return Task
+            .CompletedTask;
     }
 
     // -------------------------------------------------
     // END OF OWNER TURN
     // -------------------------------------------------
-    public async Task
-        AfterTurnEnd(
+    public override async Task
+        AfterSideTurnEnd(
             PlayerChoiceContext ctx,
-            CombatSide side)
+            CombatSide side,
+            IEnumerable<Creature> participants)
     {
         if (
-            side
-            != this.Owner.Side
+            !participants.Contains(
+                this.Owner
+            )
         )
         {
             return;
@@ -86,6 +90,7 @@ public sealed class
                 this.Amount
             );
 
-        return Task.CompletedTask;
+        return Task
+            .CompletedTask;
     }
 }

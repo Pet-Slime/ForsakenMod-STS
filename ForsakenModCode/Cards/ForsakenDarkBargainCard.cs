@@ -46,7 +46,7 @@ public sealed class
             // Energy gained
             yield return
                 new EnergyVar(
-                    2
+                    3
                 );
 
             // Cost increase

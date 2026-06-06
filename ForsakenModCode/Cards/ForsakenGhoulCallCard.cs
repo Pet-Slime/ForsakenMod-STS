@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-
+using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -47,6 +47,19 @@ public sealed class
                 new RaiseDynamicVar(
                     BaseRaise
                 );
+        }
+    }
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
+    {
+        get
+        {
+
+
+            yield return
+                ForsakenKeywords
+                    .Raise;
         }
     }
 

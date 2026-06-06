@@ -1,15 +1,16 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
-using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
 using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
-
 
 public sealed class ForsakenRestlessDeadPower
     : ForsakenModPower
@@ -26,28 +27,35 @@ public sealed class ForsakenRestlessDeadPower
     // -------------------------------------------------
     // NEXT TURN
     // -------------------------------------------------
-    public async Task AfterSideTurnStart(
+    public override async Task AfterSideTurnStart(
         CombatSide side,
-        CombatState combatState)
+        IReadOnlyList<Creature> participants,
+        ICombatState combatState)
     {
-        if (side != CombatSide.Player)
+        if (
+            side
+            != CombatSide.Player
+        )
+        {
             return;
+        }
 
-        var owner = this.Owner;
-        
+        if (
+            !participants.Contains(
+                this.Owner
+            )
+        )
+        {
+            return;
+        }
+
         int raiseAmount =
             this.Amount;
 
-        // ------------------
-        // CHANNEL
-        // ------------------
-// ------------------
-// CHANNEL
-// ------------------
         var queue =
             GhoulComponent
                 .GetOrCreate(
-                    owner
+                    this.Owner
                 );
 
         await queue
@@ -58,9 +66,8 @@ public sealed class ForsakenRestlessDeadPower
                 new ThrowingPlayerChoiceContext()
             );
 
-        // ------------------
-        // REMOVE
-        // ------------------
-        await PowerCmd.Remove(this);
+        await PowerCmd.Remove(
+            this
+        );
     }
 }

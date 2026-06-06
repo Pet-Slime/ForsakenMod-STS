@@ -30,10 +30,7 @@ public static class PlaguedHelper
         var template = runState.Rng.CombatTargets.NextItem(plagues);
         if (template == null)
             return;
-
-        // ------------------
-        // GET VALID CARD SCOPE (NOT FROM PLAYED CARD)
-        // ------------------
+        
         var drawPile = PileType.Draw.GetPile(owner);
         var discardPile = PileType.Discard.GetPile(owner);
 
@@ -43,13 +40,12 @@ public static class PlaguedHelper
 
         if (sourceCard?.CardScope == null)
         {
-            GD.Print("[Plagued] No valid CardScope source");
             return;
         }
 
         var newCard = sourceCard.CardScope.CreateCard(template, owner);
 
-        GD.Print("[Plagued] Trigger fired");
+
 
         // ------------------
         // UPGRADE LOGIC
@@ -78,8 +74,6 @@ public static class PlaguedHelper
                 owner
             );
 
-        GD.Print($"[Plagued] Source upgraded: {card.IsUpgraded}");
-        GD.Print($"[Plagued] Created: {newCard.GetType().Name} (Upgraded: {newCard.IsUpgraded})");
     }
 
     public static CardModel? CreateRandomPlague(

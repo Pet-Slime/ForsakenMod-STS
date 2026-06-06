@@ -49,6 +49,9 @@ public sealed class
             yield return
                 ForsakenKeywords
                     .Virulent;
+            yield return
+                ForsakenKeywords
+                    .Raise;
         }
     }
 

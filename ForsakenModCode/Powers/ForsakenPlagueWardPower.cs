@@ -61,23 +61,34 @@ public sealed class ForsakenPlagueWardPower : ForsakenModPower
 
         if (!plagued)
             return 1M;
-
-        // ------------------
-        // 50% REDUCTION
-        // ------------------
         return 0.5M;
     }
 
-    // -------------------------------------------------
-    // TICK DOWN
-    // -------------------------------------------------
-    public async Task AfterTurnEnd(
-        PlayerChoiceContext ctx,
-        CombatSide side)
-    {
-        if (side != CombatSide.Enemy)
-            return;
 
-        await PowerCmd.TickDownDuration(this);
+    public override async Task AfterSideTurnStart(
+        CombatSide side,
+        IReadOnlyList<Creature> participants,
+        ICombatState combatState)
+    {
+        if (
+            side
+            != CombatSide.Player
+        )
+        {
+            return;
+        }
+
+        if (
+            !participants.Contains(
+                this.Owner
+            )
+        )
+        {
+            return;
+        }
+
+        await PowerCmd.Remove(
+            this
+        );
     }
 }

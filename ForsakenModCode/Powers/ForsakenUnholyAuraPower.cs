@@ -41,7 +41,6 @@ public sealed class ForsakenUnholyAuraPower : ForsakenModPower
         if (card.Tags == null || !card.Tags.Contains(CardTag.Strike))
             return;
 
-        GD.Print("[Aura] Strike detected → triggering plagued");
 
         await PlaguedHelper.TriggerIfPlagued(ctx, card);
     }

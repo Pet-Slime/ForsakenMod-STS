@@ -26,7 +26,7 @@ public sealed class
     // -------------------------------------------------
     // CARD CREATED
     // -------------------------------------------------
-    public async Task
+    public override async Task
         AfterCardGeneratedForCombat(
             CardModel card,
             Player? creator)

@@ -53,10 +53,7 @@ public static class GhoulUiHelper
         FindGhoulAnchor(
             Node root)
     {
-        GD.Print(
-            $"[GHOUL] Checking: " +
-            $"{root.Name}"
-        );
+
 
         if (
             root.Name
@@ -68,9 +65,7 @@ public static class GhoulUiHelper
                 is Node2D n
         )
         {
-            GD.Print(
-                "[GHOUL] FOUND ANCHOR"
-            );
+
 
             return n;
         }
@@ -115,31 +110,14 @@ public static class GhoulUiHelper
                 playerNode!
             );
 
-        GD.Print(
-            $"[GHOUL] Anchor Found? " +
-            $"{_root != null}"
-        );
+
 
         if (!IsValid(_root))
         {
-            GD.PrintErr(
-                "[GHOUL] Missing GhoulAnchor"
-            );
-
             return;
         }
-        GD.Print(
-            $"[GHOUL] PlayerNode = " +
-            $"{playerNode?.Name}"
-        );
 
-        foreach (var child in playerNode!.GetChildren())
-        {
-            GD.Print(
-                $"[GHOUL] Child = " +
-                $"{child.Name}"
-            );
-        }
+        
 
         // -----------------------------
         // CLEAN OLD

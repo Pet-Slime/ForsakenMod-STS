@@ -81,16 +81,4 @@ public sealed class
             .CompletedTask;
     }
     
-    public override async Task
-        AfterCardDrawn(
-            PlayerChoiceContext ctx,
-            CardModel card,
-            bool fromHandDraw)
-    {
-        GD.Print(
-            $"[CORRUPTED TEST] {card.GetType().Name}"
-        );
-
-        await Task.CompletedTask;
-    }
 }

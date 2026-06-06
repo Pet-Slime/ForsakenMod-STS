@@ -19,7 +19,7 @@ public sealed class ForsakenGraveStrengthCard : ForsakenModCard
         : base(
             2,
             CardType.Skill,
-            CardRarity.Rare,
+            CardRarity.Uncommon,
             TargetType.None)
     {
     }

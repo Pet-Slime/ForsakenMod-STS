@@ -33,14 +33,14 @@
   "FORSAKENMOD-FORSAKEN_EPIDEMIC_CARD.description": "Discard a Card.\nApply {IfUpgraded:show:4|3} [gold]Necrotic Plague[/gold] and {IfUpgraded:show:2|1} [gold]Ebon Plague[/gold] to ALL enemies.",
 
   "FORSAKENMOD-FORSAKEN_OUTBREAK_CARD.title": "Outbreak",
-  "FORSAKENMOD-FORSAKEN_OUTBREAK_CARD.description": "Create 1 of each {IfUpgraded:show:Upgraded |}[gold]Plague[/gold] in your Discard Pile.\nPut a card from your Discard Pile on top of your draw pile.",
+  "FORSAKENMOD-FORSAKEN_OUTBREAK_CARD.description": "Create 1 of each {IfUpgraded:show:Upgraded |}[gold]Plague[/gold] into your [gold]Discard Pile[/gold].\nPut a card from your [gold]Discard Pile[/gold] on top of your [gold]Draw Pile[/gold].",
   "FORSAKENMOD-FORSAKEN_OUTBREAK_CARD.selectionScreenPrompt": "Choose a card to place on top of your Draw Pile.",
 
   "FORSAKENMOD-FORSAKEN_PESTILENCE_CARD.title": "Pestilence",
-  "FORSAKENMOD-FORSAKEN_PESTILENCE_CARD.description": "Add a Copy of all [gold]Virulent[/gold] cards from your Exhaust pile to your Discard Pile.",
+  "FORSAKENMOD-FORSAKEN_PESTILENCE_CARD.description": "Add a Copy of all [gold]Virulent[/gold] cards from your [gold]Exhaust Pile[/gold] to your [gold]Discard Pile[/gold].",
 
   "FORSAKENMOD-FORSAKEN_SCARLET_ROT_CARD.title": "Scarlet Rot",
-  "FORSAKENMOD-FORSAKEN_SCARLET_ROT_CARD.description": "[gold]Empower:[/gold] {IfUpgraded:show:2|1}\nAdd X Blood Plague to your Discard Pile.",
+  "FORSAKENMOD-FORSAKEN_SCARLET_ROT_CARD.description": "[gold]Empower:[/gold] {IfUpgraded:show:2|1}\nAdd X Blood Plague to your [gold]Discard Pile[/gold].",
   
   
 
@@ -102,10 +102,10 @@
   "FORSAKENMOD-FORSAKEN_EBON_FEVER_CARD.description": "Draw {IfUpgraded:show:4|3} cards.\nCosts 1 more for each Plague in your Exhaust pile.",
 
   "FORSAKENMOD-FORSAKEN_PURGATORY_CARD.title": "Purgatory",
-  "FORSAKENMOD-FORSAKEN_PURGATORY_CARD.description": "If you have 15 or more cards in your Discard Pile, this costs 0.\nDraw your entire draw pile.",
+  "FORSAKENMOD-FORSAKEN_PURGATORY_CARD.description": "If you have 15 or more cards in your Discard Pile, this costs 0.\nDraw cards until your Hand is full.",
 
   "FORSAKENMOD-FORSAKEN_ROTTEN_TOUCH_CARD.title": "Rotten Touch",
-  "FORSAKENMOD-FORSAKEN_ROTTEN_TOUCH_CARD.description": "Select 1 Attack in your hand. It gains [gold]Virulent[/gold] and [gold]Plagued[/gold]. Discard it.",
+  "FORSAKENMOD-FORSAKEN_ROTTEN_TOUCH_CARD.description": "Select {IfUpgraded:show:2 Cards|1 Card} in your hand. It gains [gold]Virulent[/gold] and [gold]Plagued[/gold]. Discard it.",
   "FORSAKENMOD-FORSAKEN_ROTTEN_TOUCH_CARD.selectionScreenPrompt": "Discard card(s), add [gold]Virulent[/gold] and [gold]Plagued[/gold] to it.",
 
   "FORSAKENMOD-FORSAKEN_BLOOD_BOIL_CARD.title": "Blood Boil",
@@ -151,7 +151,7 @@
   "FORSAKENMOD-FORSAKEN_BLOOD_SCYTHE_CARD.description": "Deal {Damage:diff()} Damage to ALL enemies.\n Add {IfUpgraded:show:3|2} [gold]Blood Plagues[/gold] into your Discard Pile",
   "FORSAKENMOD-FORSAKEN_BLOOD_SCYTHE_CARD.title": "Blood Scythe",
   
-  "FORSAKENMOD-FORSAKEN_BLACK_DEATH_CARD.description": "{IfUpgraded:show:[gold]Sly[/gold].\n|}Apply {IfUpgraded:show:4|3} [gold]Vulnerable[/gold], [gold]Weakness[/gold], [gold]Necrotic Plague[/gold], [gold]Ebon Plague[/gold] and [gold]Poison[/gold]",
+  "FORSAKENMOD-FORSAKEN_BLACK_DEATH_CARD.description": "Apply {IfUpgraded:show:4|3} [gold]Vulnerable[/gold], [gold]Weakness[/gold], [gold]Necrotic Plague[/gold] and [gold]Poison[/gold]",
   "FORSAKENMOD-FORSAKEN_BLACK_DEATH_CARD.title": "Black Death",
 
   "FORSAKENMOD-FORSAKEN_CORPSE_WALL_CARD.description": "Gain [gold]Block[/gold] equal to all active [gold]Ghouls[/gold]\n({GhoulBlock:diff()} Block)",
@@ -253,7 +253,7 @@
   "FORSAKENMOD-FORSAKEN_INEVITABILITY_CARD.description": "Gain {IfUpgraded:show:4|3} Block for each card you created this combat.\nGain it again at the start of your Next Turn. ({InevitabilityBlock:diff()} Block)",
   "FORSAKENMOD-FORSAKEN_INEVITABILITY_CARD.title": "Inevitability",
 
-  "FORSAKENMOD-FORSAKEN_DANCE_MACABRE_CARD.description": "[gold]Empower:[/gold] 1\nDeal {Damage:diff()} Damage.\nIf you Discard a 'Strike' Card, Play it.",
+  "FORSAKENMOD-FORSAKEN_DANCE_MACABRE_CARD.description": "[gold]Empower:[/gold] {IfUpgraded:show:2|1}\nDeal {Damage:diff()} Damage.\nIf you Discard a 'Strike' Card, Play it.",
   "FORSAKENMOD-FORSAKEN_DANCE_MACABRE_CARD.title": "Dance Macabre",
 
   "FORSAKENMOD-FORSAKEN_ANTI_MAGIC_SHELL_CARD.description": "Gain {Block:diff()} Block.\nRemove [gold]Vulnerable[/gold], [gold]Frail[/gold] and [gold]Weak[/gold] from yourself.",
@@ -271,6 +271,12 @@
   "FORSAKENMOD-FORSAKEN_CLOAK_OF_SHADOWS_CARD.description": "Gain [gold]Block[/gold] Equal to 2x this Card's Cost.\n({CostBlock:diff()} Block.)",
   "FORSAKENMOD-FORSAKEN_CLOAK_OF_SHADOWS_CARD.title": "Cloak Of Shadows",
 
-  "FORSAKENMOD-FORSAKEN_PUTREFACTION_CARD.description": "Deal Damage Equal to the amount of [gold]Necrotic Plague[/gold] on the Target.\n{IfUpgraded:show:Create Upgraded Plagues.|}",
-  "FORSAKENMOD-FORSAKEN_PUTREFACTION_CARD.title": "Putrefaction"
+  "FORSAKENMOD-FORSAKEN_PUTREFACTION_CARD.description": "Deal Damage Equal to the amount of [gold]Necrotic Plague[/gold] on the Target.{IfUpgraded:show:Create Upgraded Plagues.|}",
+  "FORSAKENMOD-FORSAKEN_PUTREFACTION_CARD.title": "Putrefaction",
+
+  "FORSAKENMOD-FORSAKEN_MARK_OF_RUIN_CARD.description": "Deal {Damage:diff()} Damage.\n[gold]Corrupt[/gold] a Random card in your hand. ",
+  "FORSAKENMOD-FORSAKEN_MARK_OF_RUIN_CARD.title": "Mark Of Ruin",
+
+  "FORSAKENMOD-FORSAKEN_FESTERING_WOUND_CARD.description": "Apply {IfUpgraded:show:6|4} Poison.",
+  "FORSAKENMOD-FORSAKEN_FESTERING_WOUND_CARD.title": "Festering Wound"
 }

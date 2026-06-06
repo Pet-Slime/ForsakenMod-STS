@@ -1,90 +1,35 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Helpers;
-using MegaCrit.Sts2.Core.Entities.Relics;
+
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Helpers;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using ForsakenMod.ForsakenModCode.Ghouls;
+
+using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Relics;
 
-
-public class ForsakenPlagueRelicUpgraded : ForsakenModRelic
+public class ForsakenPlagueRelicUpgraded
+    : ForsakenModRelic
 {
-    public override RelicRarity Rarity => RelicRarity.Starter;
+    public override RelicRarity Rarity
+        => RelicRarity.Starter;
 
-    
-    // ------------------
-    // TURN START TRIGGER
-    // ------------------
-    public Task AfterSideTurnStart(
-        CombatSide side,
-        CombatState combatState)
-    {
-        if (side != CombatSide.Player)
-            return Task.CompletedTask;
-
-        TaskHelper.RunSafely(DoEffect());
-        return Task.CompletedTask;
-    }
-
-    // ------------------
-    // EFFECT (same as base relic)
-    // ------------------
-    private async Task DoEffect()
-    {
-        var owner = Owner;
-        var runState = owner?.Creature?.CombatState?.RunState;
-
-        if (owner == null || runState == null)
-            return;
-
-        var plagues = PlagueRegistry.GetAllPlagues().ToList();
-        if (plagues.Count == 0)
-            return;
-
-        var template = runState.Rng.CombatTargets.NextItem(plagues);
-        if (template == null)
-            return;
-
-        var sourceCard =
-            PileType.Draw.GetPile(owner).Cards.FirstOrDefault()
-            ?? PileType.Discard.GetPile(owner).Cards.FirstOrDefault();
-
-        if (sourceCard?.CardScope == null)
-            return;
-
-        var newCard = sourceCard.CardScope.CreateCard(template, owner);
-
-        Flash();
-
-        await CardPileCmd.Add(
-            newCard,
-            PileType.Hand.GetPile(owner),
-            CardPilePosition.Top,
-            null,
-            false
-        );
-    }
     // -------------------------------------------------
-// BEFORE TURN END
-// GHOUL ATTACKS
-// -------------------------------------------------
-    public async Task
-        BeforeTurnEnd(
-            PlayerChoiceContext ctx,
-            CombatSide side)
+    // TURN START
+    // -------------------------------------------------
+    public override async Task
+        AfterSideTurnStart(
+            CombatSide side,
+            IReadOnlyList<Creature> participants,
+            ICombatState combatState)
     {
-        // -----------------------------
-        // ONLY PLAYER TURN
-        // -----------------------------
         if (
-            this.Owner
-                ?.Creature
+            this.Owner?.Creature
             == null
         )
         {
@@ -92,26 +37,116 @@ public class ForsakenPlagueRelicUpgraded : ForsakenModRelic
         }
 
         if (
-            side
-            !=
-            this.Owner
-                .Creature
-                .Side
+            !participants.Contains(
+                this.Owner
+                    .Creature
+            )
         )
         {
             return;
         }
 
-        var queue =
-            GhoulComponent
-                .GetOrCreate(
-                    this.Owner
-                        .Creature
+        await DoEffect();
+    }
+
+    // -------------------------------------------------
+    // EFFECT
+    // -------------------------------------------------
+    private async Task
+        DoEffect()
+    {
+        var owner =
+            Owner;
+
+        if (
+            owner == null
+        )
+        {
+            return;
+        }
+
+        var runState =
+            owner.RunState;
+
+        var plagues =
+            PlagueRegistry
+                .GetAllPlagues()
+                .ToList();
+
+        if (
+            plagues.Count == 0
+        )
+        {
+            return;
+        }
+
+        var template =
+            runState
+                .Rng
+                .CombatTargets
+                .NextItem(
+                    plagues
                 );
 
-        await queue
-            .BeforeTurnEnd(
-                ctx
+        if (
+            template == null
+        )
+        {
+            return;
+        }
+
+        // ------------------
+        // CREATE CARD
+        // ------------------
+        var drawPile =
+            PileType
+                .Draw
+                .GetPile(
+                    owner
+                );
+
+        var discardPile =
+            PileType
+                .Discard
+                .GetPile(
+                    owner
+                );
+
+        var sourceCard =
+            drawPile
+                .Cards
+                .FirstOrDefault()
+
+            ??
+
+            discardPile
+                .Cards
+                .FirstOrDefault();
+
+        if (
+            sourceCard
+                ?.CardScope
+            == null
+        )
+        {
+            return;
+        }
+
+        var newCard =
+            sourceCard
+                .CardScope
+                .CreateCard(
+                    template,
+                    owner
+                );
+
+        Flash();
+
+        await CardPileCmd
+            .AddGeneratedCardToCombat(
+                newCard,
+                PileType.Hand,
+                owner
             );
     }
 }

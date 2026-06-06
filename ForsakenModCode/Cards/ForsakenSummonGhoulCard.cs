@@ -75,6 +75,9 @@ public sealed class
             yield return
                 ForsakenKeywords
                     .Empower;
+            yield return
+                ForsakenKeywords
+                    .Raise;
         }
     }
 

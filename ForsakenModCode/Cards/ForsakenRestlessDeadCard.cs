@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-
+using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -42,6 +42,17 @@ public sealed class ForsakenRestlessDeadCard
             yield return new RaiseDynamicVar(
                 BaseRaise
             );
+        }
+    }
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
+    {
+        get
+        {
+            yield return
+                ForsakenKeywords
+                    .Raise;
         }
     }
 

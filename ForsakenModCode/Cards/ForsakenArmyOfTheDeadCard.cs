@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-
+using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -20,7 +20,7 @@ public sealed class
         : base(
             2,
             CardType.Skill,
-            CardRarity.Rare,
+            CardRarity.Uncommon,
             TargetType.None)
     {
     }
@@ -53,6 +53,10 @@ public sealed class
             yield return
                 CardKeyword
                     .Exhaust;
+            
+            yield return
+                ForsakenKeywords
+                    .Raise;
         }
     }
 

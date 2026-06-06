@@ -21,7 +21,7 @@ public sealed class
         : base(
             cost: 0,
             type: CardType.Skill,
-            rarity: CardRarity.Common,
+            rarity: CardRarity.Uncommon,
             target: TargetType.Self)
     {
     }

@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-
+using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -38,6 +38,9 @@ public sealed class
             yield return
                 CardKeyword
                     .Exhaust;
+            yield return
+                ForsakenKeywords
+                    .Raise;
         }
     }
 

@@ -13,10 +13,11 @@ using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
-public sealed class ForsakenBlackDeathCard : ForsakenModCard
+public sealed class ForsakenBlackDeathCard
+    : ForsakenModCard
 {
-    private const string VarKey = "Power";
+    private const string VarKey =
+        "Power";
 
     public ForsakenBlackDeathCard()
         : base(
@@ -30,84 +31,103 @@ public sealed class ForsakenBlackDeathCard : ForsakenModCard
     // -------------------------------------------------
     // VARIABLES
     // -------------------------------------------------
-    protected override IEnumerable<DynamicVar> CanonicalVars
+    protected override IEnumerable<DynamicVar>
+        CanonicalVars
     {
         get
         {
-            yield return new DynamicVar(VarKey, 3);
+            yield return new DynamicVar(
+                VarKey,
+                3
+            );
         }
     }
 
     // -------------------------------------------------
-    // KEYWORDS (SLY ON UPGRADE)
+    // KEYWORDS
     // -------------------------------------------------
-    public override IEnumerable<CardKeyword> CanonicalKeywords
+    public override IEnumerable<CardKeyword>
+        CanonicalKeywords
     {
         get
         {
-            if (this.IsUpgraded)
-                yield return CardKeyword.Sly;
+            yield return CardKeyword.Sly;
         }
     }
 
     // -------------------------------------------------
     // HOVER TIPS
     // -------------------------------------------------
-    protected override IEnumerable<IHoverTip> ExtraHoverTips
+    protected override IEnumerable<IHoverTip>
+        ExtraHoverTips
     {
         get
         {
-            yield return HoverTipFactory.FromPower<WeakPower>();
-            yield return HoverTipFactory.FromPower<VulnerablePower>();
-            yield return HoverTipFactory.FromPower<PoisonPower>();
-            yield return HoverTipFactory.FromPower<NecroticPlaguePower>();
-            yield return HoverTipFactory.FromPower<EbonPlaguePower>();
+            yield return HoverTipFactory
+                .FromPower<WeakPower>();
+
+            yield return HoverTipFactory
+                .FromPower<VulnerablePower>();
+
+            yield return HoverTipFactory
+                .FromPower<PoisonPower>();
+
+            yield return HoverTipFactory
+                .FromPower<NecroticPlaguePower>();
+
         }
     }
 
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        ArgumentNullException.ThrowIfNull(play.Target);
+        ArgumentNullException
+            .ThrowIfNull(
+                play.Target);
 
-        var target = play.Target;
-        var source = this.Owner.Creature;
+        var target =
+            play.Target;
 
-        int amount = this.DynamicVars[VarKey].IntValue;
+        var source =
+            this.Owner
+                .Creature;
 
-        await PowerCmd.Apply<WeakPower>(
+        int amount =
+            this.DynamicVars[
+                VarKey]
+                .IntValue;
+
+        await PowerCmd.Apply<
+            WeakPower>(
             ctx,
             target,
             amount,
             source,
             this);
 
-        await PowerCmd.Apply<VulnerablePower>(
+        await PowerCmd.Apply<
+            VulnerablePower>(
             ctx,
             target,
             amount,
             source,
             this);
 
-        await PowerCmd.Apply<PoisonPower>(
+        await PowerCmd.Apply<
+            PoisonPower>(
             ctx,
             target,
             amount,
             source,
             this);
 
-        await PowerCmd.Apply<NecroticPlaguePower>(
-            ctx,
-            target,
-            amount,
-            source,
-            this);
-
-        await PowerCmd.Apply<EbonPlaguePower>(
+        await PowerCmd.Apply<
+            NecroticPlaguePower>(
             ctx,
             target,
             amount,
@@ -115,13 +135,17 @@ public sealed class ForsakenBlackDeathCard : ForsakenModCard
             this);
         
     }
-    
 
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
-        this.DynamicVars[VarKey].UpgradeValueBy(1);
+        this.DynamicVars[
+            VarKey]
+            .UpgradeValueBy(
+                3
+            );
     }
 }

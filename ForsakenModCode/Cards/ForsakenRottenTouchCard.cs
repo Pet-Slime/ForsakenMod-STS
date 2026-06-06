@@ -78,7 +78,6 @@ public sealed class
 
     // -------------------------------------------------
     // RED GLOW
-    // NO VALID TARGETS
     // -------------------------------------------------
     protected override bool
         ShouldGlowRedInternal
@@ -94,7 +93,6 @@ public sealed class
 
     // -------------------------------------------------
     // GOLD GLOW
-    // HAS VALID TARGETS
     // -------------------------------------------------
     public bool
         ShouldApplyGoldGlow(
@@ -114,9 +112,6 @@ public sealed class
             PlayerChoiceContext ctx,
             CardPlay play)
     {
-        // -------------------------------------------------
-        // VALID TARGET CHECK
-        // -------------------------------------------------
         if (
             !HasValidTargets(
                 this.Owner
@@ -126,83 +121,86 @@ public sealed class
             return;
         }
 
-        // -------------------------------------------------
-        // SELECT 1 CARD
-        // -------------------------------------------------
+        int maxTargets =
+            this.IsUpgraded
+                ? 2
+                : 1;
+
         var selected =
-            (
-                await CardSelectCmd
-                    .FromHand(
-                        ctx,
-                        this.Owner,
-                        new CardSelectorPrefs(
-                            this
-                                .SelectionScreenPrompt,
-                            1,
-                            1
-                        ),
-                        IsValidTarget,
+            await CardSelectCmd
+                .FromHand(
+                    ctx,
+                    this.Owner,
+                    new CardSelectorPrefs(
                         this
-                    )
-            )
-            .FirstOrDefault();
+                            .SelectionScreenPrompt,
+                        1,
+                        maxTargets
+                    ),
+                    IsValidTarget,
+                    this
+                );
 
-        if (
-            selected == null
+        foreach (
+            var card
+            in selected
         )
         {
-            return;
-        }
-
-        // -------------------------------------------------
-        // ADD VIRULENT
-        // -------------------------------------------------
-        if (
-            !HasKeyword(
-                selected,
-                ForsakenKeywords
-                    .Virulent
+            if (
+                card == null
             )
-        )
-        {
-            selected
-                .AddKeyword(
+            {
+                continue;
+            }
+
+            // ------------------
+            // VIRULENT
+            // ------------------
+            if (
+                !HasKeyword(
+                    card,
+                    ForsakenKeywords
+                        .Virulent
+                )
+            )
+            {
+                card.AddKeyword(
                     ForsakenKeywords
                         .Virulent
                 );
-        }
+            }
 
-        // -------------------------------------------------
-        // ADD PLAGUED
-        // -------------------------------------------------
-        if (
-            !HasKeyword(
-                selected,
-                ForsakenKeywords
-                    .Plagued
+            // ------------------
+            // PLAGUED
+            // ------------------
+            if (
+                !HasKeyword(
+                    card,
+                    ForsakenKeywords
+                        .Plagued
+                )
             )
-        )
-        {
-            selected
-                .AddKeyword(
+            {
+                card.AddKeyword(
                     ForsakenKeywords
                         .Plagued
                 );
-        }
+            }
 
-        // -------------------------------------------------
-        // DISCARD
-        // -------------------------------------------------
-        await CardCmd
-            .Discard(
-                ctx,
-                selected
-            );
+            // ------------------
+            // DISCARD
+            // ------------------
+            await CardCmd
+                .Discard(
+                    ctx,
+                    card
+                );
+        }
     }
 
     // -------------------------------------------------
     // UPGRADE
-    // Remove Exhaust
+    // Select up to 2 cards
     // -------------------------------------------------
     protected override void
         OnUpgrade()
@@ -232,36 +230,7 @@ public sealed class
         IsValidTarget(
             CardModel card)
     {
-        // Must be an Attack
-        if (
-            card.Type
-            != CardType
-                .Attack
-        )
-        {
-            return false;
-        }
-
-        bool hasVirulent =
-            HasKeyword(
-                card,
-                ForsakenKeywords
-                    .Virulent
-            );
-
-        bool hasPlagued =
-            HasKeyword(
-                card,
-                ForsakenKeywords
-                    .Plagued
-            );
-
-        // Valid if missing
-        // either keyword
-        return
-            !hasVirulent
-            ||
-            !hasPlagued;
+        return true;
     }
 
     private static bool

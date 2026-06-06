@@ -23,7 +23,7 @@ public sealed class
     public
         ForsakenCloakOfShadowsCard()
         : base(
-            cost: 4,
+            cost: 3,
             type: CardType.Skill,
             rarity: CardRarity.Uncommon,
             target: TargetType.Self)
@@ -94,9 +94,7 @@ public sealed class
                     CostModifiers.All
                 )
             * 2;
-        GD.Print(
-            $"[CLOAK] Block = {block}"
-        );
+
         decimal gained =
             await CreatureCmd
                 .GainBlock(

@@ -102,9 +102,6 @@ public static class ForsakenUiAttachPatch
 
             if (scene == null)
             {
-                GD.PrintErr(
-                    "[UI] Failed to load ForsakenResourceUI scene"
-                );
 
                 return;
             }

@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -128,6 +129,11 @@ public sealed class
             )
             .Execute(
                 ctx
+            );
+        await PlaguedHelper
+            .TriggerIfPlagued(
+                ctx,
+                this
             );
     }
 
