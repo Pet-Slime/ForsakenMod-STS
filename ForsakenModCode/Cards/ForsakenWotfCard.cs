@@ -7,7 +7,7 @@ using MegaCrit.Sts2.Core.Models;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-
+using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
@@ -38,6 +38,9 @@ public sealed class
             yield return
                 CardKeyword
                     .Ethereal;
+            yield return
+                ForsakenKeywords
+                    .Corrupted;
         }
     }
 

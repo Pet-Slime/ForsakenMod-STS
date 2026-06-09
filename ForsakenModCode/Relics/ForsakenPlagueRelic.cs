@@ -10,10 +10,12 @@ using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Relics;
 
-public class ForsakenPlagueRelic
+public sealed class
+    ForsakenPlagueRelic
     : ForsakenModRelic
 {
-    public override RelicRarity Rarity
+    public override RelicRarity
+        Rarity
         => RelicRarity.Starter;
 
     public override RelicModel
@@ -30,18 +32,14 @@ public class ForsakenPlagueRelic
         BeforeCombatStart()
     {
         var owner =
-            Owner;
-
-        if (
-            owner == null
-        )
-        {
-            return;
-        }
+            this.Owner;
 
         var runState =
             owner.RunState;
 
+        // ------------------
+        // GET PLAGUES
+        // ------------------
         var plagues =
             PlagueRegistry
                 .GetAllPlagues()
@@ -54,10 +52,13 @@ public class ForsakenPlagueRelic
             return;
         }
 
+        // ------------------
+        // CARD GENERATION RNG
+        // ------------------
         var template =
             runState
                 .Rng
-                .CombatTargets
+                .CombatCardGeneration
                 .NextItem(
                     plagues
                 );
@@ -114,7 +115,7 @@ public class ForsakenPlagueRelic
                     owner
                 );
 
-        Flash();
+        this.Flash();
 
         await CardPileCmd
             .AddGeneratedCardToCombat(

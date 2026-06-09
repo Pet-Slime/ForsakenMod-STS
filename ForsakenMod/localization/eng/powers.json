@@ -100,6 +100,24 @@
 
   "FORSAKENMOD-FORSAKEN_SIMULACRUM_POWER.description": "Whenever you Create a card, Create a copy into your Draw Pile.",
   "FORSAKENMOD-FORSAKEN_SIMULACRUM_POWER.smartDescription": "Whenever you Create a card, Create a copy into your Draw Pile.",
-  "FORSAKENMOD-FORSAKEN_SIMULACRUM_POWER.title": "Simulacrum"
+  "FORSAKENMOD-FORSAKEN_SIMULACRUM_POWER.title": "Simulacrum",
+
+
+  "FORSAKENMOD-FORSAKEN_MIASMA_POWER.description": "At the beginning of your turn, create a random [gold]Plague[/gold] into your Hand.",
+  "FORSAKENMOD-FORSAKEN_MIASMA_POWER.smartDescription": "At the beginning of your turn, create a random [gold]Plague[/gold] into your Hand.",
+  "FORSAKENMOD-FORSAKEN_MIASMA_POWER.title": "Miasma",
+
+  "FORSAKENMOD-FORSAKEN_CATALYST_POWER.description": "Whenever you apply a [gold]Plague[/gold] Debuff, Also apply that much [green]Poison[/green].",
+  "FORSAKENMOD-FORSAKEN_CATALYST_POWER.smartDescription": "Whenever you apply a [gold]Plague[/gold] Debuff, Also apply that much [green]Poison[/green].",
+  "FORSAKENMOD-FORSAKEN_CATALYST_POWER.title": "Catalyst",
+
+  "FORSAKENMOD-FORSAKEN_TEMPORARY_RAISE_POWER.description": "Increased [gold]Raise[/gold] this Turn.", 
+  "FORSAKENMOD-FORSAKEN_TEMPORARY_RAISE_POWER.smartDescription": "Increased [gold]Raise[/gold] this Turn.",
+  "FORSAKENMOD-FORSAKEN_TEMPORARY_RAISE_POWER.title": "Bonus Raise",
+
+
+"FORSAKENMOD-FORSAKEN_CREEPING_ROT_POWER.description": "At the end of your turn, Enemies take damage equal to the amount of [gold]Plague[/gold] on them.",
+"FORSAKENMOD-FORSAKEN_CREEPING_ROT_POWER.smartDescription": "At the end of your turn, Enemies take damage equal to the amount of [gold]Plague[/gold] on them.",
+"FORSAKENMOD-FORSAKEN_CREEPING_ROT_POWER.title": "Creeping Rot"
   
 }

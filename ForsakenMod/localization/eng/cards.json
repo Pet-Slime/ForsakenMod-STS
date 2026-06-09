@@ -77,7 +77,7 @@
   "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_CARD.description": "Consume your Largest Ghoul.\nGain double its power as [gold]Block[/gold].\n[gold]Raise:[/gold] {Raise:diff()}",
 
   "FORSAKENMOD-FORSAKEN_CORPSE_PILE_CARD.title": "Corpse Pile",
-  "FORSAKENMOD-FORSAKEN_CORPSE_PILE_CARD.description": "Gains +1 Cost whenever a Ghoul dies.\n[gold]Raise:[/gold] equal to this card's cost.",
+  "FORSAKENMOD-FORSAKEN_CORPSE_PILE_CARD.description": "[gold]Raise[/gold] {Raise:diff()}.\nWhenever a [gold]Ghoul[/gold] Dies, permanently increase this card's [gold]Raise[/gold] by 1.",
 
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_CARD.title": "Unholy Aura",
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_CARD.description": "Your 'Strike' Cards are [gold]Plagued{IfUpgraded:show:+|}[/gold].",
@@ -172,7 +172,7 @@
   "FORSAKENMOD-FORSAKEN_BLOOD_WELL_CARD.description": "+{IfUpgraded:show:2|1} Healing received.",
   "FORSAKENMOD-FORSAKEN_BLOOD_WELL_CARD.title": "Blood Well",
 
-  "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_CARD.description": "Gain 1 [gold]Weak[/gold].\nGain {IfUpgraded:show:3|2} Energy.\nCards cost 1 more this turn.",
+  "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_CARD.description": "Gain 1 [gold]Weak[/gold].\nGain {IfUpgraded:show:4|3} Energy.\nCards cost 1 more this turn.",
   "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_CARD.title": "Dark Bargain",
 
   "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_CARD.description": "Whenever you Discard a card, add 1 {IfUpgraded:show:Upgraded |}[gold]Undeath Plague[/gold] into your Hand.",
@@ -278,5 +278,17 @@
   "FORSAKENMOD-FORSAKEN_MARK_OF_RUIN_CARD.title": "Mark Of Ruin",
 
   "FORSAKENMOD-FORSAKEN_FESTERING_WOUND_CARD.description": "Apply {IfUpgraded:show:6|4} Poison.",
-  "FORSAKENMOD-FORSAKEN_FESTERING_WOUND_CARD.title": "Festering Wound"
+  "FORSAKENMOD-FORSAKEN_FESTERING_WOUND_CARD.title": "Festering Wound",
+
+  "FORSAKENMOD-FORSAKEN_MIASMA_CARD.description": "At the beginning of your turn, create {IfUpgraded:show:2|1} random [gold]Plague[/gold] into your Hand.",
+  "FORSAKENMOD-FORSAKEN_MIASMA_CARD.title": "Miasma",
+
+  "FORSAKENMOD-FORSAKEN_CATALYST_CARD.description": "Whenever you apply a [gold]Plague[/gold] Debuff, Also apply that much [green]Poison[/green].",
+  "FORSAKENMOD-FORSAKEN_CATALYST_CARD.title": "Catalyst",
+
+  "FORSAKENMOD-FORSAKEN_EXHUME_CARD.description": "Gain +3 [gold]Raise[/gold] this turn.",
+  "FORSAKENMOD-FORSAKEN_EXHUME_CARD.title": "Exhume",
+
+  "FORSAKENMOD-FORSAKEN_CREEPING_ROT_CARD.description": "At the end of your turn, Enemies take damage equal to the amount of [gold]Plague[/gold] on them.",
+  "FORSAKENMOD-FORSAKEN_CREEPING_ROT_CARD.title": "Creeping Rot"
 }

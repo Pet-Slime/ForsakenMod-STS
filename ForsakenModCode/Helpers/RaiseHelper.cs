@@ -29,23 +29,24 @@ public static class
         int value =
             baseValue;
 
-        // ------------------
-        // DARK RITUAL
-        // FLAT RAISE
-        // ------------------
-        var raisePower =
-            creature
-                .GetPower<
-                    ForsakenRaisePower>();
-
-        if (
-            raisePower
-            != null
+// ------------------
+// PERMANENT + TEMPORARY
+// RAISE BONUSES
+// ------------------
+        foreach (
+            var power
+            in creature.Powers
         )
         {
-            value +=
-                raisePower
-                    .Amount;
+            if (
+                power
+                is ForsakenRaisePower
+                or ForsakenTemporaryRaisePower
+            )
+            {
+                value +=
+                    power.Amount;
+            }
         }
 
         // ------------------

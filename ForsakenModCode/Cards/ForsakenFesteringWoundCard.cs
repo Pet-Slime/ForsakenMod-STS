@@ -58,7 +58,7 @@ public sealed class
             yield return
                 new DynamicVar(
                     PoisonKey,
-                    4
+                    7
                 );
         }
     }

@@ -37,7 +37,21 @@ public sealed class
             TargetType.AllEnemies)
     {
     }
+    // -------------------------------------------------
+    // KEYWORDS
+    // -------------------------------------------------
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
+    {
+        get
+        {
 
+            yield return
+                ForsakenKeywords
+                    .Virulent;
+        }
+    }
     // -------------------------------------------------
     // TAGS
     // -------------------------------------------------
@@ -60,6 +74,7 @@ public sealed class
     {
         get
         {
+          
             foreach (
                 var variable
                 in base

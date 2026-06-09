@@ -31,7 +31,7 @@ public sealed class
         : base(
             1,
             CardType.Attack,
-            CardRarity.Uncommon,
+            CardRarity.Common,
             TargetType.AllEnemies)
     {
     }
@@ -48,7 +48,7 @@ public sealed class
             // AoE damage
             yield return
                 new DamageVar(
-                    4,
+                    5,
                     ValueProp.Move
                 );
 

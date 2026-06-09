@@ -86,7 +86,47 @@ public sealed class
         {
             return;
         }
+        // -----------------------------
+        // COUNT TOTAL
+        // PLAGUE STACKS
+        // -----------------------------
+        int plagueStacks =
+            target
+                .Powers
+                .OfType<
+                    PlaguePower>()
+                .Sum(
+                    p =>
+                        (int)
+                        p.Amount
+                );
+        
+        // -----------------------------
+        // SPLASH DAMAGE
+        // UNPOWERED
+        // -----------------------------
+        decimal splashDamage =
+            this
+                .DynamicVars[
+                    SplashDamageKey
+                ]
+                .BaseValue
+            *
+            plagueStacks;
 
+        await CreatureCmd
+            .Damage(
+                ctx,
+                combat
+                    .HittableEnemies,
+                splashDamage,
+                ValueProp.Move
+                |
+                ValueProp.Unpowered,
+                this.Owner
+                    ?.Creature,
+                this
+            );
         // -----------------------------
         // PRIMARY HIT
         // -----------------------------
@@ -110,54 +150,7 @@ public sealed class
                 ctx
             );
 
-        // -----------------------------
-        // COUNT TOTAL
-        // PLAGUE STACKS
-        // -----------------------------
-        int plagueStacks =
-            target
-                .Powers
-                .OfType<
-                    PlaguePower>()
-                .Sum(
-                    p =>
-                        (int)
-                        p.Amount
-                );
-
-        if (
-            plagueStacks <= 0
-        )
-        {
-            return;
-        }
-
-        // -----------------------------
-// SPLASH DAMAGE
-// UNPOWERED
-// -----------------------------
-        decimal splashDamage =
-            this
-                .DynamicVars[
-                    SplashDamageKey
-                ]
-                .BaseValue
-            *
-            plagueStacks;
-
-        await CreatureCmd
-            .Damage(
-                ctx,
-                combat
-                    .HittableEnemies,
-                splashDamage,
-                ValueProp.Move
-                |
-                ValueProp.Unpowered,
-                this.Owner
-                    ?.Creature,
-                this
-            );
+      
     }
 
     // -------------------------------------------------

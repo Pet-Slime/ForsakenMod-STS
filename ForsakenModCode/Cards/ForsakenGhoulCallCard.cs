@@ -18,7 +18,7 @@ public sealed class
 {
     private const int
         BaseRaise =
-            4;
+            6;
 
     private const int
         UpgradeRaise =

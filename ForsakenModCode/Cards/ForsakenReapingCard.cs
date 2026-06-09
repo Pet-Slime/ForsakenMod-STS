@@ -28,7 +28,21 @@ public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
             return !HasValidTarget(owner);
         }
     }
+    // -------------------------------------------------
+    // KEYWORDS
+    // -------------------------------------------------
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
+    {
+        get
+        {
 
+            yield return
+                ForsakenKeywords
+                    .Virulent;
+        }
+    }
     // -------------------------------------------------
     // HOVER PREVIEW 
     // -------------------------------------------------

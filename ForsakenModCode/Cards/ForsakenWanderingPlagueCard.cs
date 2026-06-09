@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using System.Collections.Generic;
+using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Commands;
@@ -29,7 +30,13 @@ public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
     {
         get
         {
-            yield return CardKeyword.Sly;
+            yield return 
+                CardKeyword
+                    .Sly;
+            yield return
+                ForsakenKeywords
+                    .Corrupted;
+            
         }
     }
 

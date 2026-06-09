@@ -1,5 +1,5 @@
 ﻿using System.Threading.Tasks;
-
+using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -25,7 +25,21 @@ public sealed class
             TargetType.Self)
     {
     }
+    // -------------------------------------------------
+    // KEYWORDS
+    // -------------------------------------------------
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
+    {
+        get
+        {
 
+            yield return
+                ForsakenKeywords
+                    .Virulent;
+        }
+    }
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------

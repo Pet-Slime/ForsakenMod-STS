@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ForsakenMod.ForsakenModCode.Cards;
 using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
@@ -160,6 +161,27 @@ public class GhoulQueue
                 .OnGhoulDeath(
                     new ThrowingPlayerChoiceContext()
                 );
+        }
+        
+// -----------------------------
+// CORPSE PILE
+// -----------------------------
+        foreach (
+            var card
+            in player
+                .Deck
+                .Cards
+        )
+        {
+            if (
+                card
+                is ForsakenCorpsePileCard
+                corpsePile
+            )
+            {
+                corpsePile
+                    .OnGhoulDeath();
+            }
         }
         // -----------------------------
 // CORPSE EXPLODE

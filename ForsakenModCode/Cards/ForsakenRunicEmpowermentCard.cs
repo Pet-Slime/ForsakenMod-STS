@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Localization;
 
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
@@ -47,6 +48,9 @@ public sealed class
             yield return
                 CardKeyword
                     .Exhaust;
+            yield return
+                ForsakenKeywords
+                    .Corrupted;
         }
     }
 

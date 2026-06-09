@@ -62,6 +62,22 @@ public sealed class
     }
 
     // -------------------------------------------------
+    // HOVER PREVIEW
+    // -------------------------------------------------
+    protected override
+        IEnumerable<IHoverTip>
+        ExtraHoverTips
+    {
+        get
+        {
+            yield return
+                HoverTipFactory
+                    .FromCard<
+                        ForsakenBloodPlagueCard>();
+        }
+    }
+
+    // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
     protected override async Task
@@ -77,10 +93,12 @@ public sealed class
 
         if (
             combat == null
+            || owner == null
         )
         {
             return;
         }
+
         // -----------------------------
         // DAMAGE ALL ENEMIES
         // -----------------------------
@@ -138,7 +156,7 @@ public sealed class
                     .AddGeneratedCardToCombat(
                         bloodPlague,
                         PileType.Discard,
-                        bloodPlague.Owner
+                        owner
                     );
 
             previews
@@ -163,53 +181,6 @@ public sealed class
                 1.25f,
                 1.75f
             );
-    }
-
-    // -------------------------------------------------
-    // HOVER PREVIEW
-    // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
-    {
-        get
-        {
-            var combat =
-                this.CombatState;
-
-            var owner =
-                this.Owner;
-
-            if (
-                combat == null
-            )
-            {
-                yield break;
-            }
-
-            var bloodPlague =
-                combat
-                    .CreateCard<
-                        ForsakenBloodPlagueCard>(
-                        owner
-                    );
-
-            if (
-                this.IsUpgraded
-            )
-            {
-                CardCmd
-                    .Upgrade(
-                        bloodPlague
-                    );
-            }
-
-            yield return
-                HoverTipFactory
-                    .FromCard(
-                        bloodPlague
-                    );
-        }
     }
 
     // -------------------------------------------------

@@ -18,7 +18,7 @@ public sealed class
 {
     private const int
         BaseDamage =
-            12;
+            14;
 
     private const int
         UpgradeDamage =
@@ -26,7 +26,7 @@ public sealed class
 
     private const int
         BasePlague =
-            6;
+            8;
 
     private const int
         UpgradePlague =
