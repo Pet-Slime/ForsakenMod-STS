@@ -9,7 +9,10 @@
   "FORSAKENMOD-EMPOWER.title": "Empower",
 
   "FORSAKENMOD-RAISE.description": "Dies at the end of your turn. Dealing its stacks as Damage to a random Enemy.",
-  "FORSAKENMOD-RAISE.title": "Ghoul"
+  "FORSAKENMOD-RAISE.title": "Ghoul",
+
+  "FORSAKENMOD-CORRUPTED.description": "Increased Cost, removed when Played.",
+  "FORSAKENMOD-CORRUPTED.title": "Corrupted"
   
   
 }

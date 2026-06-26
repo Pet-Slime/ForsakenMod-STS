@@ -16,5 +16,6 @@ public static class PlagueRegistry
         yield return ModelDb.Card<ForsakenEbonPlagueCard>();
         yield return ModelDb.Card<ForsakenBloodPlagueCard>();
         yield return ModelDb.Card<ForsakenNecroPlagueCard>();
+        yield return ModelDb.Card<ForsakenUndeathPlagueCard>();
     }
 }

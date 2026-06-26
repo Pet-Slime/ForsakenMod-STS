@@ -38,6 +38,7 @@ public sealed class ForsakenEbonPlagueCard : PlagueCard
         ArgumentNullException.ThrowIfNull(play.Target);
 
         await PowerCmd.Apply<EbonPlaguePower>(
+            ctx,
             play.Target,
             this.DynamicVars["Stacks"].IntValue,
             this.Owner.Creature,

@@ -35,8 +35,6 @@ public class ForsakenPlagueRuneRelic : ForsakenModRelic
 
     public override async Task AfterObtained()
     {
-        if (this.Owner == null)
-            return;
 
         var player = this.Owner;
         var creature = player.Creature;

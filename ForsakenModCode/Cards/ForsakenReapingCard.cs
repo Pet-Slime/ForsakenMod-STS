@@ -18,10 +18,7 @@ public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
         : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
-
-    // -------------------------------------------------
-    // RED GLOW (like BoneShards)
-    // -------------------------------------------------
+    
     protected override bool ShouldGlowRedInternal
     {
         get
@@ -31,23 +28,65 @@ public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
             return !HasValidTarget(owner);
         }
     }
-
     // -------------------------------------------------
-    // HOVER PREVIEW (like CloakAndDagger, but dynamic)
+    // KEYWORDS
     // -------------------------------------------------
-    protected override IEnumerable<IHoverTip> ExtraHoverTips
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
     {
         get
         {
-            var owner = this.Owner;
-            if (owner == null)
-                yield break;
 
-            var best = GetBestVirulentFromDiscard(owner);
-            if (best == null)
+            yield return
+                ForsakenKeywords
+                    .Virulent;
+        }
+    }
+    // -------------------------------------------------
+    // HOVER PREVIEW 
+    // -------------------------------------------------
+    protected override
+        IEnumerable<IHoverTip>
+        ExtraHoverTips
+    {
+        get
+        {
+            // Canonical cards do not have owners
+            if (
+                !this.IsMutable
+            )
+            {
                 yield break;
+            }
 
-            yield return HoverTipFactory.FromCard(best);
+            var owner =
+                this.Owner;
+
+            if (
+                owner == null
+            )
+            {
+                yield break;
+            }
+
+            var best =
+                GetBestVirulentFromDiscard(
+                    owner
+                );
+
+            if (
+                best == null
+            )
+            {
+                yield break;
+            }
+
+            yield return
+                HoverTipFactory
+                    .FromCard(
+                        best
+                    );
         }
     }
 
@@ -108,7 +147,7 @@ public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
         if (best == null)
             return false;
 
-        return best.EnergyCost.GetResolved() >= 2;
+        return best.EnergyCost.GetResolved() >= 1;
     }
 
     // -------------------------------------------------

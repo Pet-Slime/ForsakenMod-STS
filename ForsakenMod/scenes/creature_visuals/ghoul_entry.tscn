@@ -2,13 +2,10 @@
 
 [ext_resource type="Texture2D" uid="uid://beacsldxkldmd" path="res://ForsakenMod/images/ghoul.png" id="1_3o0mc"]
 
-[node name="ghoul_entry" type="Control"]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+[node name="ghoul_entry" type="Node2D"]
 
 [node name="Visual" type="Control" parent="."]
+layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
@@ -16,11 +13,16 @@ pivot_offset = Vector2(82, 0)
 
 [node name="TextureRect" type="TextureRect" parent="Visual"]
 layout_mode = 1
-anchors_preset = 2
+anchors_preset = 7
+anchor_left = 0.5
 anchor_top = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -188.0
-offset_right = 164.0
+offset_left = -101.0
+offset_top = -229.78049
+offset_right = 72.0
+offset_bottom = -31.463425
+grow_horizontal = 2
 grow_vertical = 0
 texture = ExtResource("1_3o0mc")
 expand_mode = 1
@@ -28,9 +30,9 @@ stretch_mode = 5
 
 [node name="Label" type="Label" parent="Visual"]
 layout_mode = 0
-offset_left = 44.0
-offset_top = 26.0
-offset_right = 90.0
-offset_bottom = 71.0
+offset_left = 12.0
+offset_top = -4.0
+offset_right = 58.0
+offset_bottom = 41.0
 theme_override_font_sizes/font_size = 32
 text = "\"0\""

@@ -1,81 +1,407 @@
 ﻿using Godot;
+using System;
+using System.Linq;
 using System.Threading.Tasks;
+
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 
+namespace ForsakenMod.ForsakenModCode.Helpers;
+
 public static class GhoulAnimationHelper
 {
-    public static async Task PlayAttack(
+    // -------------------------------------------------
+    // ATTACK
+    // -------------------------------------------------
+public static async Task
+    PlayAttack(
+        Guid ghoulId,
         Creature owner,
         int damage)
-    {
-        var room = NCombatRoom.Instance;
-        if (room == null)
-            return;
+{
+    var room =
+        NCombatRoom.Instance;
 
-        var ownerNode = room.GetCreatureNode(owner);
-        if (ownerNode == null)
-            return;
+    if (room == null)
+        return;
 
-        var texture = GD.Load<Texture2D>(
-            "res://ForsakenMod/images/ghoul.png"
+    // -----------------------------
+    // GHOUL NODE
+    // -----------------------------
+    var ghoulNode =
+        GetGhoulNode(
+            ghoulId,
+            owner
         );
 
-        var sprite = new Sprite2D
+    if (
+        ghoulNode == null
+        || !GodotObject
+            .IsInstanceValid(
+                ghoulNode
+            )
+    )
+    {
+        return;
+    }
+
+    // -----------------------------
+    // TARGET
+    // -----------------------------
+    var combat =
+        owner.CombatState;
+
+    if (combat == null)
+        return;
+
+    var target =
+        combat
+            .GetOpponentsOf(
+                owner
+            )
+            .FirstOrDefault(
+                e => e.IsHittable
+            );
+
+    var startPos =
+        ghoulNode
+            .GlobalPosition;
+
+    Vector2 targetPos =
+        startPos;
+
+    if (target != null)
+    {
+        var targetNode =
+            room.GetCreatureNode(
+                target
+            );
+
+        if (targetNode != null)
         {
-            Texture = texture,
-            GlobalPosition = ownerNode.GlobalPosition + new Vector2(120, -40),
-            Scale = new Vector2(0.6f, 0.6f),
-        };
+            targetPos =
+                targetNode
+                    .GlobalPosition
+                + new Vector2(
+                    0,
+                    -60
+                );
+        }
+    }
 
-        room.CombatVfxContainer.AddChild(sprite);
+    // -----------------------------
+    // LEAP
+    // -----------------------------
+    var leapTween =
+        ghoulNode
+            .CreateTween();
 
-        // ----------------------------
-        // Find target
-        // ----------------------------
-        var combat = owner.CombatState;
-        if (combat == null)
+    leapTween
+        .TweenProperty(
+            ghoulNode,
+            "global_position",
+            targetPos,
+            0.22f
+        )
+        .SetTrans(
+            Tween
+                .TransitionType
+                .Back
+        )
+        .SetEase(
+            Tween
+                .EaseType
+                .Out
+        );
+
+    if (
+        !GodotObject
+            .IsInstanceValid(
+                ghoulNode
+            )
+    )
+    {
+        return;
+    }
+
+    await ghoulNode
+        .ToSignal(
+            leapTween,
+            "finished"
+        );
+
+    // -----------------------------
+    // EXPLOSION
+    // -----------------------------
+    var explodeTween =
+        ghoulNode
+            .CreateTween();
+
+    explodeTween
+        .SetParallel(
+            true
+        );
+
+    // flash bright
+    explodeTween
+        .TweenProperty(
+            ghoulNode,
+            "modulate",
+            Colors.White,
+            0.04f
+        );
+
+    // expand
+    explodeTween
+        .TweenProperty(
+            ghoulNode,
+            "scale",
+            new Vector2(
+                1.6f,
+                1.6f
+            ),
+            0.12f
+        );
+
+    // fade out
+    explodeTween
+        .TweenProperty(
+            ghoulNode,
+            "modulate:a",
+            0f,
+            0.12f
+        );
+
+    if (
+        !GodotObject
+            .IsInstanceValid(
+                ghoulNode
+            )
+    )
+    {
+        return;
+    }
+
+    await ghoulNode
+        .ToSignal(
+            explodeTween,
+            "finished"
+        );
+
+    // -----------------------------
+    // REMOVE NODE
+    // -----------------------------
+    if (
+        GodotObject
+            .IsInstanceValid(
+                ghoulNode
+            )
+    )
+    {
+        ghoulNode
+            .QueueFree();
+    }
+}
+
+    // -------------------------------------------------
+    // CONSUME
+    // -------------------------------------------------
+    public static async Task PlayConsume(
+        Guid ghoulId,
+        Creature owner)
+    {
+        var ghoulNode =
+            GetGhoulNode(
+                ghoulId,
+                owner
+            );
+
+        if (
+            ghoulNode == null
+            || !GodotObject
+                .IsInstanceValid(
+                    ghoulNode
+                )
+        )
+        {
             return;
-
-        var target = combat
-            .GetOpponentsOf(owner)
-            .FirstOrDefault(e => e.IsHittable);
-
-        Vector2 end = sprite.GlobalPosition;
-
-        if (target != null)
-        {
-            var targetNode = room.GetCreatureNode(target);
-            if (targetNode != null)
-                end = targetNode.GlobalPosition;
         }
 
-        // ----------------------------
-        // DASH
-        // ----------------------------
-        var dash = sprite.CreateTween();
+        var tween =
+            ghoulNode
+            .CreateTween();
 
-        dash.TweenProperty(sprite, "global_position", end, 0.28f)
-            .SetTrans(Tween.TransitionType.Cubic)
-            .SetEase(Tween.EaseType.In);
+        tween
+            .SetParallel(
+                true
+            );
 
-        await sprite.ToSignal(dash, "finished");
+        // purple necrotic tint
+        tween
+            .TweenProperty(
+                ghoulNode,
+                "modulate",
+                new Color(
+                    0.7f,
+                    0.25f,
+                    1f
+                ),
+                0.12f
+            );
 
-        // ----------------------------
-        // IMPACT (you can hook damage here later)
-        // ----------------------------
-        GD.Print("[GHOUL] Impact!");
+        // sink underground
+        tween
+            .TweenProperty(
+                ghoulNode,
+                "position",
+                ghoulNode
+                .Position
+                + new Vector2(
+                    0,
+                    100
+                ),
+                0.28f
+            );
 
-        // ----------------------------
-        // EXPLODE / FADE
-        // ----------------------------
-        var fade = sprite.CreateTween();
+        // fade out
+        tween
+            .TweenProperty(
+                ghoulNode,
+                "modulate:a",
+                0f,
+                0.28f
+            );
 
-        fade.TweenProperty(sprite, "scale", new Vector2(1.2f, 1.2f), 0.1f);
-        fade.TweenProperty(sprite, "modulate:a", 0f, 0.2f);
+        // slight shrink
+        tween
+            .TweenProperty(
+                ghoulNode,
+                "scale",
+                new Vector2(
+                    0.85f,
+                    0.85f
+                ),
+                0.25f
+            );
+        if (!GodotObject.IsInstanceValid(
+                ghoulNode))
+        {
+            return;
+        }
+        await ghoulNode
+            .ToSignal(
+                tween,
+                "finished"
+            );
+    }
 
-        await sprite.ToSignal(fade, "finished");
+    // -------------------------------------------------
+    // FIND GHOUL NODE
+    // -------------------------------------------------
+    private static Node2D?
+        GetGhoulNode(
+            Guid ghoulId,
+            Creature owner)
+    {
+        var ghoulLayer =
+            GetGhoulLayer(
+                owner
+            );
 
-        sprite.QueueFree();
+        if (ghoulLayer == null)
+            return null;
+
+        return ghoulLayer
+            .GetChildren()
+            .OfType<Node2D>()
+            .FirstOrDefault(
+                n =>
+                    n.HasMeta(
+                        "ghoul_id"
+                    )
+                    && n
+                    .GetMeta(
+                        "ghoul_id"
+                    )
+                    .AsString()
+                    == ghoulId
+                    .ToString()
+            );
+    }
+
+    // -------------------------------------------------
+    // FIND GHOUL LAYER
+    // -------------------------------------------------
+    private static Node2D?
+        GetGhoulLayer(
+            Creature owner)
+    {
+        var room =
+            NCombatRoom.Instance;
+
+        if (room == null)
+            return null;
+
+        var playerNode =
+            room.GetCreatureNode(
+                owner
+            );
+
+        if (playerNode == null)
+            return null;
+
+        var anchor =
+            FindGhoulAnchor(
+                playerNode
+            );
+
+        if (anchor == null)
+            return null;
+
+        return anchor
+            .GetNodeOrNull<
+                Node2D>(
+                "GhoulLayer"
+            );
+    }
+
+    // -------------------------------------------------
+    // FIND GHOUL ANCHOR
+    // -------------------------------------------------
+    private static Node2D?
+        FindGhoulAnchor(
+            Node root)
+    {
+        if (
+            root.Name
+            .ToString()
+            .Contains(
+                "GhoulAnchor"
+            )
+            && root
+            is Node2D n
+        )
+        {
+            return n;
+        }
+
+        foreach (
+            Node child
+            in root
+            .GetChildren()
+        )
+        {
+            var found =
+                FindGhoulAnchor(
+                    child
+                );
+
+            if (found != null)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 }

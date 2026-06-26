@@ -15,9 +15,6 @@ public abstract class PlagueCard : ForsakenModCard
     {
     }
 
-    // ----------------------------------
-    // KEYWORDS ONLY (no behavior)
-    // ----------------------------------
     public override IEnumerable<CardKeyword> CanonicalKeywords
     {
         get

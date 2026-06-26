@@ -1,6 +1,7 @@
 ﻿using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Ghouls.Visuals;
+using ForsakenMod.ForsakenModCode.Ghouls;
 
 public partial class NGhoul : Node2D
 {
@@ -21,5 +22,57 @@ public partial class NGhoul : Node2D
     {
         if (_label != null)
             _label.Text = value.ToString();
+    }
+    
+    public void
+        SetMode(
+            GhoulMode mode)
+    {
+        if (
+            _label == null
+        )
+        {
+            return;
+        }
+
+        switch (
+            mode
+        )
+        {
+            case GhoulMode
+                .Poisoned:
+
+                _label
+                        .Modulate =
+                    new Color(
+                        0.45f,
+                        1f,
+                        0.45f
+                    );
+
+                break;
+
+            case GhoulMode
+                .Plagued:
+
+                _label
+                        .Modulate =
+                    new Color(
+                        0.8f,
+                        0.45f,
+                        1f
+                    );
+
+                break;
+
+            default:
+
+                _label
+                        .Modulate =
+                    Colors
+                        .White;
+
+                break;
+        }
     }
 }

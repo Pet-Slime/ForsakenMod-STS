@@ -1,90 +1,247 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
-using BaseLib.Abstracts;
+
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using ForsakenMod.ForsakenModCode.Ghouls;
-using ForsakenMod.ForsakenModCode.DynamicVars;
+using MegaCrit.Sts2.Core.ValueProps;
+
+using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
-using Godot;
+using ForsakenMod.ForsakenModCode.Ghouls;
+using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
-public sealed class ForsakenSummonGhoulCard : ForsakenModCard
+public sealed class
+    ForsakenSummonGhoulCard
+    : ForsakenModCard
 {
-    public ForsakenSummonGhoulCard()
+    private const int
+        BaseDamage =
+            4;
+
+    private const int
+        BaseEmpower =
+            1;
+
+    private const int
+        UpgradeEmpower =
+            1;
+
+    public
+        ForsakenSummonGhoulCard()
         : base(
-            1,
-            CardType.Skill,
-            CardRarity.Common,
-            TargetType.Self)
+            cost: 0,
+            type: CardType.Attack,
+            rarity: CardRarity.Uncommon,
+            target: TargetType.AnyEnemy)
     {
     }
 
     // -------------------------------------------------
-    // DYNAMIC VALUE
+    // VARIABLES
     // -------------------------------------------------
-    protected override System.Collections.Generic.IEnumerable<DynamicVar> CanonicalVars
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
     {
         get
         {
-            yield return new RaiseDynamicVar(10);
+            yield return
+                new DamageVar(
+                    BaseDamage,
+                    ValueProp.Move
+                );
+
+            yield return
+                new DynamicVar(
+                    "Empower",
+                    BaseEmpower
+                );
+        }
+    }
+
+    // -------------------------------------------------
+    // KEYWORDS
+    // -------------------------------------------------
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
+    {
+        get
+        {
+            yield return
+                ForsakenKeywords
+                    .Empower;
+            yield return
+                ForsakenKeywords
+                    .Raise;
         }
     }
 
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        var creature = this.Owner?.Creature;
-        if (creature == null)
+        var creature =
+            this.Owner
+                ?.Creature;
+
+        if (
+            creature == null
+        )
+        {
             return;
+        }
 
-        var playerState = creature.Player?.PlayerCombatState;
-        if (playerState == null)
+        if (
+            play.Target
+            is not
+            {
+                IsAlive: true
+            } target
+        )
+        {
             return;
+        }
+
+        var queue =
+            GhoulComponent
+                .GetOrCreate(
+                    creature
+                );
 
         // ------------------
-        // GET RAISE VALUE
+        // OPEN SLOTS
         // ------------------
-        var raise = this.DynamicVars.Values
-            .OfType<RaiseDynamicVar>()
-            .First();
-
-        int amount = raise.IntValue;
-
-        // ------------------
-        // CREATE GHOUL
-        // ------------------
-        var ghoul = new GhoulModel(amount);
+        int openSlots =
+            queue.Capacity
+            -
+            queue.Ghouls.Count;
 
         // ------------------
-        // GET QUEUE
+        // EMPOWER
+        // X VALUE
         // ------------------
-        var queue = GhoulComponent.GetOrCreate(creature);
+        int xValue =
+            await DiscardValueHelper
+                .DiscardAndSum(
+                    ctx,
+                    this.Owner,
+                    this
+                        .DynamicVars[
+                            "Empower"
+                        ]
+                        .IntValue,
+                    this
+                );
 
         // ------------------
-        // CHANNEL
+        // DAMAGE
+        // 4 + X
         // ------------------
-        await queue.Channel(ghoul, ctx);
-        
+        decimal damage =
+            this
+                .DynamicVars
+                .Damage
+                .BaseValue
+            +
+            xValue;
+
+        await DamageCmd
+            .Attack(
+                damage
+            )
+            .FromCard(
+                this
+            )
+            .Targeting(
+                target
+            )
+            .WithHitFx(
+                "vfx/vfx_attack_slash"
+            )
+            .Execute(
+                ctx
+            );
+
+        // ------------------
+        // RAISE X
+        // INTO OPEN SLOTS
+        // ------------------
+        if (
+            xValue > 0
+            &&
+            openSlots > 0
+        )
+        {
+            await RaiseHelper
+                .RaiseMultiple(
+                    creature,
+                    ctx,
+                    xValue,
+                    openSlots
+                );
+        }
+    }
+
+    // -------------------------------------------------
+    // RED GLOW IF FULL
+    // -------------------------------------------------
+    protected override bool
+        ShouldGlowRedInternal
+    {
+        get
+        {
+            var creature =
+                this.Owner
+                    ?.Creature;
+
+            if (
+                creature == null
+            )
+            {
+                return false;
+            }
+
+            var queue =
+                GhoulComponent
+                    .Get(
+                        creature
+                    );
+
+            if (
+                queue == null
+            )
+            {
+                return false;
+            }
+
+            return
+                queue.Ghouls.Count
+                >=
+                queue.Capacity;
+        }
     }
 
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------
-    protected override void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
-        var raise = this.DynamicVars.Values
-            .OfType<RaiseDynamicVar>()
-            .First();
-
-        raise.UpgradeValueBy(4);
+        this
+            .DynamicVars[
+                "Empower"
+            ]
+            .UpgradeValueBy(
+                UpgradeEmpower
+            );
     }
-
 }

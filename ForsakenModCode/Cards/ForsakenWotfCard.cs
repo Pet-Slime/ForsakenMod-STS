@@ -3,18 +3,21 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
-public sealed class ForsakenWotfCard : ForsakenModCard
+public sealed class
+    ForsakenWotfCard
+    : ForsakenModCard
 {
-    private const int CostIncrease = 2;
-
-    public ForsakenWotfCard()
+    public
+        ForsakenWotfCard()
         : base(
             cost: 0,
             type: CardType.Skill,
@@ -23,51 +26,121 @@ public sealed class ForsakenWotfCard : ForsakenModCard
     {
     }
 
-    // Ethereal
-    public override IEnumerable<CardKeyword> CanonicalKeywords
+    // -------------------------------------------------
+    // KEYWORDS
+    // -------------------------------------------------
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
     {
         get
         {
-            yield return CardKeyword.Ethereal;
+            yield return
+                CardKeyword
+                    .Ethereal;
+            yield return
+                ForsakenKeywords
+                    .Corrupted;
         }
     }
 
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    // -------------------------------------------------
+    // PLAY
+    // -------------------------------------------------
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        var owner = this.Owner;
+        var owner =
+            this.Owner;
 
-        var discard = owner.Piles.First(p => p.Type == PileType.Discard);
-
-        if (discard.Cards.Count == 0)
-            return;
-
-        var selected = await CardSelectCmd.FromSimpleGrid(
-            ctx,
-            discard.Cards,
-            owner,
-            new CardSelectorPrefs(this.SelectionScreenPrompt, 1)
-        );
-
-        var card = selected.FirstOrDefault();
-
-        if (card == null)
-            return;
-
-        // Move to hand
-        await CardPileCmd.Add(card, PileType.Hand);
-
-        // Increase cost THIS TURN (ignore X-cost)
-        if (!card.EnergyCost.CostsX)
+        if (
+            owner == null
+        )
         {
-            int currentCost = card.EnergyCost.GetWithModifiers(CostModifiers.All);
-            card.EnergyCost.SetThisTurnOrUntilPlayed(currentCost + CostIncrease);
+            return;
         }
+
+        // ------------------
+        // DISCARD PILE
+        // ------------------
+        var discard =
+            owner
+                .Piles
+                .FirstOrDefault(
+                    p =>
+                        p.Type
+                        == PileType
+                            .Discard
+                );
+
+        if (
+            discard == null
+            ||
+            discard.Cards.Count
+            == 0
+        )
+        {
+            return;
+        }
+
+        // ------------------
+        // SELECT CARD
+        // ------------------
+        var selected =
+            await CardSelectCmd
+                .FromSimpleGrid(
+                    ctx,
+                    discard
+                        .Cards,
+                    owner,
+                    new CardSelectorPrefs(
+                        this
+                            .SelectionScreenPrompt,
+                        1
+                    )
+                );
+
+        var card =
+            selected
+                .FirstOrDefault();
+
+        if (
+            card == null
+        )
+        {
+            return;
+        }
+
+        // ------------------
+        // MOVE TO HAND
+        // ------------------
+        await CardPileCmd
+            .Add(
+                card,
+                PileType
+                    .Hand
+            );
+
+        // ------------------
+        // CORRUPT
+        // ------------------
+        CorruptedHelper
+            .Apply(
+                card
+            );
     }
 
-    protected override void OnUpgrade()
+    // -------------------------------------------------
+    // UPGRADE
+    // -------------------------------------------------
+    protected override void
+        OnUpgrade()
     {
-        
-
-        this.RemoveKeyword(CardKeyword.Ethereal);
+        this.RemoveKeyword(
+            CardKeyword
+                .Ethereal
+        );
     }
 }

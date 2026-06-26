@@ -17,9 +17,9 @@ public class ForsakenModCardPool : CustomCardPoolModel
     so it may take some experimentation to find a color you like.
     Generally they should be values between 0 and 1. */
 
-    public override float H => 0.08f;
-    public override float S => 0.95f;
-    public override float V => 0.95f;
+    public override float H => 0.10f;
+    public override float S => 1.2f;
+    public override float V => 1.1f;
     
     
     //Alternatively, leave these values at 1 and provide a custom frame image.

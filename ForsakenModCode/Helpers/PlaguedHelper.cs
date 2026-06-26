@@ -1,123 +1,456 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
+
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Models;
+
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Powers;
-using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
 public static class PlaguedHelper
 {
-    public static async Task TriggerIfPlagued(
-        PlayerChoiceContext ctx,
-        CardModel card)
+    // -------------------------------------------------
+    // TRIGGER PLAGUED
+    // -------------------------------------------------
+    public static async Task
+        TriggerIfPlagued(
+            PlayerChoiceContext ctx,
+            CardModel card)
     {
-        var owner = card.Owner;
-        var creature = owner?.Creature;
-        var runState = creature?.CombatState?.RunState;
+        var owner =
+            card.Owner;
 
-        if (owner == null || creature == null || runState == null)
-            return;
+        var creature =
+            owner?.Creature;
 
-        var plagues = PlagueRegistry.GetAllPlagues().ToList();
-        if (plagues.Count == 0)
-            return;
+        var runState =
+            creature
+                ?.CombatState
+                ?.RunState;
 
-        var template = runState.Rng.CombatTargets.NextItem(plagues);
-        if (template == null)
-            return;
-
-        var scope = card.CardScope;
-        if (scope == null)
-            return;
-
-        var newCard = scope.CreateCard(template, owner);
-
-        // ------------------
-        // UPGRADE LOGIC (FIXED)
-        // ------------------
-
-        bool shouldUpgrade = false;
-
-        // 1. Source card upgraded
-        if (card.IsUpgraded)
-            shouldUpgrade = true;
-
-        // 2. Unholy Aura
-        var aura = creature.GetPower<ForsakenUnholyAuraPower>();
-        if (aura != null && aura.ShouldUpgradeGeneratedPlagues())
-            shouldUpgrade = true;
-
-        if (shouldUpgrade)
+        if (
+            owner == null
+            || creature == null
+            || runState == null
+        )
         {
-            CardCmd.Upgrade(newCard);
+            return;
         }
 
-        // ------------------
-        // ADD TO HAND
-        // ------------------
-        var handPile = PileType.Hand.GetPile(owner);
-        await CardPileCmd.Add(newCard, handPile);
+        var plagues =
+            PlagueRegistry
+                .GetAllPlagues()
+                .ToList();
 
-        GD.Print($"[Plagued] Source upgraded: {card.IsUpgraded}");
-        GD.Print($"[Plagued] Created: {newCard.GetType().Name} (Upgraded: {newCard.IsUpgraded})");
+        if (
+            plagues.Count == 0
+        )
+        {
+            return;
+        }
+
+        var template =
+            runState
+                .Rng
+                .CombatCardGeneration
+                .NextItem(
+                    plagues
+                );
+
+        if (
+            template == null
+        )
+        {
+            return;
+        }
+
+        var drawPile =
+            PileType
+                .Draw
+                .GetPile(
+                    owner
+                );
+
+        var discardPile =
+            PileType
+                .Discard
+                .GetPile(
+                    owner
+                );
+
+        var sourceCard =
+            drawPile
+                .Cards
+                .FirstOrDefault()
+
+            ??
+
+            discardPile
+                .Cards
+                .FirstOrDefault();
+
+        if (
+            sourceCard
+                ?.CardScope
+            == null
+        )
+        {
+            return;
+        }
+
+        var newCard =
+            sourceCard
+                .CardScope
+                .CreateCard(
+                    template,
+                    owner
+                );
+
+        bool shouldUpgrade =
+            card.IsUpgraded;
+
+        var aura =
+            creature
+                .GetPower<
+                    ForsakenUnholyAuraPower>();
+
+        if (
+            aura != null
+            &&
+            aura
+                .ShouldUpgradeGeneratedPlagues()
+        )
+        {
+            shouldUpgrade =
+                true;
+        }
+
+        if (
+            shouldUpgrade
+        )
+        {
+            CardCmd
+                .Upgrade(
+                    newCard
+                );
+        }
+
+        await CardPileCmd
+            .AddGeneratedCardToCombat(
+                newCard,
+                PileType.Hand,
+                owner
+            );
     }
-    
-    public static CardModel? CreateRandomPlague(
-        CardModel source,
-        PileType destination,
-        bool autoAdd = true)
+
+    // -------------------------------------------------
+    // CREATE RANDOM PLAGUE
+    // -------------------------------------------------
+    public static CardModel?
+        CreateRandomPlague(
+            CardModel source,
+            PileType destination,
+            bool autoAdd = true)
     {
-        var owner = source.Owner;
-        var creature = owner?.Creature;
-        var runState = creature?.CombatState?.RunState;
+        var owner =
+            source.Owner;
 
-        if (owner == null || creature == null || runState == null)
-            return null;
+        var creature =
+            owner?.Creature;
 
-        var plagues = PlagueRegistry.GetAllPlagues().ToList();
-        if (plagues.Count == 0)
-            return null;
+        var runState =
+            creature
+                ?.CombatState
+                ?.RunState;
 
-        var template = runState.Rng.CombatTargets.NextItem(plagues);
-        if (template == null)
-            return null;
-
-        var scope = source.CardScope;
-        if (scope == null)
-            return null;
-
-        var newCard = scope.CreateCard(template, owner);
-
-        // ------------------
-        // UPGRADE LOGIC
-        // ------------------
-
-        bool shouldUpgrade = source.IsUpgraded;
-
-        var aura = creature.GetPower<ForsakenUnholyAuraPower>();
-        if (aura != null && aura.ShouldUpgradeGeneratedPlagues())
-            shouldUpgrade = true;
-
-        if (shouldUpgrade)
+        if (
+            owner == null
+            || creature == null
+            || runState == null
+        )
         {
-            CardCmd.Upgrade(newCard);
+            return null;
         }
 
-        // ------------------
-        // OPTIONAL AUTO ADD
-        // ------------------
+        var plagues =
+            PlagueRegistry
+                .GetAllPlagues()
+                .ToList();
 
-        if (autoAdd)
+        if (
+            plagues.Count == 0
+        )
         {
-            var pile = destination.GetPile(owner);
-            CardPileCmd.Add(newCard, pile);
+            return null;
+        }
+
+        var template =
+            runState
+                .Rng
+                .CombatCardGeneration
+                .NextItem(
+                    plagues
+                );
+
+        if (
+            template == null
+        )
+        {
+            return null;
+        }
+
+        var drawPile =
+            PileType
+                .Draw
+                .GetPile(
+                    owner
+                );
+
+        var discardPile =
+            PileType
+                .Discard
+                .GetPile(
+                    owner
+                );
+
+        var sourceCard =
+            drawPile
+                .Cards
+                .FirstOrDefault()
+
+            ??
+
+            discardPile
+                .Cards
+                .FirstOrDefault();
+
+        if (
+            sourceCard
+                ?.CardScope
+            == null
+        )
+        {
+            return null;
+        }
+
+        var newCard =
+            sourceCard
+                .CardScope
+                .CreateCard(
+                    template,
+                    owner
+                );
+
+        bool shouldUpgrade =
+            source
+                .IsUpgraded;
+
+        var aura =
+            creature
+                .GetPower<
+                    ForsakenUnholyAuraPower>();
+
+        if (
+            aura != null
+            &&
+            aura
+                .ShouldUpgradeGeneratedPlagues()
+        )
+        {
+            shouldUpgrade =
+                true;
+        }
+
+        if (
+            shouldUpgrade
+        )
+        {
+            CardCmd
+                .Upgrade(
+                    newCard
+                );
+        }
+
+        if (
+            autoAdd
+        )
+        {
+            var pile =
+                destination
+                    .GetPile(
+                        owner
+                    );
+
+            // Existing behavior preserved.
+            CardPileCmd
+                .Add(
+                    newCard,
+                    pile
+                );
         }
 
         return newCard;
+    }
+
+    // -------------------------------------------------
+    // CREATE RANDOM PLAGUE WITH PREVIEW
+    // -------------------------------------------------
+    public static async Task<
+        CardPileAddResult?>
+        CreateRandomPlagueWithPreview(
+            CardModel source,
+            PileType destination)
+    {
+        var owner =
+            source.Owner;
+
+        var creature =
+            owner?.Creature;
+
+        var runState =
+            creature
+                ?.CombatState
+                ?.RunState;
+
+        if (
+            owner == null
+            || creature == null
+            || runState == null
+        )
+        {
+            return null;
+        }
+
+        var plagues =
+            PlagueRegistry
+                .GetAllPlagues()
+                .ToList();
+
+        if (
+            plagues.Count == 0
+        )
+        {
+            return null;
+        }
+
+        var template =
+            runState
+                .Rng
+                .CombatCardGeneration
+                .NextItem(
+                    plagues
+                );
+
+        if (
+            template == null
+        )
+        {
+            return null;
+        }
+
+        var drawPile =
+            PileType
+                .Draw
+                .GetPile(
+                    owner
+                );
+
+        var discardPile =
+            PileType
+                .Discard
+                .GetPile(
+                    owner
+                );
+
+        var sourceCard =
+            drawPile
+                .Cards
+                .FirstOrDefault()
+
+            ??
+
+            discardPile
+                .Cards
+                .FirstOrDefault();
+
+        if (
+            sourceCard
+                ?.CardScope
+            == null
+        )
+        {
+            return null;
+        }
+
+        var newCard =
+            sourceCard
+                .CardScope
+                .CreateCard(
+                    template,
+                    owner
+                );
+
+        bool shouldUpgrade =
+            source
+                .IsUpgraded;
+
+        var aura =
+            creature
+                .GetPower<
+                    ForsakenUnholyAuraPower>();
+
+        if (
+            aura != null
+            &&
+            aura
+                .ShouldUpgradeGeneratedPlagues()
+        )
+        {
+            shouldUpgrade =
+                true;
+        }
+
+        if (
+            shouldUpgrade
+        )
+        {
+            CardCmd
+                .Upgrade(
+                    newCard
+                );
+        }
+
+        return await CardPileCmd
+            .AddGeneratedCardToCombat(
+                newCard,
+                destination,
+                owner
+            );
+    }
+
+    // -------------------------------------------------
+    // KEYWORD CHECK
+    // -------------------------------------------------
+    public static bool
+        HasKeyword(
+            CardModel card,
+            CardKeyword keyword)
+    {
+        return
+            card
+                .Keywords
+                .Contains(
+                    keyword
+                )
+            ||
+            card
+                .CanonicalKeywords
+                .Contains(
+                    keyword
+                );
     }
 }

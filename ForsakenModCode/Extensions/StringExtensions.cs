@@ -1,9 +1,14 @@
 ﻿using BaseLib.Extensions;
 using Godot;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+
+using ForsakenMod.ForsakenModCode.DynamicVars;
 
 namespace ForsakenMod.ForsakenModCode.Extensions;
 
-// Mostly utilities to get asset paths + naming helpers.
+// =====================================================
+// STRING + PATH EXTENSIONS
+// =====================================================
 public static class StringExtensions
 {
     // -------------------------------------------------
@@ -21,10 +26,6 @@ public static class StringExtensions
         // Remove Forsaken internal prefix
         if (id.StartsWith("FORSAKEN_"))
             id = id.Substring("FORSAKEN_".Length);
-
-        // Optional: remove _CARD suffix (comment out if you want to keep it)
-        // if (id.EndsWith("_CARD"))
-        //     id = id.Substring(0, id.Length - "_CARD".Length);
 
         return id.ToLowerInvariant();
     }
@@ -44,19 +45,23 @@ public static class StringExtensions
 
     public static string CardImagePath(this string path)
     {
-        path = Path.Join(MainFile.ResPath, "images", "card_portraits", path);
-        if (ResourceLoader.Exists(path)) return path;
+        var fullPath = Path.Join(MainFile.ResPath, "images", "card_portraits", path);
 
-        MainFile.Logger.Info("Could not find card image path: " + path);
+        if (ResourceLoader.Exists(fullPath))
+            return fullPath;
+
+        MainFile.Logger.Info("Missing card image: " + fullPath);
         return Path.Join(MainFile.ResPath, "images", "card_portraits", "card.png");
     }
 
     public static string BigCardImagePath(this string path)
     {
-        path = Path.Join(MainFile.ResPath, "images", "card_portraits", "big", path);
-        if (ResourceLoader.Exists(path)) return path;
+        var fullPath = Path.Join(MainFile.ResPath, "images", "card_portraits", "big", path);
 
-        MainFile.Logger.Info("Could not find big card image path: " + path);
+        if (ResourceLoader.Exists(fullPath))
+            return fullPath;
+
+        MainFile.Logger.Info("Missing big card image: " + fullPath);
         return Path.Join(MainFile.ResPath, "images", "card_portraits", "big", "card.png");
     }
 
@@ -66,19 +71,23 @@ public static class StringExtensions
 
     public static string PowerImagePath(this string path)
     {
-        path = Path.Join(MainFile.ResPath, "images", "powers", path);
-        if (ResourceLoader.Exists(path)) return path;
+        var fullPath = Path.Join(MainFile.ResPath, "images", "powers", path);
 
-        MainFile.Logger.Info("Could not find power image path: " + path);
+        if (ResourceLoader.Exists(fullPath))
+            return fullPath;
+
+        MainFile.Logger.Info("Missing power image: " + fullPath);
         return Path.Join(MainFile.ResPath, "images", "powers", "power.png");
     }
 
     public static string BigPowerImagePath(this string path)
     {
-        path = Path.Join(MainFile.ResPath, "images", "powers", "big", path);
-        if (ResourceLoader.Exists(path)) return path;
+        var fullPath = Path.Join(MainFile.ResPath, "images", "powers", "big", path);
 
-        MainFile.Logger.Info("Could not find big power image path: " + path);
+        if (ResourceLoader.Exists(fullPath))
+            return fullPath;
+
+        MainFile.Logger.Info("Missing big power image: " + fullPath);
         return Path.Join(MainFile.ResPath, "images", "powers", "big", "power.png");
     }
 
@@ -88,19 +97,23 @@ public static class StringExtensions
 
     public static string RelicImagePath(this string path)
     {
-        path = Path.Join(MainFile.ResPath, "images", "relics", path);
-        if (ResourceLoader.Exists(path)) return path;
+        var fullPath = Path.Join(MainFile.ResPath, "images", "relics", path);
 
-        MainFile.Logger.Info("Could not find relic image path: " + path);
+        if (ResourceLoader.Exists(fullPath))
+            return fullPath;
+
+        MainFile.Logger.Info("Missing relic image: " + fullPath);
         return Path.Join(MainFile.ResPath, "images", "relics", "relic.png");
     }
 
     public static string BigRelicImagePath(this string path)
     {
-        path = Path.Join(MainFile.ResPath, "images", "relics", "big", path);
-        if (ResourceLoader.Exists(path)) return path;
+        var fullPath = Path.Join(MainFile.ResPath, "images", "relics", "big", path);
 
-        MainFile.Logger.Info("Could not find big relic image path: " + path);
+        if (ResourceLoader.Exists(fullPath))
+            return fullPath;
+
+        MainFile.Logger.Info("Missing big relic image: " + fullPath);
         return Path.Join(MainFile.ResPath, "images", "relics", "big", "relic.png");
     }
 
@@ -111,5 +124,17 @@ public static class StringExtensions
     public static string CharacterUiPath(this string path)
     {
         return Path.Join(MainFile.ResPath, "images", "charui", path);
+    }
+}
+
+
+// =====================================================
+// DYNAMIC VAR EXTENSIONS
+// =====================================================
+public static class DynamicVarExtensions
+{
+    public static DynamicVar Raise(this DynamicVarSet vars)
+    {
+        return vars[RaiseDynamicVar.Key];
     }
 }

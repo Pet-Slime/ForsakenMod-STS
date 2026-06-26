@@ -1,21 +1,26 @@
-﻿using BaseLib.Abstracts;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.ValueProps;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenObliterateCard : ForsakenModCard
+public sealed class
+    ForsakenObliterateCard
+    : ForsakenModCard
 {
-    private const int BaseCost = 10;
+    private const int
+        BaseCost =
+            10;
 
-    public ForsakenObliterateCard()
+    public
+        ForsakenObliterateCard()
         : base(
             BaseCost,
             CardType.Attack,
@@ -25,60 +30,121 @@ public sealed class ForsakenObliterateCard : ForsakenModCard
     }
 
     // -----------------------------
-    // DAMAGE
+    // VARIABLES
     // -----------------------------
-    protected override IEnumerable<DynamicVar> CanonicalVars =>
-    [
-        new DamageVar(27M, ValueProp.Move)
-    ];
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
+    {
+        get
+        {
+            yield return
+                new DamageVar(
+                    35M,
+                    ValueProp.Move
+                );
+        }
+    }
 
     // -----------------------------
     // PLAY
     // -----------------------------
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        await DamageCmd.Attack(this.DynamicVars.Damage.BaseValue)
-            .FromCard(this)
-            .Targeting(play.Target!)
-            .WithHitFx("vfx/vfx_attack_slash")
-            .Execute(ctx);
+        if (
+            play.Target
+            is not
+            {
+                IsAlive: true
+            } target
+        )
+        {
+            return;
+        }
+
+        await DamageCmd
+            .Attack(
+                this
+                    .DynamicVars
+                    .Damage
+                    .BaseValue
+            )
+            .FromCard(
+                this
+            )
+            .Targeting(
+                target
+            )
+            .WithHitFx(
+                "vfx/vfx_attack_slash"
+            )
+            .Execute(
+                ctx
+            );
     }
 
     // -----------------------------
     // UPGRADE
     // -----------------------------
-    protected override void OnUpgrade()
+    protected override void
+        OnUpgrade()
     {
-        this.DynamicVars.Damage.UpgradeValueBy(6M); // 27 → 33
+        this
+            .DynamicVars
+            .Damage
+            .UpgradeValueBy(
+                10M
+            );
     }
 
     // -----------------------------
-    // COST (LIVE, STACK-SAFE)
+    // COST
+    // Reduced by discard pile size
     // -----------------------------
-    public override bool TryModifyEnergyCostInCombat(
-        CardModel card,
-        decimal currentCost,
-        out decimal modifiedCost)
+    public override bool
+        TryModifyEnergyCostInCombat(
+            CardModel card,
+            decimal currentCost,
+            out decimal modifiedCost)
     {
-        modifiedCost = currentCost;
+        modifiedCost =
+            currentCost;
 
-        if (card != this || this.Owner == null)
+        if (
+            card != this
+        )
+        {
             return false;
+        }
 
-        var discardPile = PileType.Discard.GetPile(this.Owner);
-        if (discardPile == null)
-            return false;
+        var discardPile =
+            PileType
+                .Discard
+                .GetPile(
+                    this.Owner
+                );
 
-        int discardCount = discardPile.Cards.Count;
 
-        int reducedCost = BaseCost - discardCount;
-        if (reducedCost < 0)
-            reducedCost = 0;
+        int discardCount =
+            discardPile
+                .Cards
+                .Count;
 
-        // ✅ Respect ALL other modifiers (potions, relics, etc.)
-        modifiedCost = System.Math.Min(currentCost, reducedCost);
+        decimal reducedCost =
+            BaseCost
+            - discardCount;
+
+        modifiedCost =
+            decimal.Max(
+                0,
+                decimal.Min(
+                    currentCost,
+                    reducedCost
+                )
+            );
 
         return true;
     }

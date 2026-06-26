@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using System.Collections.Generic;
+using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Commands;
@@ -15,9 +16,9 @@ public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
 {
     public ForsakenWanderingPlagueCard()
         : base(
-            3,
+            2,
             CardType.Skill,
-            CardRarity.Common,
+            CardRarity.Uncommon,
             TargetType.Self)
     {
     }
@@ -29,7 +30,13 @@ public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
     {
         get
         {
-            yield return CardKeyword.Sly;
+            yield return 
+                CardKeyword
+                    .Sly;
+            yield return
+                ForsakenKeywords
+                    .Corrupted;
+            
         }
     }
 
@@ -57,11 +64,10 @@ public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
         if (plague1 == null)
             return;
 
-        // Add first plague
         var r1 = await CardPileCmd.AddGeneratedCardToCombat(
             plague1,
             PileType.Discard,
-            true);
+            plague1.Owner);
 
         // -------------------------------------------------
         // CREATE SECOND PLAGUE (SAME TYPE)
@@ -69,9 +75,6 @@ public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
         var plague2 = combat.CreateCard(
             ModelDb.GetById<CardModel>(plague1.Id),
             player);
-
-        if (plague2 == null)
-            return;
 
         // Apply upgrade rules (match helper behavior)
         bool shouldUpgrade = this.IsUpgraded;
@@ -90,7 +93,7 @@ public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
         var r2 = await CardPileCmd.AddGeneratedCardToCombat(
             plague2,
             PileType.Discard,
-            true);
+            plague2.Owner);
 
         // -------------------------------------------------
         // PREVIEW BOTH

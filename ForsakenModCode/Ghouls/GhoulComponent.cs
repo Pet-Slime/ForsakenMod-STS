@@ -34,4 +34,6 @@ public static class GhoulComponent
     {
         _table.Remove(creature);
     }
+    
+    
 }

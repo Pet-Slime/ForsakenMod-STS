@@ -1,16 +1,16 @@
 {
   "FORSAKENMOD-FORSAKEN_MOD.aromaPrinciple": "Lore",
-  "FORSAKENMOD-FORSAKEN_MOD.banter.alive.endTurnPing": "Co-op hurry up end turn ping message",
+  "FORSAKENMOD-FORSAKEN_MOD.banter.alive.endTurnPing": "Patience. Discipline.",
   "FORSAKENMOD-FORSAKEN_MOD.banter.dead.endTurnPing": "...",
   "FORSAKENMOD-FORSAKEN_MOD.cardsModifierDescription": "__ cards will now appear in rewards and shops.",
   "FORSAKENMOD-FORSAKEN_MOD.cardsModifierTitle": "__ Cards",
   "FORSAKENMOD-FORSAKEN_MOD.description": "Character Selection\nScreen Description",
-  "FORSAKENMOD-FORSAKEN_MOD.eventDeathPrevention": "Co-op survival line",
-  "FORSAKENMOD-FORSAKEN_MOD.goldMonologue": "Line spoken when obtaining a large amount of gold",
-  "FORSAKENMOD-FORSAKEN_MOD.possessiveAdjective": "his/her/its",
-  "FORSAKENMOD-FORSAKEN_MOD.pronounObject": "him/her/it",
-  "FORSAKENMOD-FORSAKEN_MOD.pronounPossessive": "his/hers/its",
-  "FORSAKENMOD-FORSAKEN_MOD.pronounSubject": "he/she/it",
-  "FORSAKENMOD-FORSAKEN_MOD.title": "The ForsakenMod",
-  "FORSAKENMOD-FORSAKEN_MOD.titleObject": "The ForsakenMod"
+  "FORSAKENMOD-FORSAKEN_MOD.eventDeathPrevention": "So close that time..",
+  "FORSAKENMOD-FORSAKEN_MOD.goldMonologue": "If only I had all this in life!",
+  "FORSAKENMOD-FORSAKEN_MOD.possessiveAdjective": "his",
+  "FORSAKENMOD-FORSAKEN_MOD.pronounObject": "him",
+  "FORSAKENMOD-FORSAKEN_MOD.pronounPossessive": "his",
+  "FORSAKENMOD-FORSAKEN_MOD.pronounSubject": "he",
+  "FORSAKENMOD-FORSAKEN_MOD.title": "The Forsaken",
+  "FORSAKENMOD-FORSAKEN_MOD.titleObject": "The Forsaken"
 }

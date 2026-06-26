@@ -1,81 +1,148 @@
-﻿using MegaCrit.Sts2.Core.Commands;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Helpers;
+
 using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenPlagueStrikeCard : ForsakenModCard
+public sealed class
+    ForsakenPlagueStrikeCard
+    : ForsakenModCard
 {
-    private const int Damage = 12;
-    private const int UpgradeDamage = 4;
+    private const int
+        Damage =
+            10;
 
-    public ForsakenPlagueStrikeCard()
+    private const int
+        UpgradeDamage =
+            2;
+
+    public
+        ForsakenPlagueStrikeCard()
         : base(
-            2,
+            1,
             CardType.Attack,
             CardRarity.Basic,
             TargetType.AnyEnemy)
     {
     }
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords
+    // ------------------
+    // KEYWORDS
+    // ------------------
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
     {
         get
         {
-            yield return ForsakenKeywords.Plagued;
+            yield return
+                ForsakenKeywords
+                    .Plagued;
         }
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars
+    // ------------------
+    // VARIABLES
+    // ------------------
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
     {
         get
         {
-            yield return new DamageVar(Damage, ValueProp.Move);
+            yield return
+                new DamageVar(
+                    Damage,
+                    ValueProp.Move
+                );
         }
     }
-    
-    protected override HashSet<CardTag> CanonicalTags
-    {
-        get => new HashSet<CardTag>()
+
+    // ------------------
+    // TAGS
+    // ------------------
+    protected override
+        HashSet<CardTag>
+        CanonicalTags
+        =>
+        new()
         {
-            CardTag.Strike
+            CardTag
+                .Strike
         };
-    }
-    
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+
+    // ------------------
+    // PLAY
+    // ------------------
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        if (play.Target != null)
+        if (
+            play.Target
+            is not
+            {
+                IsAlive: true
+            } target
+        )
         {
-            await CreatureCmd.Damage(
+            return;
+        }
+
+        // ------------------
+        // DAMAGE
+        // ------------------
+        await DamageCmd
+            .Attack(
+                this
+                    .DynamicVars
+                    .Damage
+                    .BaseValue
+            )
+            .FromCard(
+                this
+            )
+            .Targeting(
+                target
+            )
+            .WithHitFx(
+                "vfx/vfx_attack_slash"
+            )
+            .Execute(
+                ctx
+            );
+
+        // ------------------
+        // PLAGUED
+        // ------------------
+        await PlaguedHelper
+            .TriggerIfPlagued(
                 ctx,
-                play.Target,
-                this.DynamicVars.Damage,
-                this.Owner.Creature,
-                this);
-        }
-        {
-            if (play.Target == null)
-                return;
-
-            await DamageCmd.Attack(this.DynamicVars.Damage.BaseValue)
-                .FromCard(this)
-                .Targeting(play.Target)
-                .WithHitFx("vfx/vfx_attack_slash")
-                .Execute(ctx);
-        }
+                this
+            );
     }
 
-    protected override void OnUpgrade()
+    // ------------------
+    // UPGRADE
+    // ------------------
+    protected override void
+        OnUpgrade()
     {
-        this.DynamicVars.Damage.UpgradeValueBy(UpgradeDamage);
+        this
+            .DynamicVars
+            .Damage
+            .UpgradeValueBy(
+                UpgradeDamage
+            );
     }
 }

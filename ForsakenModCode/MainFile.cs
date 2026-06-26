@@ -26,9 +26,29 @@ public partial class MainFile : Node
         // ------------------
         // HARMONY
         // ------------------
-        Harmony harmony = new(ModId);
+        Harmony harmony =
+            new(ModId);
+
         harmony.PatchAll();
 
-        Logger.Info("ForsakenMod initialized with script registration.", 1);
+        int count = 0;
+
+        foreach (
+            var method
+            in harmony.GetPatchedMethods()
+        )
+        {
+            count++;
+
+            Logger.Info(
+                $"PATCHED: {method.DeclaringType?.Name}.{method.Name}",
+                1
+            );
+        }
+
+        Logger.Info(
+            $"TOTAL PATCHED: {count}",
+            1
+        );
     }
 }

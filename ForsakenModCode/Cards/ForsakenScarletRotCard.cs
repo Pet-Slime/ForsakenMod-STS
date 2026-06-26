@@ -17,20 +17,22 @@ public sealed class ForsakenScarletRotCard : ForsakenModCard
     public ForsakenScarletRotCard()
         : base(
             2,
-            CardType.Attack,
-            CardRarity.Uncommon,
+            CardType.Skill,
+            CardRarity.Rare,
             TargetType.None)
     {
     }
+
 
     public override IEnumerable<CardKeyword> CanonicalKeywords
     {
         get
         {
             yield return ForsakenKeywords.Empower;
+            yield return CardKeyword.Exhaust;
         }
     }
-
+    
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         var combat = this.CombatState;
@@ -58,7 +60,7 @@ public sealed class ForsakenScarletRotCard : ForsakenModCard
                 await CardPileCmd.AddGeneratedCardToCombat(
                     combat.CreateCard<ForsakenBloodPlagueCard>(this.Owner),
                     PileType.Discard,
-                    true));
+                    this.Owner));
 
             await Cmd.Wait(0.2f);
         }

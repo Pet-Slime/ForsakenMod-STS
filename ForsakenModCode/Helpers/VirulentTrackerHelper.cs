@@ -1,24 +1,93 @@
-﻿namespace ForsakenMod.ForsakenModCode.Helpers;
+﻿using System.Collections.Generic;
+using ForsakenMod.ForsakenModCode.Character;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Models;
 
-public static class VirulentTrackerHelper
+namespace ForsakenMod.ForsakenModCode.Helpers;
+
+public static class
+    VirulentTrackerHelper
 {
-    private static bool _triggeredThisDraw;
+    private static int
+        _triggerCount;
 
-    public static bool TriggeredThisDraw => _triggeredThisDraw;
+    private static readonly
+        List<CardModel>
+        _discardedVirulent =
+            new();
 
-    // ------------------
-    // MARK
-    // ------------------
-    public static void MarkTriggered()
+    // -------------------------------------------------
+    // READ
+    // -------------------------------------------------
+    public static int
+        GetTriggers()
     {
-        _triggeredThisDraw = true;
+        return
+            _triggerCount;
     }
 
-    // ------------------
-    // RESET
-    // ------------------
-    public static void Reset()
+    // -------------------------------------------------
+    // GET DISCARDED
+    // THIS TURN
+    // -------------------------------------------------
+    public static
+        IReadOnlyList<CardModel>
+        GetDiscardedVirulent()
     {
-        _triggeredThisDraw = false;
+        return
+            _discardedVirulent;
+    }
+
+    // -------------------------------------------------
+    // MARK TRIGGERED
+    // -------------------------------------------------
+    public static void
+        MarkTriggered()
+    {
+        _triggerCount++;
+    }
+
+    // -------------------------------------------------
+    // MARK DISCARDED
+    // -------------------------------------------------
+    public static void
+        MarkDiscarded(
+            CardModel card)
+    {
+        if (
+            !card.Keywords.Contains(
+                ForsakenKeywords
+                    .Virulent
+            )
+        )
+        {
+            return;
+        }
+
+        if (
+            !_discardedVirulent
+                .Contains(
+                    card
+                )
+        )
+        {
+            _discardedVirulent
+                .Add(
+                    card
+                );
+        }
+    }
+
+    // -------------------------------------------------
+    // RESET
+    // -------------------------------------------------
+    public static void
+        Reset()
+    {
+        _triggerCount =
+            0;
+
+        _discardedVirulent
+            .Clear();
     }
 }

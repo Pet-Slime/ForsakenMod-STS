@@ -1,79 +1,163 @@
 ﻿using BaseLib.Abstracts;
+
+using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
+
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenRunicEmpowermentCard : ForsakenModCard
+public sealed class
+    ForsakenRunicEmpowermentCard
+    : ForsakenModCard
 {
-    private const int COST_INCREASE = 1;
+    private const int
+        BaseCards =
+            2;
 
-    public ForsakenRunicEmpowermentCard()
+    private const int
+        UpgradeCards =
+            1;
+
+    public
+        ForsakenRunicEmpowermentCard()
         : base(
-            0,
-            CardType.Skill,
-            CardRarity.Rare,
-            TargetType.Self)
+            cost: 0,
+            type: CardType.Skill,
+            rarity: CardRarity.Rare,
+            target: TargetType.Self)
     {
     }
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords
+    // -------------------------------------------------
+    // KEYWORDS
+    // -------------------------------------------------
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
     {
         get
         {
-            yield return CardKeyword.Exhaust;
+            yield return
+                CardKeyword
+                    .Exhaust;
+            yield return
+                ForsakenKeywords
+                    .Corrupted;
         }
     }
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips
+    // -------------------------------------------------
+    // HOVER TIPS
+    // -------------------------------------------------
+    protected override
+        IEnumerable<IHoverTip>
+        ExtraHoverTips
     {
         get
         {
-            yield return HoverTipFactory.Static(StaticHoverTip.ReplayStatic);
+            yield return
+                HoverTipFactory
+                    .Static(
+                        StaticHoverTip
+                            .ReplayStatic
+                    );
         }
     }
 
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    // -------------------------------------------------
+    // PLAY
+    // -------------------------------------------------
+    protected override async Task
+        OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
     {
-        var hand = PileType.Hand.GetPile(this.Owner);
+        var owner =
+            this.Owner;
 
-        if (hand == null || hand.Cards.Count == 0)
+        if (
+            owner == null
+        )
+        {
             return;
+        }
 
-        // ✅ Copy list to avoid modification issues while discarding/modifying
-        var cards = hand.Cards.ToList();
+        int maxCards =
+            this.IsUpgraded
+                ? BaseCards
+                    + UpgradeCards
+                : BaseCards;
 
-        foreach (var card in cards)
+        // ------------------
+        // SELECT CARDS
+        // ------------------
+        var selected =
+            await CardSelectCmd
+                .FromHand(
+                    ctx,
+                    owner,
+                    new CardSelectorPrefs(
+                        new LocString(
+                            "card_selection",
+                            "GENERIC_SELECT"
+                        ),
+                        0,
+                        maxCards
+                    ),
+                    c =>
+                        c != this,
+                    this
+                );
+
+        // ------------------
+        // MODIFY CARDS
+        // ------------------
+        foreach (
+            var card
+            in selected
+        )
         {
-            // Skip self just in case (safety)
-            if (card == this)
-                continue;
+            // ------------------
+            // CORRUPT
+            // ------------------
+            CorruptedHelper
+                .Apply(
+                    card
+                );
 
-            // +2 cost THIS COMBAT (safe, does not break cost systems)
-            if (!card.EnergyCost.CostsX &&
-                card.EnergyCost.GetWithModifiers(CostModifiers.None) >= 0)
-            {
-                card.EnergyCost.AddThisCombat(COST_INCREASE);
-            }
+            // ------------------
+            // REPLAY
+            // ------------------
+            card
+                .BaseReplayCount
+                += 1;
 
-            // Replay +1
-            card.BaseReplayCount += 1;
-
-            // Permanently Exhaust
-            CardCmd.ApplyKeyword(card, CardKeyword.Ethereal);
+            // ------------------
+            // ETHEREAL
+            // ------------------
+            CardCmd
+                .ApplyKeyword(
+                    card,
+                    CardKeyword
+                        .Ethereal
+                );
         }
     }
 
-    protected override void OnUpgrade()
+    // -------------------------------------------------
+    // UPGRADE
+    // -------------------------------------------------
+    protected override void
+        OnUpgrade()
     {
-
+        // 2 -> 3 targets
     }
 }

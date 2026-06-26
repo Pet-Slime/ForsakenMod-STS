@@ -1,30 +1,41 @@
 ﻿using HarmonyLib;
+
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
+
 using ForsakenMod.ForsakenModCode.Relics;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
-[HarmonyPatch(typeof(TouchOfOrobas), "GetUpgradedStarterRelic")]
-public static class ForsakenOrobasPatch
+[HarmonyPatch(
+    typeof(TouchOfOrobas),
+    nameof(
+        TouchOfOrobas
+            .GetUpgradedStarterRelic
+    )
+)]
+public static class
+    ForsakenOrobasPatch
 {
-    [HarmonyPrefix]
-    public static bool Prefix(
-        RelicModel starterRelic,
-        ref RelicModel __result)
+    [HarmonyPostfix]
+    public static void
+        Postfix(
+            RelicModel starterRelic,
+            ref RelicModel __result)
     {
-        // ------------------
-        // OUR RELIC
-        // ------------------
-        if (starterRelic is ForsakenPlagueRelic)
+        if (
+            starterRelic
+            is not
+            ForsakenPlagueRelic
+        )
         {
-            __result = ModelDb.Relic<ForsakenPlagueRelicUpgraded>();
-            return false;
+            return;
         }
 
-        // ------------------
-        // DEFAULT BEHAVIOR
-        // ------------------
-        return true;
+        __result =
+            ModelDb
+                .Relic<
+                    ForsakenPlagueRelicUpgraded>()
+                .ToMutable();
     }
 }

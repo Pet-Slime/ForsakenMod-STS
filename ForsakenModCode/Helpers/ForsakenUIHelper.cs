@@ -6,34 +6,166 @@ namespace ForsakenMod.ForsakenModCode.Helpers;
 public static class ForsakenUIHelper
 {
     private static Control? _uiRoot;
-    private static Label? _virulentLabel;
-    private static Label? _corpseLabel;
 
-    private static int _lastVirulent = -1;
-    private static int _lastCorpse = -1;
+    private static Label? _virulentDiscardLabel;
+    private static Label? _virulentDrawLabel;
 
-    // ------------------
+    private static int _lastDiscard = -1;
+    private static int _lastDraw = -1;
+
+    // -------------------------------------------------
     // INIT
-    // ------------------
-    public static void Init(Control root)
+    // -------------------------------------------------
+    public static void Init(
+        Control root)
     {
         _uiRoot = root;
 
-        _virulentLabel = FindNode<Label>(root, "VirulentLabel");
-        _corpseLabel   = FindNode<Label>(root, "CorpseLabel");
+        Rebind();
 
-        _lastVirulent = -1;
-        _lastCorpse = -1;
+        _lastDiscard = -1;
+        _lastDraw = -1;
     }
 
-    private static T? FindNode<T>(Node root, string name) where T : Node
+    // -------------------------------------------------
+    // REFRESH
+    // -------------------------------------------------
+    public static void Refresh(
+        Player player)
     {
-        foreach (var child in root.GetChildren())
-        {
-            if (child is T t && child.Name == name)
-                return t;
+        if (!IsValid(_uiRoot))
+            return;
 
-            var result = FindNode<T>(child, name);
+        // -----------------------------
+        // REBIND IF LOST
+        // -----------------------------
+        if (!EnsureBindings())
+            return;
+
+        // -----------------------------
+        // VALUES
+        // -----------------------------
+        int discard =
+            ForsakenResourceHelper
+                .GetVirulentCount(
+                    player
+                );
+
+        int draw =
+            ForsakenResourceHelper
+                .GetVirulentDrawCount(
+                    player
+                );
+
+        // -----------------------------
+        // UPDATE DISCARD
+        // -----------------------------
+        if (
+            discard
+            != _lastDiscard
+        )
+        {
+            _lastDiscard =
+                discard;
+
+            _virulentDiscardLabel!
+                .Text =
+                    discard
+                    .ToString();
+        }
+
+        // -----------------------------
+        // UPDATE DRAW
+        // -----------------------------
+        if (
+            draw
+            != _lastDraw
+        )
+        {
+            _lastDraw =
+                draw;
+
+            _virulentDrawLabel!
+                .Text =
+                    draw
+                    .ToString();
+        }
+    }
+
+    // -------------------------------------------------
+    // REBIND
+    // -------------------------------------------------
+    private static bool EnsureBindings()
+    {
+        if (
+            IsValid(
+                _virulentDiscardLabel
+            )
+            && IsValid(
+                _virulentDrawLabel
+            )
+        )
+        {
+            return true;
+        }
+
+        Rebind();
+
+        return IsValid(
+                   _virulentDiscardLabel
+               )
+               && IsValid(
+                   _virulentDrawLabel
+               );
+    }
+
+    private static void Rebind()
+    {
+        if (!IsValid(_uiRoot))
+            return;
+
+        _virulentDiscardLabel =
+            FindNode<Label>(
+                _uiRoot!,
+                "VirulentDiscardLabel"
+            );
+
+        _virulentDrawLabel =
+            FindNode<Label>(
+                _uiRoot!,
+                "VirulentDrawLabel"
+            );
+    }
+
+    // -------------------------------------------------
+    // NODE SEARCH
+    // -------------------------------------------------
+    private static T?
+        FindNode<T>(
+            Node root,
+            string name)
+        where T : Node
+    {
+        foreach (
+            var child
+            in root.GetChildren()
+        )
+        {
+            if (
+                child is T t
+                && child.Name
+                == name
+            )
+            {
+                return t;
+            }
+
+            var result =
+                FindNode<T>(
+                    child,
+                    name
+                );
+
             if (result != null)
                 return result;
         }
@@ -41,52 +173,33 @@ public static class ForsakenUIHelper
         return null;
     }
 
-    // ------------------
-    // SAFE CHECK
-    // ------------------
-    private static bool IsValid(Node? node)
+    // -------------------------------------------------
+    // VALIDATION
+    // -------------------------------------------------
+    private static bool IsValid(
+        Node? node)
     {
-        return node != null && GodotObject.IsInstanceValid(node);
+        return node != null
+            && GodotObject
+                .IsInstanceValid(
+                    node
+                );
     }
 
-    // ------------------
-    // SMART REFRESH (SAFE)
-    // ------------------
-    public static void Refresh(Player player)
-    {
-        if (_uiRoot == null || !GodotObject.IsInstanceValid(_uiRoot))
-            return;
-
-        //  Rebind if labels got destroyed
-        if (!IsValid(_virulentLabel) || !IsValid(_corpseLabel))
-        {
-            _virulentLabel = FindNode<Label>(_uiRoot, "VirulentLabel");
-            _corpseLabel   = FindNode<Label>(_uiRoot, "CorpseLabel");
-
-            if (!IsValid(_virulentLabel) || !IsValid(_corpseLabel))
-                return;
-        }
-
-        int virulent = ForsakenResourceHelper.GetVirulentCount(player);
-
-        if (virulent == _lastVirulent)
-            return;
-
-        _lastVirulent = virulent;
-
-        _virulentLabel!.Text = virulent.ToString();
-    }
-
-    // ------------------
+    // -------------------------------------------------
     // CLEANUP
-    // ------------------
+    // -------------------------------------------------
     public static void Clear()
     {
         _uiRoot = null;
-        _virulentLabel = null;
-        _corpseLabel = null;
 
-        _lastVirulent = -1;
-        _lastCorpse = -1;
+        _virulentDiscardLabel =
+            null;
+
+        _virulentDrawLabel =
+            null;
+
+        _lastDiscard = -1;
+        _lastDraw = -1;
     }
 }

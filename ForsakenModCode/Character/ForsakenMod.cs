@@ -15,30 +15,19 @@ namespace ForsakenMod.ForsakenModCode.Character;
 public class ForsakenMod : PlaceholderCharacterModel
 {
     public const string CharacterId = "ForsakenMod";
-
-    // Main undead bronze/orange theme
     public static readonly Color ForsakenColor = new("A86A2A");
-
-    // Dark rust / shadow outline
     public static readonly Color ForsakenDark = new("4E2E14");
-
-    // Necrotic green accent
     public static readonly Color ForsakenGreen = new("59FF72");
-
-    // Dark toxic green outline
     public static readonly Color ForsakenGreenDark = new("163D1E");
 
     public override Color NameColor => ForsakenColor;
-
     public override Color MapDrawingColor => ForsakenColor;
-
     public override Color RemoteTargetingLineColor => ForsakenGreen;
-
     public override Color RemoteTargetingLineOutline => ForsakenGreenDark;
-
+    
+    
     public override CharacterGender Gender => CharacterGender.Neutral;
-
-    public override int StartingHp => 70;
+    public override int StartingHp => 76;
 
     public override IEnumerable<CardModel> StartingDeck =>
     [

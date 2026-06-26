@@ -1,40 +1,113 @@
-﻿using MegaCrit.Sts2.Core.Commands;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Models;
-using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Powers;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.ValueProps;
+
+using ForsakenMod.ForsakenModCode.Character;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-
-public sealed class ForsakenBloodAuraCard : ForsakenModCard
+public sealed class
+    ForsakenBloodAuraCard
+    : ForsakenModCard
 {
-    private const int BlockAmount = 3;
-    private const int UpgradeBlockAmount = 5;
-
     public ForsakenBloodAuraCard()
         : base(
-            3,
+            2,
             CardType.Power,
-            CardRarity.Uncommon,
+            CardRarity.Rare,
             TargetType.Self)
     {
     }
 
-    private int CurrentBlock =>
-        this.IsUpgraded
-            ? UpgradeBlockAmount
-            : BlockAmount;
+    // -------------------------------------------------
+    // TAGS
+    // -------------------------------------------------
+    protected override
+        HashSet<CardTag>
+        CanonicalTags =>
+            new()
+            {
+                ForsakenTags.Blood
+            };
 
-    protected override async Task OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
+    // -------------------------------------------------
+    // VARIABLES
+    // -------------------------------------------------
+    protected override
+        IEnumerable<DynamicVar>
+        CanonicalVars
     {
-        await PowerCmd.Apply<ForsakenBloodAuraPower>(
-            this.Owner.Creature,
-            CurrentBlock,
-            this.Owner.Creature,
-            this);
+        get
+        {
+            yield return
+                new HealVar(
+                    4
+                );
+        }
+    }
+
+    // -------------------------------------------------
+    // PLAY
+    // -------------------------------------------------
+    protected override
+        async Task OnPlay(
+            PlayerChoiceContext ctx,
+            CardPlay play)
+    {
+        var creature =
+            this.Owner
+                .Creature;
+
+        // -----------------------------
+        // HP LOSS
+        // -----------------------------
+        await CreatureCmd
+            .Damage(
+                ctx,
+                creature,
+                5,
+                ValueProp
+                    .Unblockable
+                | ValueProp
+                    .Unpowered
+                | ValueProp
+                    .Move,
+                this
+            );
+
+        // -----------------------------
+        // APPLY REGEN
+        // -----------------------------
+        await PowerCmd
+            .Apply<
+                RegenPower>(
+                ctx,
+                creature,
+                this
+                    .DynamicVars
+                    .Heal
+                    .BaseValue,
+                creature,
+                this
+            );
+    }
+
+    // -------------------------------------------------
+    // UPGRADE
+    // -------------------------------------------------
+    protected override
+        void OnUpgrade()
+    {
+        this.DynamicVars
+            .Heal
+            .UpgradeValueBy(
+                1
+            );
     }
 }
