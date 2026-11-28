@@ -39,8 +39,7 @@ public sealed class NecroticPlaguePower : PlaguePower
             this.Owner,
             damage,
             ValueProp.Unpowered,
-            this.Owner,
-            null);
+            this.Owner);
 
         this.SetAmount(this.Amount - 1);
 

@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -10,15 +12,17 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Ghouls;
-using ForsakenMod.ForsakenModCode.Interfaces;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class
     ForsakenCorpseWallCard
-    : ForsakenModCard,
-      IGoldGlowProvider
+    : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Ghoul];
+
+
     private const int
         UpgradeBlock =
             4;
@@ -52,23 +56,8 @@ public sealed class
     }
 
     // -------------------------------------------------
-    // GOLD GLOW
-    // 10+ BLOCK
+    // PLAY
     // -------------------------------------------------
-    public bool
-        ShouldApplyGoldGlow(
-            CardModel card)
-    {
-        return
-            this
-                .DynamicVars[
-                    GhoulBlockVar
-                        .Key
-                ]
-                .IntValue
-            >= 10;
-    }
-
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
@@ -88,21 +77,8 @@ public sealed class
             return;
         }
 
-        int block =
-            this
-                .DynamicVars[
-                    GhoulBlockVar
-                        .Key
-                ]
-                .IntValue;
-
-        if (
-            this.IsUpgraded
-        )
-        {
-            block +=
-                UpgradeBlock;
-        }
+        var blockVar = (GhoulBlockVar)DynamicVars[GhoulBlockVar.Key];
+        int block = blockVar.GetBlockAmount(this);
 
         await CreatureCmd
             .GainBlock(
@@ -153,7 +129,6 @@ public sealed class
     protected override void
         OnUpgrade()
     {
-        // Upgrade handled
-        // directly in OnPlay.
+        DynamicVars[GhoulBlockVar.Key].UpgradeValueBy(UpgradeBlock);
     }
 }

@@ -45,28 +45,6 @@ public sealed class
     }
 
     // -------------------------------------------------
-    // VALUE
-    // -------------------------------------------------
-    protected override decimal
-        GetBaseValueForIConvertible()
-    {
-        if (
-            this._owner
-            is not
-            CardModel card
-        )
-        {
-            return 0;
-        }
-
-        return
-            CorruptedHelper
-                .GetAmount(
-                    card
-                );
-    }
-
-    // -------------------------------------------------
     // STRING
     // -------------------------------------------------
     public override string

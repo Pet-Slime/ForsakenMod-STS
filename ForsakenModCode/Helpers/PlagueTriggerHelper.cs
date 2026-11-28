@@ -122,7 +122,8 @@ public static class
                         necro.Amount,
                         ValueProp.Unpowered,
                         applier,
-                        cardSource
+                        cardSource,
+                        cardPlay: null
                     );
             }
 

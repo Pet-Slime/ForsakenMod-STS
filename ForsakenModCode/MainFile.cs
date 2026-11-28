@@ -3,6 +3,8 @@ using Godot;
 using Godot.Bridge;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
+using MegaCrit.Sts2.Core.Combat;
+using ForsakenMod.ForsakenModCode.Models;
 
 namespace ForsakenMod.ForsakenModCode;
 
@@ -30,6 +32,7 @@ public partial class MainFile : Node
             new(ModId);
 
         harmony.PatchAll();
+        CombatManager.Instance.CombatSetUp += GhoulCombatModel.SetUpQueues;
 
         int count = 0;
 

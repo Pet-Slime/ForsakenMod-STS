@@ -1,30 +1,30 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Godot;
 
 using MegaCrit.Sts2.Core.Entities.Players;
-using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 
 using ForsakenMod.ForsakenModCode.Ghouls;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
-public static class GhoulUiHelper
+public sealed class GhoulUiHelper
 {
-    private static Node2D? _root;
-    private static Player? _player;
+    private readonly Node2D? _root;
+    private readonly Player _player;
+    private GhoulQueue? _queue;
 
-    private static Node2D? _slotLayer;
-    private static Node2D? _ghoulLayer;
+    private readonly Node2D? _slotLayer;
+    private readonly Node2D? _ghoulLayer;
 
     private static PackedScene? _ghoulScene;
 
-    private static readonly List<Node2D>
+    private readonly List<Node2D>
         _slots = new();
 
-    private static int _lastCapacity = -1;
+    private int _lastCapacity = -1;
 
     // -------------------------------------------------
     // VALIDATION
@@ -39,17 +39,16 @@ public static class GhoulUiHelper
                 );
     }
 
-    private static bool ValidateCore()
+    private bool ValidateCore()
     {
         return IsValid(_root)
             && IsValid(_slotLayer)
-            && IsValid(_ghoulLayer)
-            && _player != null;
+            && IsValid(_ghoulLayer);
     }
 // -------------------------------------------------
 // FIND GHOUL ANCHOR
 // -------------------------------------------------
-    private static Node2D?
+    internal static Node2D?
         FindGhoulAnchor(
             Node root)
     {
@@ -91,116 +90,48 @@ public static class GhoulUiHelper
     // -------------------------------------------------
     // INIT
     // -------------------------------------------------
-    public static void InitWorld(
-        Player player)
+    public GhoulUiHelper(Player player, NCreature creature)
     {
         _player = player;
-
-        var playerNode =
-            NCombatRoom.Instance?
-            .GetCreatureNode(
-                player.Creature
-            );
-
-        if (!IsValid(playerNode))
+        _root = FindGhoulAnchor(creature);
+        if (_root == null)
             return;
 
-        _root =
-            FindGhoulAnchor(
-                playerNode!
-            );
-
-
-
-        if (!IsValid(_root))
-        {
-            return;
-        }
-
-        
-
-        // -----------------------------
-        // CLEAN OLD
-        // -----------------------------
-        _root!
-            .GetNodeOrNull(
-                "SlotLayer"
-            )
-            ?.QueueFree();
-
-        _root!
-            .GetNodeOrNull(
-                "GhoulLayer"
-            )
-            ?.QueueFree();
-
-        // -----------------------------
-        // LAYERS
-        // -----------------------------
-        _slotLayer =
-            new Node2D
-            {
-                Name =
-                    "SlotLayer",
-
-                ZIndex = 1
-            };
-
-        _ghoulLayer =
-            new Node2D
-            {
-                Name =
-                    "GhoulLayer",
-
-                ZIndex = 2
-            };
-
-        _root.AddChild(
-            _slotLayer
-        );
-
-        _root.AddChild(
-            _ghoulLayer
-        );
-
-        // -----------------------------
-        // BIND QUEUE
-        // -----------------------------
-        var queue =
-            GhoulComponent
-            .GetOrCreate(
-                player.Creature
-            );
-
-        queue.OnGhoulsChanged
-            -= OnChanged;
-
-        queue.OnGhoulsChanged
-            += OnChanged;
-
-        _slots.Clear();
-        _lastCapacity = -1;
-
-        Refresh();
+        _slotLayer = new Node2D { Name = "SlotLayer", ZIndex = 1 };
+        _ghoulLayer = new Node2D { Name = "GhoulLayer", ZIndex = 2 };
+        _root.AddChild(_slotLayer);
+        _root.AddChild(_ghoulLayer);
+        UpdateBinding();
     }
 
-    private static void OnChanged()
+    public void UpdateBinding()
     {
-        Refresh();
+        var queue = GhoulComponent.Get(_player.Creature);
+        if (queue == _queue)
+            return;
+
+        Unbind();
+        _queue = queue;
+        if (_queue != null)
+        {
+            _queue.OnGhoulsChanged += Refresh;
+            Refresh();
+        }
     }
 
-    // -------------------------------------------------
-    // REFRESH
-    // -------------------------------------------------
-    public static void Refresh()
+    public void Unbind()
+    {
+        if (_queue != null)
+            _queue.OnGhoulsChanged -= Refresh;
+        _queue = null;
+    }
+
+    private void Refresh()
     {
         if (!ValidateCore())
             return;
 
-        var queue =
-            GhoulComponent.Get(
-                _player!.Creature
-            );
+        var queue = _queue;
 
         if (queue == null)
             return;
@@ -239,10 +170,8 @@ public static class GhoulUiHelper
             _ghoulLayer!
             .GetChildren()
             .OfType<Node2D>()
-            .Where(n =>
-                n.HasMeta(
-                    "ghoul_id"
-                ))
+            .Where(n => !n.IsQueuedForDeletion() && !n.HasMeta(GhoulAnimationHelper.LeavingMeta)
+                && n.HasMeta("ghoul_id"))
             .ToList();
 
         // -----------------------------
@@ -459,7 +388,7 @@ public static class GhoulUiHelper
     // -------------------------------------------------
     // BUILD SLOTS
     // -------------------------------------------------
-    private static void BuildSlots(
+    private void BuildSlots(
         int capacity)
     {
         foreach (
@@ -628,7 +557,7 @@ public static class GhoulUiHelper
 // -------------------------------------------------
 // SLOT VISUALS
 // -------------------------------------------------
-    private static void UpdateSlotVisuals(
+    private void UpdateSlotVisuals(
         int activeCount)
     {
         for (
@@ -660,84 +589,5 @@ public static class GhoulUiHelper
                         0.35f
                     );
         }
-    }
-    // -------------------------------------------------
-// SLOT LOOKUP
-// -------------------------------------------------
-    public static Vector2?
-        GetSlotPosition(
-            Guid ghoulId)
-    {
-        if (_player == null)
-            return null;
-
-        var queue =
-            GhoulComponent.Get(
-                _player.Creature
-            );
-
-        if (queue == null)
-            return null;
-
-        int index =
-            queue.Ghouls
-                .ToList()
-                .FindIndex(
-                    g =>
-                        g.Id
-                        == ghoulId
-                );
-
-        if (
-            index < 0
-            || index >= _slots.Count
-        )
-        {
-            return null;
-        }
-
-        // IMPORTANT:
-        // local slot position
-        return _slots[index]
-            .Position;
-    }
-    
-    // -------------------------------------------------
-// SLOT LOOKUP (GLOBAL)
-// -------------------------------------------------
-    public static Vector2?
-        GetSlotGlobalPosition(
-            Guid ghoulId)
-    {
-        if (_player == null)
-            return null;
-
-        var queue =
-            GhoulComponent.Get(
-                _player.Creature
-            );
-
-        if (queue == null)
-            return null;
-
-        int index =
-            queue.Ghouls
-                .ToList()
-                .FindIndex(
-                    g =>
-                        g.Id
-                        == ghoulId
-                );
-
-        if (
-            index < 0
-            || index >= _slots.Count
-        )
-        {
-            return null;
-        }
-
-        return _slots[index]
-            .GlobalPosition;
     }
 }

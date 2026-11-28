@@ -1,144 +1,55 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-
-using ForsakenMod.ForsakenModCode.Character;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class
-    ForsakenPestilenceCard
-    : ForsakenModCard
+public sealed class ForsakenPestilenceCard()
+    : ForsakenModCard(2, CardType.Skill, CardRarity.Rare, TargetType.Self)
 {
-    public
-        ForsakenPestilenceCard()
-        : base(
-            2,
-            CardType.Skill,
-            CardRarity.Rare,
-            TargetType.Self)
-    {
-    }
+    public override IEnumerable<CardKeyword> CanonicalKeywords =>
+        IsUpgraded ? [] : [CardKeyword.Exhaust];
 
-    // -------------------------------------------------
-    // KEYWORDS
-    // -------------------------------------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, IsUpgraded ? ForsakenHoverTips.PlagueCards : ForsakenHoverTips.Virulent];
+
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        get
+        var exhaust = PileType.Exhaust.GetPile(Owner);
+        if (IsUpgraded)
         {
-            // Exhaust only
-            // when NOT upgraded
-            if (
-                !this.IsUpgraded
-            )
-            {
-                yield return
-                    CardKeyword
-                        .Exhaust;
-            }
-        }
-    }
+            var plagues = exhaust.Cards.Where(card => card.Tags.Contains(ForsakenTags.Plague)).ToArray();
+            if (plagues.Length == 0)
+                return;
 
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
-    protected override
-        async Task OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
-    {
-        var exhaustPile =
-            PileType
-                .Exhaust
-                .GetPile(
-                    this.Owner
-                )
-                .Cards;
-
-        if (
-            exhaustPile.Count
-            == 0
-        )
-        {
+            CardCmd.Upgrade(plagues, CardPreviewStyle.None);
+            Preview(await CardPileCmd.Add(plagues, PileType.Discard));
             return;
         }
 
-        // -----------------------------
-        // VIRULENT ONLY
-        // -----------------------------
-        var virulentCards =
-            exhaustPile
-                .Where(
-                    c =>
-                        c.Keywords
-                            .Contains(
-                                ForsakenKeywords
-                                    .Virulent
-                            )
-                )
-                .ToList();
-
-        if (
-            virulentCards.Count
-            == 0
-        )
+        var results = new List<CardPileAddResult>();
+        foreach (var card in exhaust.Cards.Where(card => card.Keywords.Contains(ForsakenKeywords.Virulent)).ToArray())
         {
-            return;
+            if (CombatManager.Instance.IsOverOrEnding || Owner.Creature.IsDead)
+                break;
+            if (card.Pile == exhaust)
+                results.Add(await CardPileCmd.AddGeneratedCardToCombat(card.CreateClone(), PileType.Discard, Owner));
         }
-
-        var results =
-            new List<
-                CardPileAddResult>();
-
-        // -----------------------------
-        // COPY TO DISCARD
-        // -----------------------------
-        foreach (
-            var card
-            in virulentCards
-        )
-        {
-            var clone =
-                card
-                    .CreateClone();
-
-            var result =
-                await CardPileCmd
-                    .AddGeneratedCardToCombat(
-                        clone,
-                        PileType
-                            .Discard,
-                        clone.Owner
-                    );
-
-            results.Add(
-                result
-            );
-        }
-
-        // -----------------------------
-        // PREVIEW
-        // -----------------------------
-        CardCmd
-            .PreviewCardPileAdd(
-                results
-            );
+        Preview(results);
     }
 
-    // -------------------------------------------------
-    // UPGRADE
-    // -------------------------------------------------
-    protected override
-        void OnUpgrade()
+    private static void Preview(IReadOnlyList<CardPileAddResult> results)
     {
-        // Exhaust removed
-        // via keywords
+        var style = results.Count > 5 ? CardPreviewStyle.MessyLayout : CardPreviewStyle.HorizontalLayout;
+        CardCmd.PreviewCardPileAdd(results, style: style);
+    }
+
+    protected override void OnUpgrade()
+    {
     }
 }

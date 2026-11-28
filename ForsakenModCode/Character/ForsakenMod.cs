@@ -21,7 +21,7 @@ public class ForsakenMod : PlaceholderCharacterModel
     public static readonly Color ForsakenGreenDark = new("163D1E");
 
     public override Color NameColor => ForsakenColor;
-    public override Color MapDrawingColor => ForsakenColor;
+    public override Color MapDrawingColor => new("9AF866");
     public override Color RemoteTargetingLineColor => ForsakenGreen;
     public override Color RemoteTargetingLineOutline => ForsakenGreenDark;
     
@@ -78,6 +78,9 @@ public class ForsakenMod : PlaceholderCharacterModel
 
     public override string CustomMapMarkerPath =>
         "map_marker_char_name.png".CharacterUiPath();
+
+    public override string CustomCharacterSelectTransitionPath =>
+        $"{MainFile.ResPath}/materials/transitions/forsaken_skull_transition_mat.tres";
 
     public override string CustomVisualPath =>
         "res://ForsakenMod/scenes/creature_visuals/forsaken.tscn";

@@ -17,10 +17,6 @@ public sealed class
     ForsakenBloodScytheCard
     : ForsakenModCard
 {
-    private int
-        _bloodPlagues =
-            2;
-
     public
         ForsakenBloodScytheCard()
         : base(
@@ -53,6 +49,7 @@ public sealed class
     {
         get
         {
+            yield return new CardsVar(2);
             yield return
                 new DamageVar(
                     15,
@@ -64,18 +61,8 @@ public sealed class
     // -------------------------------------------------
     // HOVER PREVIEW
     // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
-    {
-        get
-        {
-            yield return
-                HoverTipFactory
-                    .FromCard<
-                        ForsakenBloodPlagueCard>();
-        }
-    }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, HoverTipFactory.FromCard<ForsakenBloodPlagueCard>(IsUpgraded)];
 
     // -------------------------------------------------
     // PLAY
@@ -110,7 +97,8 @@ public sealed class
                     .BaseValue
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .TargetingAllOpponents(
                 combat
@@ -130,7 +118,7 @@ public sealed class
 
         for (
             int i = 0;
-            i < _bloodPlagues;
+            i < DynamicVars.Cards.IntValue;
             i++
         )
         {
@@ -196,7 +184,6 @@ public sealed class
                 4
             );
 
-        _bloodPlagues =
-            3;
+        DynamicVars.Cards.UpgradeValueBy(1);
     }
 }
