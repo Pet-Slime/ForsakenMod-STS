@@ -18,7 +18,7 @@ public sealed class
     : ForsakenModCard
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [.. base.ExtraHoverTips, ForsakenHoverTips.PlagueCards, .. ForsakenHoverTips.PlaguePreviews(false)];
+        [.. base.ExtraHoverTips, ForsakenHoverTips.PlagueCards];
 
 
     private const string

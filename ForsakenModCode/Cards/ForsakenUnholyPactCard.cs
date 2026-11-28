@@ -14,7 +14,7 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 public sealed class ForsakenUnholyPactCard : ForsakenModCard
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [.. base.ExtraHoverTips, ForsakenHoverTips.PlagueCards, .. ForsakenHoverTips.PlaguePreviews(IsUpgraded)];
+        [.. base.ExtraHoverTips, ForsakenHoverTips.PlagueCards];
 
 
     private const int EmpowerCount = 2;

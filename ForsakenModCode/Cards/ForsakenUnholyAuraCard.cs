@@ -13,7 +13,7 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 public sealed class ForsakenUnholyAuraCard : ForsakenModCard
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [.. base.ExtraHoverTips, ForsakenHoverTips.Plagued, .. ForsakenHoverTips.PlaguePreviews(IsUpgraded)];
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Plagued];
 
 
     public ForsakenUnholyAuraCard()

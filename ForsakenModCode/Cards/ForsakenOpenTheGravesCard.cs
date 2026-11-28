@@ -146,7 +146,6 @@ public sealed class
             .. base.ExtraHoverTips,
             ForsakenHoverTips.Consume,
             ForsakenHoverTips.Ghoul,
-            HoverTipFactory.FromCard<ForsakenUndeathPlagueCard>(),
         ];
     // -------------------------------------------------
     // UPGRADE

@@ -1,5 +1,4 @@
-﻿using MegaCrit.Sts2.Core.HoverTips;
-using BaseLib.Abstracts;
+﻿using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -13,10 +12,6 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenScarletRotCard : ForsakenModCard
 {
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [.. base.ExtraHoverTips, HoverTipFactory.FromCard<ForsakenBloodPlagueCard>()];
-
-
     private int _empowerCount = 1;
 
     public ForsakenScarletRotCard()

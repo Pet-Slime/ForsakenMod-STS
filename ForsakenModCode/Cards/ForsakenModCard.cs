@@ -39,12 +39,6 @@ public abstract class
     {
         get
         {
-            if (Keywords.Contains(ForsakenKeywords.Plagued))
-            {
-                foreach (var tip in ForsakenHoverTips.PlaguePreviews(GeneratesUpgradedPlagues))
-                    yield return tip;
-            }
-
             if (CorruptedHelper.GetAmount(this) > 0)
                 yield return HoverTipFactory.FromKeyword(ForsakenKeywords.Corrupted);
         }

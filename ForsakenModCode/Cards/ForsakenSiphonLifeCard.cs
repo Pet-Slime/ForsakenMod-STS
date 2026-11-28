@@ -118,7 +118,10 @@ public sealed class
                 yield break;
 
             foreach (var card in GetBestBloodCards(Owner).DistinctBy(card => (card.Id, card.IsUpgraded)))
-                yield return HoverTipFactory.FromCard(card);
+            {
+                if (card is not PlagueCard)
+                    yield return HoverTipFactory.FromCard(card);
+            }
         }
     }
 

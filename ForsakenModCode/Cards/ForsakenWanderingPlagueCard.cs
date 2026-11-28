@@ -16,7 +16,7 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [.. base.ExtraHoverTips, ForsakenHoverTips.PlagueCards, .. ForsakenHoverTips.PlaguePreviews(IsUpgraded)];
+        [.. base.ExtraHoverTips, ForsakenHoverTips.PlagueCards];
 
 
     public ForsakenWanderingPlagueCard()

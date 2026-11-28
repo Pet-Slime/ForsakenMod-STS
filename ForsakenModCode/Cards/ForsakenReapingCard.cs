@@ -54,7 +54,7 @@ public sealed class ForsakenReapingCard : ForsakenModCard
             yield return HoverTipFactory.FromKeyword(CardKeyword.Exhaust);
             yield return EnergyHoverTip;
 
-            if (CombatState != null && GetBestVirulentFromDiscard(Owner) is { } best)
+            if (CombatState != null && GetBestVirulentFromDiscard(Owner) is { } best and not PlagueCard)
                 yield return HoverTipFactory.FromCard(best);
         }
     }

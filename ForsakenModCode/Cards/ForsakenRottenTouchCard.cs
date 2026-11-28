@@ -58,7 +58,6 @@ public sealed class
             .. base.ExtraHoverTips,
             ForsakenHoverTips.Virulent,
             ForsakenHoverTips.Plagued,
-            .. ForsakenHoverTips.PlaguePreviews(false),
         ];
 
     // -------------------------------------------------
