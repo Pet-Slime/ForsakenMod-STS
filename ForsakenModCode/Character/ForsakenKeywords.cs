@@ -1,4 +1,4 @@
-﻿using BaseLib.Patches.Content;
+using BaseLib.Patches.Content;
 using MegaCrit.Sts2.Core.Entities.Cards;
 
 namespace ForsakenMod.ForsakenModCode.Character;
@@ -25,11 +25,6 @@ public static class ForsakenKeywords
     [KeywordProperties(AutoKeywordPosition.None)]
     public static CardKeyword Raise;
     
-    [CustomEnum(null)]
-    [KeywordProperties(AutoKeywordPosition.Before)]
-    public static CardKeyword Corrupted;
-    
-    
-    
+
     [CustomEnum] public static CardTag Blood;
 }

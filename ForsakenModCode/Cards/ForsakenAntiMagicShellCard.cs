@@ -22,7 +22,7 @@ public sealed class
 
     private const int
         UpgradeBlock =
-            4;
+            1;
 
     public override bool
         GainsBlock
@@ -33,7 +33,7 @@ public sealed class
         : base(
             cost: 1,
             type: CardType.Skill,
-            rarity: CardRarity.Uncommon,
+            rarity: CardRarity.Common,
             target: TargetType.Self)
     {
     }
@@ -55,160 +55,43 @@ public sealed class
         }
     }
 
-    // -------------------------------------------------
-    // HOVER TIPS
-    // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
-    {
-        get
-        {
-            foreach (var tip in base.ExtraHoverTips)
-                yield return tip;
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => IsUpgraded
+        ? [HoverTipFactory.FromPower<WeakPower>(), HoverTipFactory.FromPower<FrailPower>(),
+            HoverTipFactory.FromPower<VulnerablePower>()]
+        : [HoverTipFactory.FromPower<WeakPower>()];
 
-            yield return
-                HoverTipFactory
-                    .FromPower<
-                        WeakPower>();
-
-            yield return
-                HoverTipFactory
-                    .FromPower<
-                        VulnerablePower>();
-
-            yield return
-                HoverTipFactory
-                    .FromPower<
-                        FrailPower>();
-        }
-    }
-
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         if (Owner?.Creature is not { } creature)
             return;
 
         await CreatureCmd.GainBlock(creature, DynamicVars.Block, play);
 
-        if (creature.HasPower<VulnerablePower>())
+        if (IsUpgraded && creature.HasPower<VulnerablePower>())
             await PowerCmd.Remove<VulnerablePower>(creature);
-
-        if (creature.HasPower<FrailPower>())
+        if (IsUpgraded && creature.HasPower<FrailPower>())
             await PowerCmd.Remove<FrailPower>(creature);
-
         if (creature.HasPower<WeakPower>())
             await PowerCmd.Remove<WeakPower>(creature);
     }
 
-    // -------------------------------------------------
-    // RED GLOW
-    // HAS DEBUFF TO CLEANSE
-    // -------------------------------------------------
-    protected override bool
-        ShouldGlowRedInternal
-    {
-        get
-        {
-            var creature =
-                this.Owner
-                    ?.Creature;
+    protected override bool ShouldGlowRedInternal => Owner?.Creature is { } creature
+        && (creature.HasPower<WeakPower>()
+            || (IsUpgraded && (creature.HasPower<VulnerablePower>() || creature.HasPower<FrailPower>())));
 
-            if (
-                creature == null
-            )
-            {
-                return false;
-            }
-
-            return
-                creature
-                    .HasPower<
-                        WeakPower>()
-                ||
-                creature
-                    .HasPower<
-                        VulnerablePower>()
-                ||
-                creature
-                    .HasPower<
-                        FrailPower>();
-        }
-    }
-
-    // -------------------------------------------------
-    // GOLD GLOW
-    // 2+ DEBUFFS ACTIVE
-    // -------------------------------------------------
     protected override bool ShouldGlowGoldInternal
     {
         get
         {
-            if (Pile?.Type != PileType.Hand)
+            if (!IsUpgraded || Pile?.Type != PileType.Hand || Owner?.Creature is not { } creature)
                 return false;
 
-            var creature =
-                this.Owner
-                    ?.Creature;
-
-            if (
-                creature == null
-            )
-            {
-                return false;
-            }
-
-            int debuffCount =
-                0;
-
-            if (
-                creature
-                    .HasPower<
-                        WeakPower>()
-            )
-            {
-                debuffCount++;
-            }
-
-            if (
-                creature
-                    .HasPower<
-                        VulnerablePower>()
-            )
-            {
-                debuffCount++;
-            }
-
-            if (
-                creature
-                    .HasPower<
-                        FrailPower>()
-            )
-            {
-                debuffCount++;
-            }
-
-            return
-                debuffCount
-                >= 2;
+            int debuffCount = (creature.HasPower<WeakPower>() ? 1 : 0)
+                + (creature.HasPower<VulnerablePower>() ? 1 : 0)
+                + (creature.HasPower<FrailPower>() ? 1 : 0);
+            return debuffCount >= 2;
         }
     }
 
-    // -------------------------------------------------
-    // UPGRADE
-    // -------------------------------------------------
-    protected override void
-        OnUpgrade()
-    {
-        this
-            .DynamicVars
-            .Block
-            .UpgradeValueBy(
-                UpgradeBlock
-            );
-    }
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(UpgradeBlock);
 }
-

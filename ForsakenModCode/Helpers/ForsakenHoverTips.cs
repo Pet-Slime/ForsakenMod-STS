@@ -7,6 +7,7 @@ namespace ForsakenMod.ForsakenModCode.Helpers;
 
 internal static class ForsakenHoverTips
 {
+    internal static IHoverTip Abomination => Localized("ABOMINATION");
     internal static IHoverTip Ghoul => Localized("GHOUL");
     internal static IHoverTip PoisonedGhoul => Localized("POISONED_GHOUL");
     internal static IHoverTip Consume => Localized("CONSUME_GHOUL");

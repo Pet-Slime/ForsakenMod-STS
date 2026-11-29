@@ -1,154 +1,68 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using ForsakenMod.ForsakenModCode.Powers;
+using MegaCrit.Sts2.Core.Models.Powers;
 
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models.Powers;
-
-using ForsakenMod.ForsakenModCode.Powers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenBlackDeathCard
-    : ForsakenModCard
+public sealed class ForsakenBlackDeathCard()
+    : ForsakenModCard(3, CardType.Skill, CardRarity.Rare, TargetType.AllEnemies), IDiscardExitCard
 {
-    private const string VarKey =
-        "Power";
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [new PowerVar<NecroticPlaguePower>(3), new PowerVar<PoisonPower>(3),
+         new PowerVar<VulnerablePower>(3), new PowerVar<WeakPower>(3)];
 
-    public ForsakenBlackDeathCard()
-        : base(
-            3,
-            CardType.Skill,
-            CardRarity.Rare,
-            TargetType.AnyEnemy)
-    {
-    }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [HoverTipFactory.FromPower<NecroticPlaguePower>(), HoverTipFactory.FromPower<PoisonPower>(),
+         HoverTipFactory.FromPower<VulnerablePower>(), HoverTipFactory.FromPower<WeakPower>()];
 
-    // -------------------------------------------------
-    // VARIABLES
-    // -------------------------------------------------
-    protected override IEnumerable<DynamicVar>
-        CanonicalVars
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        get
+        if (CombatState is not { } combat)
+            return;
+
+        var source = Owner.Creature;
+        foreach (var enemy in combat.HittableEnemies.ToArray())
         {
-            yield return new DynamicVar(
-                VarKey,
-                3
-            );
+            if (CombatManager.Instance.IsOverOrEnding || source.IsDead)
+                break;
+            if (!enemy.IsAlive || enemy.CombatState != combat)
+                continue;
+            await PowerCmd.Apply<NecroticPlaguePower>(context, enemy, DynamicVars["NecroticPlaguePower"].IntValue, source, this);
+            if (enemy.IsAlive && enemy.CombatState == combat)
+                await PowerCmd.Apply<PoisonPower>(context, enemy, DynamicVars.Poison.IntValue, source, this);
         }
     }
 
-    // -------------------------------------------------
-    // KEYWORDS
-    // -------------------------------------------------
-    public override IEnumerable<CardKeyword>
-        CanonicalKeywords
+    async Task IDiscardExitCard.OnDiscardExit()
     {
-        get
+        if (CombatState is not { } combat)
+            return;
+
+        var source = Owner.Creature;
+        var context = ForsakenChoiceContext.ForOwner(Owner);
+        foreach (var enemy in combat.HittableEnemies.ToArray())
         {
-            yield return CardKeyword.Sly;
+            if (CombatManager.Instance.IsOverOrEnding || source.IsDead)
+                break;
+            if (!enemy.IsAlive || enemy.CombatState != combat)
+                continue;
+            await PowerCmd.Apply<VulnerablePower>(context, enemy, DynamicVars.Vulnerable.IntValue, source, this);
+            if (enemy.IsAlive && enemy.CombatState == combat)
+                await PowerCmd.Apply<WeakPower>(context, enemy, DynamicVars.Weak.IntValue, source, this);
         }
     }
 
-    // -------------------------------------------------
-    // HOVER TIPS
-    // -------------------------------------------------
-    protected override IEnumerable<IHoverTip>
-        ExtraHoverTips
+    protected override void OnUpgrade()
     {
-        get
-        {
-            foreach (var tip in base.ExtraHoverTips)
-                yield return tip;
-
-            yield return HoverTipFactory
-                .FromPower<WeakPower>();
-
-            yield return HoverTipFactory
-                .FromPower<VulnerablePower>();
-
-            yield return HoverTipFactory
-                .FromPower<PoisonPower>();
-
-            yield return HoverTipFactory
-                .FromPower<NecroticPlaguePower>();
-
-        }
-    }
-
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
-    protected override async Task
-        OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
-    {
-        ArgumentNullException
-            .ThrowIfNull(
-                play.Target);
-
-        var target =
-            play.Target;
-
-        var source =
-            this.Owner
-                .Creature;
-
-        int amount =
-            this.DynamicVars[
-                VarKey]
-                .IntValue;
-
-        await PowerCmd.Apply<
-            WeakPower>(
-            ctx,
-            target,
-            amount,
-            source,
-            this);
-
-        await PowerCmd.Apply<
-            VulnerablePower>(
-            ctx,
-            target,
-            amount,
-            source,
-            this);
-
-        await PowerCmd.Apply<
-            PoisonPower>(
-            ctx,
-            target,
-            amount,
-            source,
-            this);
-
-        await PowerCmd.Apply<
-            NecroticPlaguePower>(
-            ctx,
-            target,
-            amount,
-            source,
-            this);
-        
-    }
-
-    // -------------------------------------------------
-    // UPGRADE
-    // -------------------------------------------------
-    protected override void
-        OnUpgrade()
-    {
-        this.DynamicVars[
-            VarKey]
-            .UpgradeValueBy(
-                3
-            );
+        DynamicVars["NecroticPlaguePower"].UpgradeValueBy(3);
+        DynamicVars.Poison.UpgradeValueBy(3);
     }
 }

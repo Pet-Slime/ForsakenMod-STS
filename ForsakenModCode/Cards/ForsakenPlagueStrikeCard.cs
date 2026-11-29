@@ -7,7 +7,6 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
-using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
@@ -29,25 +28,12 @@ public sealed class
         : base(
             1,
             CardType.Attack,
-            CardRarity.Basic,
+            CardRarity.Common,
             TargetType.AnyEnemy)
     {
     }
 
-    // ------------------
-    // KEYWORDS
-    // ------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
-    {
-        get
-        {
-            yield return
-                ForsakenKeywords
-                    .Plagued;
-        }
-    }
+    internal override bool AddsPlagueOnPlay => true;
 
     // ------------------
     // VARIABLES

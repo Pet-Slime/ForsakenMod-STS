@@ -1,4 +1,3 @@
-using ForsakenMod.ForsakenModCode.Powers;
 using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using BaseLib.Utils;
@@ -29,42 +28,12 @@ public abstract class
         rarity,
         target)
 {
-    internal virtual int PlaguedCount => 1;
-
-    internal bool GeneratesUpgradedPlagues => IsUpgraded ||
-        (CombatState != null && Tags.Contains(CardTag.Strike) &&
-            Owner.Creature.GetPower<ForsakenUnholyAuraPower>()?.CreatesUpgradedPlagues == true);
-
-    protected override IEnumerable<IHoverTip> ExtraHoverTips
-    {
-        get
-        {
-            if (CorruptedHelper.GetAmount(this) > 0)
-                yield return HoverTipFactory.FromKeyword(ForsakenKeywords.Corrupted);
-        }
-    }
-
-    // -------------------------------------------------
-    // BASE DYNAMIC VARS
-    // -------------------------------------------------
-    protected override
-        IEnumerable<DynamicVar>
-        CanonicalVars
-    {
-        get
-        {
-            yield return
-                new DynamicVar(
-                    "Corrupted",
-                    0
-                );
-        }
-    }
+    internal virtual bool AddsPlagueOnPlay => false;
 
     // -------------------------------------------------
     // ART NAMING
     // -------------------------------------------------
-    private string
+    protected virtual string
         Name
         => Id
             .Entry

@@ -14,6 +14,8 @@ namespace ForsakenMod.ForsakenModCode.Ghouls;
 
 public class GhoulModel
 {
+    public bool IsAbomination { get; internal set; }
+
     public Guid Id
     {
         get;
@@ -107,7 +109,7 @@ public class GhoulModel
             return;
         }
 
-        GhoulAnimationHelper.PlayAttack(Id, owner, target);
+        GhoulAnimationHelper.PlayAttack(Id, owner, target, IsAbomination);
 
         // -----------------------------
         // POISON MODE

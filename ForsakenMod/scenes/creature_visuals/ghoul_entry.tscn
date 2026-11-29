@@ -1,8 +1,11 @@
-[gd_scene load_steps=2 format=3 uid="uid://u4ixtxxx85n3"]
+[gd_scene load_steps=3 format=3 uid="uid://u4ixtxxx85n3"]
 
 [ext_resource type="Texture2D" uid="uid://beacsldxkldmd" path="res://ForsakenMod/images/ghoul.png" id="1_3o0mc"]
 
+[ext_resource type="Texture2D" path="res://ForsakenMod/images/ghoul_v2.png" id="2_abomination"]
+
 [node name="ghoul_entry" type="Node2D"]
+metadata/abomination_texture = ExtResource("2_abomination")
 
 [node name="Visual" type="Control" parent="."]
 layout_mode = 3

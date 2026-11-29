@@ -28,21 +28,6 @@ public sealed class ForsakenReapingCard : ForsakenModCard
         }
     }
     // -------------------------------------------------
-    // KEYWORDS
-    // -------------------------------------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
-    {
-        get
-        {
-
-            yield return
-                ForsakenKeywords
-                    .Virulent;
-        }
-    }
-    // -------------------------------------------------
     // HOVER PREVIEW 
     // -------------------------------------------------
     protected override IEnumerable<IHoverTip> ExtraHoverTips

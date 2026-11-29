@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -132,31 +132,8 @@ public static class
             return;
         }
 
-        int raiseAmount =
-            GetModifiedRaise(
-                creature,
-                baseValue
-            );
-
-        var queue =
-            GhoulComponent
-                .GetOrCreate(
-                    creature
-                );
-
-        for (
-            int i = 0;
-            i < times && queue.Ghouls.Count < queue.Capacity;
-            i++
-        )
-        {
-            await queue
-                .Channel(
-                    new GhoulModel(
-                        raiseAmount
-                    ),
-                    ctx
-                );
-        }
+        var queue = GhoulComponent.GetOrCreate(creature);
+        for (int i = 0; i < times && queue.Ghouls.Count < queue.Capacity; i++)
+            await Raise(creature, ctx, baseValue);
     }
 }

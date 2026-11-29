@@ -1,4 +1,7 @@
-﻿using BaseLib.Abstracts;
+using BaseLib.Abstracts;
+using ForsakenMod.ForsakenModCode.Cards;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Unlocks;
 using ForsakenMod.ForsakenModCode.Extensions;
 using Godot;
 
@@ -33,4 +36,7 @@ public class ForsakenModCardPool : CustomCardPoolModel
     public override Color DeckEntryCardColor => new("A86A2A");
 
     public override bool IsColorless => false;
+
+    protected override IEnumerable<CardModel> FilterThroughEpochs(UnlockState unlockState, IEnumerable<CardModel> cards)
+        => base.FilterThroughEpochs(unlockState, cards).Where(card => card is not PlagueCard);
 }

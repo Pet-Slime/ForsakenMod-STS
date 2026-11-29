@@ -1,4 +1,4 @@
-﻿using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Helpers;
 using MegaCrit.Sts2.Core.HoverTips;
 using System.Collections.Generic;
 using System.Linq;
@@ -63,7 +63,7 @@ public sealed class
                 )
                 .Where(
                     e => e.IsAlive
-                );
+                ).ToArray();
 
         bool triggered =
             false;
@@ -73,6 +73,11 @@ public sealed class
             in enemies
         )
         {
+            if (CombatManager.Instance.IsOverOrEnding || Owner.IsDead)
+                break;
+            if (!enemy.IsAlive || !combat.ContainsCreature(enemy))
+                continue;
+
             int plagueAmount =
                 enemy
                     .Powers

@@ -1,5 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.Combat;
 using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -9,7 +10,6 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Extensions;
-using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Powers;
 
@@ -81,26 +81,9 @@ public sealed class ForsakenRestlessDeadCard
                 .Raise()
                 .IntValue;
 
-        int raiseAmount =
-            RaiseHelper.GetModifiedRaise(
-                creature,
-                baseRaise
-            );
-
-        // ------------------
-        // CHANNEL GHOUL
-        // ------------------
-        var queue =
-            GhoulComponent.GetOrCreate(
-                creature
-            );
-
-        await queue.Channel(
-            new GhoulModel(
-                raiseAmount
-            ),
-            ctx
-        );
+        await RaiseHelper.Raise(creature, ctx, baseRaise);
+        if (creature.IsDead || CombatManager.Instance.IsOverOrEnding)
+            return;
 
         // ------------------
         // NEXT TURN POWER
@@ -109,7 +92,7 @@ public sealed class ForsakenRestlessDeadCard
             ForsakenRestlessDeadPower>(
             ctx,
             creature,
-            raiseAmount,
+            baseRaise,
             creature,
             this
         );

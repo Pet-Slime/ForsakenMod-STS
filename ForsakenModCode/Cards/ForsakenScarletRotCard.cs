@@ -1,4 +1,4 @@
-﻿using BaseLib.Abstracts;
+using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -18,11 +18,13 @@ public sealed class ForsakenScarletRotCard : ForsakenModCard
         : base(
             2,
             CardType.Skill,
-            CardRarity.Rare,
+            CardRarity.Common,
             TargetType.None)
     {
     }
 
+
+    protected override HashSet<CardTag> CanonicalTags => [.. base.CanonicalTags, ForsakenTags.Blood];
 
     public override IEnumerable<CardKeyword> CanonicalKeywords
     {

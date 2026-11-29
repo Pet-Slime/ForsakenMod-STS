@@ -107,7 +107,7 @@ public sealed class ForsakenKeywordModel() : CustomSingletonModel(CustomSingleto
 
         if (pending == null)
         {
-            await PlagueDrawChain.DrawReplacement(context, owner, plaguesPlayed, () => CardPileCmd.Draw(context, 1, owner));
+            await PlagueDrawChain.DrawReplacement(context, card, plaguesPlayed);
             return;
         }
 
@@ -120,14 +120,19 @@ public sealed class ForsakenKeywordModel() : CustomSingletonModel(CustomSingleto
     {
         var owner = play.Player;
         var card = play.Card;
-        if (!card.Keywords.Contains(ForsakenKeywords.Plagued))
+        if (!PlaguedHelper.CanGenerate(owner))
             return;
 
-        int count = (card as ForsakenModCard)?.PlaguedCount ?? 1;
-        bool upgrade = card is ForsakenModCard modCard ? modCard.GeneratesUpgradedPlagues :
-            card.IsUpgraded || (card.Tags.Contains(CardTag.Strike)
-                && owner.Creature.GetPower<ForsakenUnholyAuraPower>()?.CreatesUpgradedPlagues == true);
-        for (int i = 0; i < count && PlaguedHelper.CanGenerate(owner); i++)
+        var aura = card.Tags.Contains(CardTag.Strike)
+            ? owner.Creature.GetPower<ForsakenUnholyAuraPower>()
+            : null;
+
+        // Innate generation, Unholy Aura and Rotten Touch shared a single keyword trigger in v4.
+        if (aura != null || card is ForsakenModCard { AddsPlagueOnPlay: true }
+            || card.Keywords.Contains(ForsakenKeywords.Plagued))
+        {
+            bool upgrade = card.IsUpgraded || aura?.CreatesUpgradedPlagues == true;
             await PlaguedHelper.AddRandomPlague(owner, PileType.Hand, upgrade);
+        }
     }
 }

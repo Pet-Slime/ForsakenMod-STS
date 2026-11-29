@@ -1,155 +1,44 @@
-﻿using BaseLib.Abstracts;
-
 using MegaCrit.Sts2.Core.CardSelection;
+
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
-using MegaCrit.Sts2.Core.Localization;
-
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class
-    ForsakenRunicEmpowermentCard
-    : ForsakenModCard
+public sealed class ForsakenRunicEmpowermentCard()
+    : ForsakenModCard(1, CardType.Skill, CardRarity.Rare, TargetType.Self)
 {
-    private const int
-        BaseCards =
-            2;
-
-    private const int
-        UpgradeCards =
-            1;
-
-    public
-        ForsakenRunicEmpowermentCard()
-        : base(
-            cost: 0,
-            type: CardType.Skill,
-            rarity: CardRarity.Rare,
-            target: TargetType.Self)
-    {
-    }
-
-    // -------------------------------------------------
-    // KEYWORDS
-    // -------------------------------------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
-    {
-        get
-        {
-            yield return
-                CardKeyword
-                    .Exhaust;
-            yield return
-                ForsakenKeywords
-                    .Corrupted;
-        }
-    }
-
-    // -------------------------------------------------
-    // HOVER TIPS
-    // -------------------------------------------------
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, ForsakenKeywords.Empower];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [
-            .. base.ExtraHoverTips,
-            HoverTipFactory.Static(StaticHoverTip.ReplayStatic),
-            HoverTipFactory.FromKeyword(CardKeyword.Ethereal),
-        ];
+        [HoverTipFactory.Static(StaticHoverTip.ReplayStatic), HoverTipFactory.FromKeyword(CardKeyword.Ethereal)];
 
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
-    protected override async Task
-        OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        var owner =
-            this.Owner;
-
-        if (
-            owner == null
-        )
-        {
+        int value = await DiscardValueHelper.DiscardAndSum(context, Owner, 2, this);
+        if (value <= 0 || Owner.Creature.IsDead || CombatManager.Instance.IsOverOrEnding)
             return;
-        }
 
-        int maxCards =
-            this.IsUpgraded
-                ? BaseCards
-                    + UpgradeCards
-                : BaseCards;
+        var hand = PileType.Hand.GetPile(Owner);
+        int max = Math.Min(value, hand.Cards.Count(card => card != this));
+        if (max <= 0)
+            return;
 
-        // ------------------
-        // SELECT CARDS
-        // ------------------
-        var selected =
-            await CardSelectCmd
-                .FromHand(
-                    ctx,
-                    owner,
-                    new CardSelectorPrefs(
-                        new LocString(
-                            "card_selection",
-                            "GENERIC_SELECT"
-                        ),
-                        0,
-                        maxCards
-                    ),
-                    c =>
-                        c != this,
-                    this
-                );
-
-        // ------------------
-        // MODIFY CARDS
-        // ------------------
-        foreach (
-            var card
-            in selected
-        )
+        var selected = await CardSelectCmd.FromHand(context, Owner,
+            new CardSelectorPrefs(SelectionScreenPrompt, 0, max), card => card != this, this);
+        foreach (var card in selected)
         {
-            // ------------------
-            // CORRUPT
-            // ------------------
-            CorruptedHelper
-                .Apply(
-                    card
-                );
-
-            // ------------------
-            // REPLAY
-            // ------------------
-            card
-                .BaseReplayCount
-                += 1;
-
-            // ------------------
-            // ETHEREAL
-            // ------------------
-            CardCmd
-                .ApplyKeyword(
-                    card,
-                    CardKeyword
-                        .Ethereal
-                );
+            if (card.Pile != hand)
+                continue;
+            card.BaseReplayCount += 1;
+            CardCmd.ApplyKeyword(card, CardKeyword.Ethereal);
         }
     }
 
-    // -------------------------------------------------
-    // UPGRADE
-    // -------------------------------------------------
-    protected override void
-        OnUpgrade()
-    {
-        // 2 -> 3 targets
-    }
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

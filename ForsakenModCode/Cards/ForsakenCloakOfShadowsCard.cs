@@ -1,116 +1,28 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.ValueProps;
 
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.ValueProps;
-
-using ForsakenMod.ForsakenModCode.DynamicVars;
-using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class
-    ForsakenCloakOfShadowsCard
-    : ForsakenModCard
+public sealed class ForsakenCloakOfShadowsCard()
+    : ForsakenModCard(3, CardType.Skill, CardRarity.Uncommon, TargetType.Self), IDiscardExitCard
 {
-    public override bool
-        GainsBlock
-        => true;
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [new BlockVar(21, ValueProp.Move), new DynamicVar("DiscardBlock", 7)];
+    public override bool GainsBlock => true;
 
-    public
-        ForsakenCloakOfShadowsCard()
-        : base(
-            cost: 3,
-            type: CardType.Skill,
-            rarity: CardRarity.Uncommon,
-            target: TargetType.Self)
-    {
-    }
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
+        => await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
 
-    // -------------------------------------------------
-    // KEYWORDS
-    // -------------------------------------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
-    {
-        get
-        {
-            yield return
-                CardKeyword.Sly;
+    async Task IDiscardExitCard.OnDiscardExit()
+        => await CreatureCmd.GainBlock(Owner.Creature, DynamicVars["DiscardBlock"].BaseValue, ValueProp.Unpowered, null);
 
-            if (
-                this.IsUpgraded
-            )
-            {
-                yield return
-                    CardKeyword.Retain;
-            }
-        }
-    }
-
-    // -------------------------------------------------
-    // VARIABLES
-    // -------------------------------------------------
-    protected override
-        IEnumerable<DynamicVar>
-        CanonicalVars
-    {
-        get
-        {
-            yield return
-                new CostBlockVar();
-        }
-    }
-
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
-    protected override async Task
-        OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
-    
-    {
-
-        var creature =
-            this.Owner
-                ?.Creature;
-
-        if (
-            creature == null
-        )
-        {
-            return;
-        }
-
-        int block =
-            this
-                .EnergyCost
-                .GetWithModifiers(
-                    CostModifiers.All
-                )
-            * 2;
-
-        decimal gained =
-            await CreatureCmd
-                .GainBlock(
-                    creature,
-                    block,
-                    ValueProp.Move,
-                    play
-                );
-
-    }
-
-    // -------------------------------------------------
-    // UPGRADE
-    // -------------------------------------------------
-    protected override void
-        OnUpgrade()
-    {
-    }
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(9);
 }

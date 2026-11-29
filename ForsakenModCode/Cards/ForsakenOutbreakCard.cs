@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.HoverTips;
 using ForsakenMod.ForsakenModCode.Helpers;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
@@ -32,7 +32,7 @@ public sealed class ForsakenOutbreakCard : ForsakenModCard
             return;
 
         var ebon = combat.CreateCard<ForsakenEbonPlagueCard>(this.Owner);
-        var necro = combat.CreateCard<ForsakenNecroPlagueCard>(this.Owner);
+        var necro = combat.CreateCard<ForsakenNecroticPlagueCard>(this.Owner);
         var blood = combat.CreateCard<ForsakenBloodPlagueCard>(this.Owner);
         var death = combat.CreateCard<ForsakenUndeathPlagueCard>(this.Owner);
 

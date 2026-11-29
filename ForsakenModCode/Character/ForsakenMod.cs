@@ -1,4 +1,4 @@
-﻿using BaseLib.Abstracts;
+using BaseLib.Abstracts;
 using BaseLib.Utils.NodeFactories;
 using ForsakenMod.ForsakenModCode.Cards;
 using ForsakenMod.ForsakenModCode.Extensions;
@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 
 namespace ForsakenMod.ForsakenModCode.Character;
 
@@ -41,7 +42,7 @@ public class ForsakenMod : PlaceholderCharacterModel
         ModelDb.Card<ForsakenDefendCard>(),
         ModelDb.Card<ForsakenDefendCard>(),
         ModelDb.Card<ForsakenBloodPactCard>(),
-        ModelDb.Card<ForsakenPlagueStrikeCard>()
+        ModelDb.Card<ForsakenPutridEchoesCard>()
     ];
 
     public override IReadOnlyList<RelicModel> StartingRelics =>
@@ -88,4 +89,24 @@ public class ForsakenMod : PlaceholderCharacterModel
 
     public override string CustomVisualPath =>
         "res://ForsakenMod/scenes/creature_visuals/forsaken.tscn";
+
+    public override float DeathAnimTime => 0f;
+
+    public override NCreatureVisuals CreateCustomVisuals()
+    {
+        var visuals = NodeFactory<NCreatureVisuals>.CreateFromScene(CustomVisualPath);
+
+        // Vanilla skips the death animation when an already-dead non-Spine creature enters the scene.
+        visuals.Ready += () =>
+        {
+            if (visuals.GetParent() is NCreature { Entity.IsDead: true })
+            {
+                var animator = visuals.GetNode<AnimationPlayer>("AnimationPlayer");
+                animator.Play("die");
+                animator.Advance(0);
+            }
+        };
+
+        return visuals;
+    }
 }

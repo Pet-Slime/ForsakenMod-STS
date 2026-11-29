@@ -39,21 +39,6 @@ public sealed class
     {
     }
     // -------------------------------------------------
-    // KEYWORDS
-    // -------------------------------------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
-    {
-        get
-        {
-
-            yield return
-                ForsakenKeywords
-                    .Virulent;
-        }
-    }
-    // -------------------------------------------------
     // TAGS
     // -------------------------------------------------
     protected override

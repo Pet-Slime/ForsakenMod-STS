@@ -1,26 +1,24 @@
-﻿using BaseLib.Abstracts;
-using BaseLib.Utils;
 using ForsakenMod.ForsakenModCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.HoverTips;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using BaseLib.Utils;
+using MegaCrit.Sts2.Core.Models.CardPools;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-[Pool(typeof(TokenCardPool))]
+
+[Pool(typeof(StatusCardPool))]
 public sealed class ForsakenEbonPlagueCard : PlagueCard
 {
     public ForsakenEbonPlagueCard()
         : base(
             cost: 1,
-            type: CardType.Skill,
-            rarity: CardRarity.Token,
             target: TargetType.AnyEnemy)
     {
     }

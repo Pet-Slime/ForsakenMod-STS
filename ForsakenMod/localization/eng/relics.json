@@ -1,19 +1,14 @@
 {
-  "FORSAKENMOD-FORSAKEN_PLAGUE_RELIC.description": "On Combat start, add a random Plague to your hand.",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_RELIC.description": "At the start of each of your odd-numbered turns, add a random \"Plague\" status to your hand.",
   "FORSAKENMOD-FORSAKEN_PLAGUE_RELIC.flavor": "spooky",
   "FORSAKENMOD-FORSAKEN_PLAGUE_RELIC.title": "Plague Idol",
-
-  "FORSAKENMOD-FORSAKEN_PLAGUE_RELIC_UPGRADED.description": "At the start of your turn, add a random Plague to your hand.",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_RELIC_UPGRADED.description": "At the start of your turn, add a random upgraded \"Plague\" status to your hand.",
   "FORSAKENMOD-FORSAKEN_PLAGUE_RELIC_UPGRADED.flavor": "Super Spooky",
   "FORSAKENMOD-FORSAKEN_PLAGUE_RELIC_UPGRADED.title": "Plague Obelisk",
-
-  "FORSAKENMOD-FORSAKEN_PLAGUE_RUNE_RELIC.description": "Upon Pickup, 2 Strike cards change into Plague Strikes.",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_RUNE_RELIC.description": "Upon pickup, 2 \"Strike\" cards change into Plague Strikes.",
   "FORSAKENMOD-FORSAKEN_PLAGUE_RUNE_RELIC.flavor": "gnarly",
   "FORSAKENMOD-FORSAKEN_PLAGUE_RUNE_RELIC.title": "Rune of Plagues",
-
-  "FORSAKENMOD-FORSAKEN_UNDEATH_RUNE_RELIC.description": "At the start of your Turn, [gold]Raise:[/gold] 4.",
+  "FORSAKENMOD-FORSAKEN_UNDEATH_RUNE_RELIC.description": "At the start of your turn, [gold]Raise[/gold] {Raise}.",
   "FORSAKENMOD-FORSAKEN_UNDEATH_RUNE_RELIC.flavor": "ded",
   "FORSAKENMOD-FORSAKEN_UNDEATH_RUNE_RELIC.title": "Rune of Undeath"
-  
-  
 }

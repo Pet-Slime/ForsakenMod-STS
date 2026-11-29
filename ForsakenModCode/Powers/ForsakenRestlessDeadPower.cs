@@ -1,76 +1,25 @@
-using MegaCrit.Sts2.Core.HoverTips;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-
-using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Entities.Creatures;
-using MegaCrit.Sts2.Core.Entities.Powers;
-
-using ForsakenMod.ForsakenModCode.Ghouls;
 using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
 
-public sealed class ForsakenRestlessDeadPower
-    : ForsakenModPower
+public sealed class ForsakenRestlessDeadPower : ForsakenModPower
 {
+    public override PowerType Type => PowerType.Buff;
+    public override PowerStackType StackType => PowerStackType.Counter;
+    public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [ForsakenHoverTips.Raise, ForsakenHoverTips.Ghoul];
 
-    // -------------------------------------------------
-    // POWER TYPE
-    // -------------------------------------------------
-    public override PowerType Type
-        => PowerType.Buff;
-
-    public override PowerStackType StackType
-        => PowerStackType.Counter;
-
-    // -------------------------------------------------
-    // NEXT TURN
-    // -------------------------------------------------
-    public override async Task AfterSideTurnStart(
-        CombatSide side,
-        IReadOnlyList<Creature> participants,
-        ICombatState combatState)
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext context, Player player)
     {
-        if (
-            side
-            != CombatSide.Player
-        )
-        {
+        if (player.Creature != Owner || !Owner.IsAlive)
             return;
-        }
 
-        if (
-            !participants.Contains(
-                this.Owner
-            )
-        )
-        {
-            return;
-        }
-
-        int raiseAmount =
-            this.Amount;
-
-        var queue =
-            GhoulComponent
-                .GetOrCreate(
-                    this.Owner
-                );
-
-        await queue
-            .Channel(
-                new GhoulModel(
-                    raiseAmount
-                ),
-                ForsakenChoiceContext.ForCurrentAction()
-            );
-
-        await PowerCmd.Remove(
-            this
-        );
+        await RaiseHelper.Raise(Owner, context, Amount);
+        await PowerCmd.Remove(this);
     }
 }

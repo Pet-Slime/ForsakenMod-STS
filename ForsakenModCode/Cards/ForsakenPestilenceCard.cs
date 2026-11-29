@@ -16,29 +16,24 @@ public sealed class ForsakenPestilenceCard()
         IsUpgraded ? [] : [CardKeyword.Exhaust];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [.. base.ExtraHoverTips, IsUpgraded ? ForsakenHoverTips.PlagueCards : ForsakenHoverTips.Virulent];
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Virulent];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
         var exhaust = PileType.Exhaust.GetPile(Owner);
-        if (IsUpgraded)
-        {
-            var plagues = exhaust.Cards.Where(card => card.Tags.Contains(ForsakenTags.Plague)).ToArray();
-            if (plagues.Length == 0)
-                return;
-
-            CardCmd.Upgrade(plagues, CardPreviewStyle.None);
-            await CardPileCmd.Add(plagues, PileType.Discard);
-            return;
-        }
-
         var results = new List<CardPileAddResult>();
         foreach (var card in exhaust.Cards.Where(card => card.Keywords.Contains(ForsakenKeywords.Virulent)).ToArray())
         {
             if (CombatManager.Instance.IsOverOrEnding || Owner.Creature.IsDead)
                 break;
-            if (card.Pile == exhaust)
-                results.Add(await CardPileCmd.AddGeneratedCardToCombat(card.CreateClone(), PileType.Discard, Owner));
+            if (card.Pile != exhaust)
+                continue;
+
+            var copy = card.CreateClone();
+            if (IsUpgraded)
+                CardCmd.Upgrade(copy, CardPreviewStyle.None);
+
+            results.Add(await CardPileCmd.AddGeneratedCardToCombat(copy, PileType.Discard, Owner));
         }
         PlaguedHelper.PreviewGeneratedCards(results);
     }

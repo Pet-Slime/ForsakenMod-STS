@@ -1,6 +1,8 @@
 using System.Reflection;
 using BaseLib.Config;
+using BaseLib.Patches.UI;
 using ForsakenMod.ForsakenModCode.Config;
+using ForsakenMod.ForsakenModCode.Helpers;
 using Godot;
 using Godot.Bridge;
 using HarmonyLib;
@@ -34,9 +36,9 @@ public partial class MainFile : Node
             new(ModId);
 
         harmony.PatchAll();
+        ExtraCombatUi.RegisterCombatUiElement(static (ui, player, _) => ForsakenUIHelper.Bind(ui, player));
         ModConfigRegistry.Register(ModId, new ForsakenConfig());
         CombatManager.Instance.CombatSetUp += GhoulCombatModel.SetUpQueues;
-        CombatManager.Instance.CombatSetUp += CorruptedModel.InitializeCombatDecks;
 
         int count = 0;
 

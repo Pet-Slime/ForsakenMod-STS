@@ -83,10 +83,33 @@ public class GhoulQueue(Creature owner)
         NotifyChanged();
     }
 
+    internal void TransformGhouls()
+    {
+        foreach (var ghoul in _ghouls)
+            ghoul.IsAbomination = true;
+        NotifyChanged();
+    }
+
     public async Task Channel(GhoulModel ghoul, PlayerChoiceContext context)
     {
         if (!CanContinueCombat() || Capacity <= 0)
             return;
+
+        ghoul.IsAbomination = owner.HasPower<ForsakenFleshworkPower>();
+        if (_ghouls.Count == Capacity && _ghouls[0].IsAbomination)
+        {
+            var oldest = _ghouls[0];
+            await oldest.OnBeforeTurnEnd(context, owner);
+            if (!CanContinueCombat())
+                return;
+
+            if (_ghouls.Contains(oldest))
+            {
+                oldest.AddStacks(ghoul.Stacks);
+                NotifyChanged();
+                return;
+            }
+        }
 
         while (_ghouls.Count >= Capacity && Capacity > 0 && CanContinueCombat())
         {
@@ -109,11 +132,12 @@ public class GhoulQueue(Creature owner)
             if (!CanContinueCombat())
                 break;
 
-            if (!_ghouls.Remove(ghoul))
+            if (!TakeForAttack(ghoul))
                 continue;
 
             await ghoul.OnBeforeTurnEnd(context, owner);
-            await HandleGhoulDeath(context, ghoul);
+            if (!ghoul.IsAbomination)
+                await HandleGhoulDeath(context, ghoul);
         }
         NotifyChanged();
     }
@@ -148,22 +172,33 @@ public class GhoulQueue(Creature owner)
         NotifyChanged();
     }
 
-    public Task<int> ConsumeLargestGhoul(PlayerChoiceContext context) =>
-        ConsumeOne(context, _ghouls.OrderByDescending(ghoul => ghoul.Stacks).FirstOrDefault());
+    public async Task<int> ConsumeLargestGhoul(PlayerChoiceContext context) =>
+        (await ConsumeOne(context, _ghouls.OrderByDescending(ghoul => ghoul.Stacks).FirstOrDefault()))?.Stacks ?? 0;
 
-    public Task<int> ConsumeSmallestGhoul(PlayerChoiceContext context) =>
-        ConsumeOne(context, _ghouls.OrderBy(ghoul => ghoul.Stacks).FirstOrDefault());
+    public async Task<int> ConsumeSmallestGhoul(PlayerChoiceContext context) =>
+        (await ConsumeOne(context, _ghouls.OrderBy(ghoul => ghoul.Stacks).FirstOrDefault()))?.Stacks ?? 0;
 
-    private async Task<int> ConsumeOne(PlayerChoiceContext context, GhoulModel? ghoul)
+    internal async Task<int> ConsumeSmallestGhouls(PlayerChoiceContext context, int count)
     {
-        if (ghoul == null || !CanContinueCombat())
-            return 0;
+        int consumed = 0;
+        foreach (var ghoul in _ghouls.OrderBy(ghoul => ghoul.Stacks).Take(count).ToArray())
+        {
+            if (await ConsumeOne(context, ghoul) != null)
+                consumed++;
+        }
 
-        _ghouls.Remove(ghoul);
+        return consumed;
+    }
+
+    private async Task<GhoulModel?> ConsumeOne(PlayerChoiceContext context, GhoulModel? ghoul)
+    {
+        if (ghoul == null || !CanContinueCombat() || !_ghouls.Remove(ghoul))
+            return null;
+
         GhoulAnimationHelper.PlayConsume(ghoul.Id, owner);
         await HandleGhoulDeath(context, ghoul);
         NotifyChanged();
-        return ghoul.Stacks;
+        return ghoul;
     }
 
     public async Task<int> ConsumeAllGhouls(PlayerChoiceContext context)
@@ -197,14 +232,18 @@ public class GhoulQueue(Creature owner)
             if (!CanContinueCombat() || !target.IsAlive)
                 break;
 
-            if (!_ghouls.Remove(ghoul))
+            if (!TakeForAttack(ghoul))
                 continue;
 
             await ghoul.AttackTarget(context, target, owner);
-            await HandleGhoulDeath(context, ghoul);
+            if (!ghoul.IsAbomination)
+                await HandleGhoulDeath(context, ghoul);
         }
         NotifyChanged();
     }
+
+    private bool TakeForAttack(GhoulModel ghoul) =>
+        ghoul.IsAbomination ? _ghouls.Contains(ghoul) : _ghouls.Remove(ghoul);
 
     private void NotifyChanged() => OnGhoulsChanged?.Invoke();
 }

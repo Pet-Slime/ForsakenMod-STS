@@ -41,7 +41,7 @@ public sealed class
         : base(
             0,
             CardType.Skill,
-            CardRarity.Common,
+            CardRarity.Uncommon,
             TargetType.Self)
     {
     }

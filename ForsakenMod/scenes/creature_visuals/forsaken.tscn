@@ -1,6 +1,37 @@
-[gd_scene load_steps=2 format=3 uid="uid://bsq0xw1djdxsy"]
+[gd_scene load_steps=6 format=3 uid="uid://bsq0xw1djdxsy"]
 
 [ext_resource type="Texture2D" uid="uid://bkennbpqqkgyy" path="res://forsaken_idle.png" id="1_wa52g"]
+[ext_resource type="Texture2D" path="res://ForsakenMod/scenes/creature_visuals/forsaken_dead.png" id="2_dead"]
+
+[sub_resource type="Animation" id="Animation_die"]
+resource_name = "die"
+length = 0.01
+tracks/0/type = "value"
+tracks/0/path = NodePath("Visuals/Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("2_dead")]
+}
+
+[sub_resource type="Animation" id="Animation_revive"]
+resource_name = "revive"
+length = 0.01
+tracks/0/type = "value"
+tracks/0/path = NodePath("Visuals/Sprite2D:texture")
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("1_wa52g")]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_forsaken"]
+_data = {
+&"die": SubResource("Animation_die"),
+&"revive": SubResource("Animation_revive")
+}
 
 [node name="NCreatureVisuals" type="Node2D"]
 
@@ -12,3 +43,8 @@ scale = Vector2(0.3, 0.3)
 texture = ExtResource("1_wa52g")
 
 [node name="GhoulAnchor" type="Node2D" parent="Visuals"]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_forsaken")
+}

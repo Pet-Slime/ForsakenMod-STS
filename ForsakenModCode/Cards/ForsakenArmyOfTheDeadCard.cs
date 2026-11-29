@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.HoverTips;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Character;
@@ -97,38 +97,9 @@ public sealed class
             2
         );
 
-        // -------------------------------
-        // MODIFIED RAISE
-        // -------------------------------
-        int raise =
-            RaiseHelper
-                .GetModifiedRaise(
-                    creature,
-                    this
-                        .DynamicVars[
-                            "Raise"
-                        ]
-                        .IntValue
-                );
-
-        // -------------------------------
-        // CHANNEL 2 GHOULS
-        // -------------------------------
-        await queue
-            .Channel(
-                new GhoulModel(
-                    raise
-                ),
-                ctx
-            );
-
-        await queue
-            .Channel(
-                new GhoulModel(
-                    raise
-                ),
-                ctx
-            );
+        int baseRaise = DynamicVars[RaiseDynamicVar.Key].IntValue;
+        await RaiseHelper.Raise(creature, ctx, baseRaise);
+        await RaiseHelper.Raise(creature, ctx, baseRaise);
     }
 
     // -------------------------------------------------

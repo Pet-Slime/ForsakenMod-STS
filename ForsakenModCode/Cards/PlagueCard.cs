@@ -8,12 +8,12 @@ public abstract class PlagueCard : ForsakenModCard
 {
     protected PlagueCard(
         int cost,
-        CardType type,
-        CardRarity rarity,
         TargetType target)
-        : base(cost, type, rarity, target)
+        : base(cost, CardType.Status, CardRarity.Status, target)
     {
     }
+
+    public override bool CanBeGeneratedInCombat => false;
 
     protected override HashSet<CardTag> CanonicalTags => [ForsakenTags.Plague];
 

@@ -194,6 +194,9 @@ public sealed class GhoulUiHelper
                 };
             }
 
+            if (ghoul.IsAbomination && node.GetNodeOrNull<TextureRect>("Visual/TextureRect") is { } portrait)
+                portrait.Texture = node.GetMeta("abomination_texture").AsGodotObject() as Texture2D;
+
             if (node.GetNodeOrNull<Label>("Visual/Label") is { } label)
             {
                 label.Visible = _isLocal;

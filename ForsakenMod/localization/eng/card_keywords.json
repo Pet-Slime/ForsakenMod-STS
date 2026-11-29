@@ -1,12 +1,10 @@
 {
-  "FORSAKENMOD-PLAGUED.description": "When you play this card, add a random [gold]Plague card[/gold] into your Hand. Upgraded cards add upgraded Plague cards.",
+  "FORSAKENMOD-PLAGUED.description": "Add a random \"Plague\" status to your hand.",
   "FORSAKENMOD-PLAGUED.title": "Plagued",
   "FORSAKENMOD-VIRULENT.description": "When drawn, automatically play this card. If it plays successfully, draw a replacement. Exhausts.",
   "FORSAKENMOD-VIRULENT.title": "Virulent",
-  "FORSAKENMOD-EMPOWER.description": "Discard up to the stated number of cards. X is their total current energy cost. X-cost cards contribute 0.",
+  "FORSAKENMOD-EMPOWER.description": "Discard up to the stated number of cards. Empower X lets you discard any number. X is their total current energy cost. X-cost cards contribute 0.",
   "FORSAKENMOD-EMPOWER.title": "Empower",
-  "FORSAKENMOD-RAISE.description": "Summon a Ghoul with the stated power. If your slots are full, the oldest Ghoul attacks and dies before the new one takes its place.",
-  "FORSAKENMOD-RAISE.title": "Raise",
-  "FORSAKENMOD-CORRUPTED.description": "Costs additional energy until played. Each application increases the cost by 1.",
-  "FORSAKENMOD-CORRUPTED.title": "Corrupted"
+  "FORSAKENMOD-RAISE.description": "Summon a Ghoul with the stated power. If your slots are full, the oldest Ghoul attacks and dies before the new one takes its place. With Fleshwork, the oldest Abomination attacks and gains the new Ghoul’s power instead.",
+  "FORSAKENMOD-RAISE.title": "Raise"
 }

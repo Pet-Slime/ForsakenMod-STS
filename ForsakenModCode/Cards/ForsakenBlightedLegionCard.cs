@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.HoverTips;
 using ForsakenMod.ForsakenModCode.Helpers;
 using MegaCrit.Sts2.Core.Models.Powers;
 using System.Collections.Generic;
@@ -58,8 +58,8 @@ public sealed class
         get
         {
             yield return
-                new RaiseDynamicVar(
-                    BaseRaise
+                new DynamicVar(
+                    RaiseKey, BaseRaise
                 );
         }
     }

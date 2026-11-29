@@ -1,7 +1,6 @@
 using MegaCrit.Sts2.Core.HoverTips;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
@@ -34,20 +33,7 @@ public sealed class
     {
     }
 
-    // -------------------------------------------------
-    // KEYWORDS
-    // -------------------------------------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
-    {
-        get
-        {
-            yield return
-                ForsakenKeywords
-                    .Plagued;
-        }
-    }
+    internal override bool AddsPlagueOnPlay => true;
 
     // -------------------------------------------------
     // VARIABLES

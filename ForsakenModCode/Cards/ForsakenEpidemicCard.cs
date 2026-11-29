@@ -1,227 +1,47 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using ForsakenMod.ForsakenModCode.Powers;
 
-using MegaCrit.Sts2.Core.CardSelection;
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
-using ForsakenMod.ForsakenModCode.Powers;
-
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class
-    ForsakenEpidemicCard
-    : ForsakenModCard
+public sealed class ForsakenEpidemicCard()
+    : ForsakenModCard(0, CardType.Skill, CardRarity.Common, TargetType.AllEnemies)
 {
-    private const string
-        NecroticKey =
-            "Necrotic";
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [ForsakenKeywords.Empower];
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [new DynamicVar("Empower", 1), new PowerVar<NecroticPlaguePower>(1), new PowerVar<EbonPlaguePower>(1)];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => ForsakenHoverTips.PlagueDebuffs;
 
-    private const string
-        EbonKey =
-            "Ebon";
-
-    private const int
-        UpgradeAmount =
-            2;
-
-    public
-        ForsakenEpidemicCard()
-        : base(
-            0,
-            CardType.Skill,
-            CardRarity.Common,
-            TargetType.AllEnemies)
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-    }
-
-    // -------------------------------------------------
-    // VARIABLES
-    // -------------------------------------------------
-    protected override
-        IEnumerable<DynamicVar>
-        CanonicalVars
-    {
-        get
-        {
-            yield return
-                new DynamicVar(
-                    NecroticKey,
-                    3
-                );
-
-            yield return
-                new DynamicVar(
-                    EbonKey,
-                    1
-                );
-        }
-    }
-
-    // -------------------------------------------------
-    // HOVER TIPS
-    // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
-    {
-        get
-        {
-            foreach (var tip in base.ExtraHoverTips)
-                yield return tip;
-
-            yield return
-                HoverTipFactory
-                    .FromPower<
-                        NecroticPlaguePower>();
-
-            yield return
-                HoverTipFactory
-                    .FromPower<
-                        EbonPlaguePower>();
-        }
-    }
-
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
-    protected override async Task
-        OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
-    {
-        var owner =
-            this.Owner;
-
-        var creature =
-            owner
-                ?.Creature;
-
-        var combat =
-            this.CombatState;
-
-        if (
-            owner == null
-            ||
-            creature == null
-            ||
-            combat == null
-        )
-        {
+        int discardValue = await DiscardValueHelper.DiscardAndSum(context, Owner, DynamicVars["Empower"].IntValue, this);
+        if (CombatState is not { } combat)
             return;
-        }
 
-        // ------------------
-        // DISCARD A CARD
-        // ------------------
-        var discarded =
-            (
-                await CardSelectCmd
-                    .FromHandForDiscard(
-                        ctx,
-                        owner,
-                        new CardSelectorPrefs(
-                            CardSelectorPrefs
-                                .DiscardSelectionPrompt,
-                            1,
-                            1
-                        ),
-                        c =>
-                            c != this,
-                        this
-                    )
-            )
-            .FirstOrDefault();
-
-        if (
-            discarded != null
-        )
+        int necroticStacks = discardValue + DynamicVars["NecroticPlaguePower"].IntValue;
+        var source = Owner.Creature;
+        foreach (var enemy in combat.HittableEnemies.ToArray())
         {
-            await CardCmd
-                .Discard(
-                    ctx,
-                    discarded
-                );
-        }
-
-        // ------------------
-        // APPLY PLAGUES
-        // ------------------
-        var enemies =
-            combat
-                .GetOpponentsOf(
-                    creature
-                );
-
-        foreach (
-            var enemy
-            in enemies
-        )
-        {
-            if (
-                enemy is not
-                {
-                    IsAlive: true
-                }
-            )
-            {
+            if (CombatManager.Instance.IsOverOrEnding || source.IsDead)
+                break;
+            if (!enemy.IsAlive || enemy.CombatState != combat)
                 continue;
-            }
-
-            await PowerCmd
-                .Apply<
-                    NecroticPlaguePower>(
-                    ctx,
-                    enemy,
-                    this
-                        .DynamicVars[
-                            NecroticKey
-                        ]
-                        .IntValue,
-                    creature,
-                    this
-                );
-
-            await PowerCmd
-                .Apply<
-                    EbonPlaguePower>(
-                    ctx,
-                    enemy,
-                    this
-                        .DynamicVars[
-                            EbonKey
-                        ]
-                        .IntValue,
-                    creature,
-                    this
-                );
+            await PowerCmd.Apply<NecroticPlaguePower>(context, enemy, necroticStacks, source, this);
+            if (enemy.IsAlive && enemy.CombatState == combat)
+                await PowerCmd.Apply<EbonPlaguePower>(context, enemy, DynamicVars["EbonPlaguePower"].IntValue, source, this);
         }
     }
 
-    // -------------------------------------------------
-    // UPGRADE
-    // -------------------------------------------------
-    protected override void
-        OnUpgrade()
+    protected override void OnUpgrade()
     {
-        this
-            .DynamicVars[
-                NecroticKey
-            ]
-            .UpgradeValueBy(
-                UpgradeAmount
-            );
-
-        this
-            .DynamicVars[
-                EbonKey
-            ]
-            .UpgradeValueBy(
-                UpgradeAmount
-            );
+        DynamicVars["Empower"].UpgradeValueBy(1);
+        DynamicVars["NecroticPlaguePower"].UpgradeValueBy(1);
     }
 }
