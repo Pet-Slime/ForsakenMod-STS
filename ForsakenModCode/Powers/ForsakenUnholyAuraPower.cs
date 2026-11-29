@@ -21,7 +21,7 @@ public sealed class ForsakenUnholyAuraPower : ForsakenModPower
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new BoolVar(UpgradesPlaguesKey)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [ForsakenHoverTips.Plagued, .. ForsakenHoverTips.PlaguePreviews(CreatesUpgradedPlagues)];
+        [ForsakenHoverTips.Plagued];
 
     public void SetCreatesUpgradedPlagues(bool value)
     {

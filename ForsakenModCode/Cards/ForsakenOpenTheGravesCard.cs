@@ -97,11 +97,13 @@ public sealed class
         if (creature.CombatState is not { } combat)
             return;
 
+        var results = new List<CardPileAddResult>();
         for (int i = 0; i < raiseValue && PlaguedHelper.CanGenerate(owner); i++)
         {
             var plague = combat.CreateCard<ForsakenUndeathPlagueCard>(owner);
-            await CardPileCmd.AddGeneratedCardToCombat(plague, PileType.Discard, owner);
+            results.Add(await CardPileCmd.AddGeneratedCardToCombat(plague, PileType.Discard, owner));
         }
+        PlaguedHelper.PreviewGeneratedCards(results);
     }
 
     // -------------------------------------------------

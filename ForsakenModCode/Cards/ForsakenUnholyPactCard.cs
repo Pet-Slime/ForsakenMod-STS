@@ -68,8 +68,10 @@ public sealed class ForsakenUnholyPactCard : ForsakenModCard
         // ------------------
         // GENERATE PLAGUES
         // ------------------
+        var results = new List<CardPileAddResult>();
         for (int i = 0; i < empowerValue && PlaguedHelper.CanGenerate(player); i++)
-            await PlaguedHelper.AddRandomPlague(player, PileType.Discard, IsUpgraded);
+            results.Add(await PlaguedHelper.AddRandomPlague(player, PileType.Discard, IsUpgraded));
+        PlaguedHelper.PreviewGeneratedCards(results);
     }
 
     // -------------------------------------------------

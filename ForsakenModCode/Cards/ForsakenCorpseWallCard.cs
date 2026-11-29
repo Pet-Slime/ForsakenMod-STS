@@ -11,7 +11,6 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.DynamicVars;
-using ForsakenMod.ForsakenModCode.Ghouls;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -87,40 +86,6 @@ public sealed class
                 ValueProp.Move,
                 play
             );
-    }
-
-    // -------------------------------------------------
-    // RED GLOW
-    // NO ACTIVE GHOULS
-    // -------------------------------------------------
-    protected override bool
-        ShouldGlowRedInternal
-    {
-        get
-        {
-            var creature =
-                this.Owner
-                    ?.Creature;
-
-            if (
-                creature == null
-            )
-            {
-                return true;
-            }
-
-            var queue =
-                GhoulComponent
-                    .Get(
-                        creature
-                    );
-
-            return
-                queue == null
-                ||
-                queue.TotalRaise
-                <= 0;
-        }
     }
 
     // -------------------------------------------------

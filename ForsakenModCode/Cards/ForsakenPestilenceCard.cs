@@ -28,7 +28,7 @@ public sealed class ForsakenPestilenceCard()
                 return;
 
             CardCmd.Upgrade(plagues, CardPreviewStyle.None);
-            Preview(await CardPileCmd.Add(plagues, PileType.Discard));
+            await CardPileCmd.Add(plagues, PileType.Discard);
             return;
         }
 
@@ -40,13 +40,7 @@ public sealed class ForsakenPestilenceCard()
             if (card.Pile == exhaust)
                 results.Add(await CardPileCmd.AddGeneratedCardToCombat(card.CreateClone(), PileType.Discard, Owner));
         }
-        Preview(results);
-    }
-
-    private static void Preview(IReadOnlyList<CardPileAddResult> results)
-    {
-        var style = results.Count > 5 ? CardPreviewStyle.MessyLayout : CardPreviewStyle.HorizontalLayout;
-        CardCmd.PreviewCardPileAdd(results, style: style);
+        PlaguedHelper.PreviewGeneratedCards(results);
     }
 
     protected override void OnUpgrade()

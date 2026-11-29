@@ -17,9 +17,6 @@ internal static class ForsakenHoverTips
     internal static IHoverTip Plagued => HoverTipFactory.FromKeyword(ForsakenKeywords.Plagued);
     internal static IHoverTip Virulent => HoverTipFactory.FromKeyword(ForsakenKeywords.Virulent);
 
-    internal static IEnumerable<IHoverTip> PlaguePreviews(bool upgraded) =>
-        PlagueRegistry.GetAllPlagues().Select(card => HoverTipFactory.FromCard(card, upgraded));
-
     internal static IEnumerable<IHoverTip> PlagueDebuffs =>
         [HoverTipFactory.FromPower<EbonPlaguePower>(), HoverTipFactory.FromPower<NecroticPlaguePower>()];
 

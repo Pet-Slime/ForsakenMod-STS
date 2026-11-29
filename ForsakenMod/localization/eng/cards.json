@@ -101,7 +101,7 @@
   "FORSAKENMOD-FORSAKEN_BLACK_DEATH_CARD.title": "Black Death",
   "FORSAKENMOD-FORSAKEN_CORPSE_WALL_CARD.description": "Gain Block equal to the total power of your [gold]Ghouls[/gold]{IfUpgraded:show: +4|}.{InCombat:\n(Gain {GhoulBlock:diff()} Block)|}",
   "FORSAKENMOD-FORSAKEN_CORPSE_WALL_CARD.title": "Corpse Wall",
-  "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_CARD.description": "Gain {Block:diff()} Block.\nUntil your next turn, take 50% less attack damage from enemies with [gold]Ebon Plague[/gold] or [gold]Necrotic Plague[/gold].",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_CARD.description": "Gain {Block:diff()} Block.\nUntil your next turn, you receive 50% less damage from enemies with [gold]Ebon Plague[/gold] or [gold]Necrotic Plague[/gold].",
   "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_CARD.title": "Plague Ward",
   "FORSAKENMOD-FORSAKEN_GHOUL_CALL_CARD.description": "[gold]Raise[/gold] {Raise:diff()}.\nThe next [gold]Skill[/gold] you play costs 0 {energyPrefix:energyIcons(1)}.",
   "FORSAKENMOD-FORSAKEN_GHOUL_CALL_CARD.title": "Ghoul Call",

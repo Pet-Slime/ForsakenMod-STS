@@ -13,7 +13,7 @@ public sealed class ForsakenMiasmaPower : ForsakenModPower
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [ForsakenHoverTips.PlagueCards, .. ForsakenHoverTips.PlaguePreviews(false)];
+        [ForsakenHoverTips.PlagueCards];
 
     public override async Task BeforeHandDraw(Player player, PlayerChoiceContext context, ICombatState combatState)
     {

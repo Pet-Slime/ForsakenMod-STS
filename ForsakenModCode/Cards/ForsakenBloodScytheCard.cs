@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -103,6 +104,9 @@ public sealed class
                 ctx
             );
 
+        if (!PlaguedHelper.CanGenerate(owner))
+            return;
+
         // -----------------------------
         // CREATE BLOOD PLAGUES
         // -----------------------------
@@ -111,7 +115,7 @@ public sealed class
 
         for (
             int i = 0;
-            i < DynamicVars.Cards.IntValue;
+            i < DynamicVars.Cards.IntValue && PlaguedHelper.CanGenerate(owner);
             i++
         )
         {

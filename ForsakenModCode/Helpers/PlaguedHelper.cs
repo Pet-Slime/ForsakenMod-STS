@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
@@ -30,5 +31,11 @@ public static class PlaguedHelper
     {
         var card = CreateRandomPlague(owner.Creature.CombatState!, owner, upgrade);
         return CardPileCmd.AddGeneratedCardToCombat(card, pile, owner);
+    }
+
+    internal static void PreviewGeneratedCards(IReadOnlyList<CardPileAddResult> results)
+    {
+        var style = results.Count > 5 ? CardPreviewStyle.MessyLayout : CardPreviewStyle.HorizontalLayout;
+        CardCmd.PreviewCardPileAdd(results, style: style);
     }
 }

@@ -27,7 +27,7 @@ internal static class NGhoulManager
             creature.TreeExiting -= Detach;
             CombatManager.Instance.CombatSetUp -= OnCombatSetUp;
             creature.RemoveMeta(ViewAttached);
-            view.Unbind();
+            view.Detach();
         }
     }
 }

@@ -49,8 +49,10 @@ public static class GhoulAnimationHelper
         if (creature == null)
             return null;
 
-        var layer = GhoulUiHelper.FindGhoulAnchor(creature)?.GetNodeOrNull<Node2D>("GhoulLayer");
-        return layer?.GetChildren().OfType<Node2D>().FirstOrDefault(node => !node.IsQueuedForDeletion()
+        var layer = GhoulUiHelper.FindGhoulLayer(creature);
+        if (!GodotObject.IsInstanceValid(layer))
+            return null;
+        return layer!.GetChildren().OfType<Node2D>().FirstOrDefault(node => !node.IsQueuedForDeletion()
             && !node.HasMeta(LeavingMeta) && node.HasMeta("ghoul_id")
             && node.GetMeta("ghoul_id").AsString() == id.ToString());
     }
