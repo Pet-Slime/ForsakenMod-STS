@@ -42,6 +42,11 @@ public class GhoulQueue(Creature owner)
 
         foreach (var corpsePile in player.Deck.Cards.OfType<ForsakenCorpsePileCard>())
             corpsePile.OnGhoulDeath();
+        if (player.PlayerCombatState is { } playerCombat)
+        {
+            foreach (var corpsePile in playerCombat.AllCards.OfType<ForsakenCorpsePileCard>().ToArray())
+                corpsePile.OnGhoulDeath();
+        }
 
         if (CanContinueCombat() && owner.GetPower<ForsakenCorpseExplodePower>() is { } corpseExplode)
             await corpseExplode.OnGhoulDeath(context);

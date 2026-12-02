@@ -1,6 +1,8 @@
 using ForsakenMod.ForsakenModCode.Config;
 using ForsakenMod.ForsakenModCode.Ghouls;
 using Godot;
+using MegaCrit.Sts2.addons.mega_text;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -32,6 +34,7 @@ public sealed class GhoulUiHelper
     private readonly Node2D? _ghoulLayer;
     private readonly List<Sprite2D> _slots = [];
 
+    private MegaLabel? _orbLabelTemplate;
     private GhoulQueue? _queue;
     private GhoulLayout _lastLayout;
 
@@ -121,6 +124,8 @@ public sealed class GhoulUiHelper
     public void Detach()
     {
         Unbind();
+        _orbLabelTemplate?.Free();
+        _orbLabelTemplate = null;
         if (GodotObject.IsInstanceValid(_root))
             _root!.RemoveMeta(GhoulLayerMeta);
         if (GodotObject.IsInstanceValid(_coopRenderRoot))
@@ -172,6 +177,8 @@ public sealed class GhoulUiHelper
             if (!existing.Remove(id, out var node))
             {
                 node = _ghoulScene.Instantiate<Node2D>();
+                if (_isLocal)
+                    ApplyOrbLabelStyle(node);
                 node.SetMeta(GhoulIdMeta, id);
                 _ghoulLayer.AddChild(node);
                 AnimateSummon(node, destination, scale);
@@ -201,12 +208,64 @@ public sealed class GhoulUiHelper
             {
                 label.Visible = _isLocal;
                 if (_isLocal)
-                    label.Text = ghoul.Stacks.ToString();
+                {
+                    string amount = ghoul.Stacks.ToString();
+                    if (label is MegaLabel orbLabel)
+                        orbLabel.SetTextAutoSize(amount);
+                    else
+                        label.Text = amount;
+                }
             }
         }
 
         foreach (var node in existing.Values)
             node.QueueFree();
+    }
+
+    private void ApplyOrbLabelStyle(Node2D node)
+    {
+        if (node.GetNodeOrNull<Label>("Visual/Label") is not { } oldLabel
+            || oldLabel.GetParent() is not Control parent)
+            return;
+
+        if (_orbLabelTemplate == null)
+        {
+            var scene = GD.Load<PackedScene>(SceneHelper.GetScenePath("orbs/orb"));
+            if (scene == null)
+                return;
+
+            var orb = scene.Instantiate();
+            try
+            {
+                if (orb.GetNodeOrNull<MegaLabel>("%PassiveAmount") is { } passiveLabel)
+                    _orbLabelTemplate = passiveLabel.Duplicate((int)Node.DuplicateFlags.Scripts) as MegaLabel;
+            }
+            finally
+            {
+                orb.Free();
+            }
+        }
+
+        if (_orbLabelTemplate?.Duplicate((int)Node.DuplicateFlags.Scripts) is not MegaLabel label)
+            return;
+
+        label.Name = oldLabel.Name;
+        label.UniqueNameInOwner = false;
+        label.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
+        label.OffsetLeft = oldLabel.OffsetLeft;
+        label.OffsetTop = oldLabel.OffsetTop;
+        label.OffsetRight = oldLabel.OffsetRight;
+        label.OffsetBottom = oldLabel.OffsetBottom;
+        label.MouseFilter = oldLabel.MouseFilter;
+        label.HorizontalAlignment = oldLabel.HorizontalAlignment;
+        label.VerticalAlignment = oldLabel.VerticalAlignment;
+        label.MinFontSize = 12;
+        label.MaxFontSize = oldLabel.GetThemeFontSize("font_size");
+        label.AutoSizeEnabled = true;
+
+        parent.RemoveChild(oldLabel);
+        oldLabel.Free();
+        parent.AddChild(label);
     }
 
     private static void AnimateSummon(Node2D node, Vector2 destination, float scale)

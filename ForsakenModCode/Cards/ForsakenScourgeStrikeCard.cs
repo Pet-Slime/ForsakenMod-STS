@@ -17,7 +17,7 @@ public sealed class ForsakenScourgeStrikeCard()
     protected override HashSet<CardTag> CanonicalTags => [CardTag.Strike];
     public override IEnumerable<CardKeyword> CanonicalKeywords => [ForsakenKeywords.Empower];
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DynamicVar("Empower", 2), new DamageVar(9, ValueProp.Move)];
+        [new DynamicVar("Empower", 1), new DamageVar(6, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {

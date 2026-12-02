@@ -52,7 +52,7 @@ public sealed class
             yield return new CardsVar(2);
             yield return
                 new DamageVar(
-                    15,
+                    13,
                     ValueProp.Move
                 );
         }

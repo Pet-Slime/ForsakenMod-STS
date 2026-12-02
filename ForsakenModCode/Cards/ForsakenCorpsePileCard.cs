@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Saves.Runs;
+using MegaCrit.Sts2.Core.Nodes.Cards;
 
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.DynamicVars;
@@ -102,7 +103,7 @@ public sealed class
         {
             yield return
                 new RaiseDynamicVar(
-                    BaseRaise
+                    CurrentRaise
                 );
         }
     }
@@ -138,16 +139,8 @@ public sealed class
         this.CurrentRaise +=
             increase;
 
-        if (
-            this.DeckVersion
-            is ForsakenCorpsePileCard
-                deckVersion
-        )
-        {
-            deckVersion
-                .CurrentRaise +=
-                    increase;
-        }
+        if (Pile is { Type: PileType.Hand or PileType.Play } pile)
+            NCard.FindOnTable(this)?.UpdateVisuals(pile.Type, CardPreviewMode.Normal);
     }
 
     // -------------------------------------------------

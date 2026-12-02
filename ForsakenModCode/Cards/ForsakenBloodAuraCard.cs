@@ -1,119 +1,30 @@
-﻿using MegaCrit.Sts2.Core.HoverTips;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-
+using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
-using MegaCrit.Sts2.Core.ValueProps;
-
-using ForsakenMod.ForsakenModCode.Character;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class
-    ForsakenBloodAuraCard
-    : ForsakenModCard
+public sealed class ForsakenBloodAuraCard()
+    : ForsakenModCard(2, CardType.Power, CardRarity.Rare, TargetType.Self)
 {
+    protected override HashSet<CardTag> CanonicalTags => [ForsakenTags.Blood];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [.. base.ExtraHoverTips, HoverTipFactory.FromPower<RegenPower>()];
+        [.. base.ExtraHoverTips, HoverTipFactory.FromPower<RegenPower>(), ForsakenHoverTips.BloodCards];
 
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<RegenPower>(3)];
 
-    public ForsakenBloodAuraCard()
-        : base(
-            2,
-            CardType.Power,
-            CardRarity.Rare,
-            TargetType.Self)
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
+        var creature = Owner.Creature;
+        await PowerCmd.Apply<RegenPower>(context, creature, DynamicVars["RegenPower"].BaseValue, creature, this);
+        await PowerCmd.Apply<ForsakenHeartwellPower>(context, creature, 1, creature, this);
     }
 
-    // -------------------------------------------------
-    // TAGS
-    // -------------------------------------------------
-    protected override
-        HashSet<CardTag>
-        CanonicalTags =>
-            new()
-            {
-                ForsakenTags.Blood
-            };
-
-    // -------------------------------------------------
-    // VARIABLES
-    // -------------------------------------------------
-    protected override
-        IEnumerable<DynamicVar>
-        CanonicalVars
-    {
-        get
-        {
-            yield return
-                new HealVar(
-                    4
-                );
-        }
-    }
-
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
-    protected override
-        async Task OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
-    {
-        var creature =
-            this.Owner
-                .Creature;
-
-        // -----------------------------
-        // HP LOSS
-        // -----------------------------
-        await CreatureCmd
-            .Damage(
-                ctx,
-                creature,
-                5,
-                ValueProp
-                    .Unblockable
-                | ValueProp
-                    .Unpowered
-                | ValueProp
-                    .Move,
-                this,
-                play
-            );
-
-        // -----------------------------
-        // APPLY REGEN
-        // -----------------------------
-        await PowerCmd
-            .Apply<
-                RegenPower>(
-                ctx,
-                creature,
-                this
-                    .DynamicVars
-                    .Heal
-                    .BaseValue,
-                creature,
-                this
-            );
-    }
-
-    // -------------------------------------------------
-    // UPGRADE
-    // -------------------------------------------------
-    protected override
-        void OnUpgrade()
-    {
-        this.DynamicVars
-            .Heal
-            .UpgradeValueBy(
-                1
-            );
-    }
+    protected override void OnUpgrade() => DynamicVars["RegenPower"].UpgradeValueBy(1);
 }

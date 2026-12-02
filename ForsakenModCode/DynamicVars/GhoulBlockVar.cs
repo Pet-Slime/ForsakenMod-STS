@@ -18,10 +18,10 @@ public sealed class
             "GhoulBlock";
 
     public
-        GhoulBlockVar()
+        GhoulBlockVar(int baseBlock)
         : base(
             Key,
-            0
+            baseBlock
         )
     {
     }
